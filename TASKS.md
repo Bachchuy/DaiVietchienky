@@ -50,7 +50,7 @@
   - `Godot Native:` `RandomNumberGenerator` (`seed`/`state`), Typed GDScript `RefCounted`
   - `Test:` `--suite=combat,morale` $\to$ fast suite
 
-- [ ] **P2-T2 (`feature/p2-turn-loop-commands-save`):** Xây dựng `BattleContext`, `BattleGameController` (vòng lặp 7 pha gồm `MobilityCalc`, `CityRecovery`, `ArmyRecovery`, chiếm công trình trống tức thì), `BattleCommand` (`MarchCommand` Undo 5 điều kiện gồm khóa khi chạm địch ẩn, `Attack`, `CastSkill`, `Wait`, `EndTurn`), và `BattleSaveManager` (JSON 2 tầng tại `user://saves/` lưu `rng_seed/state`, `num_stacks`, `exp/level`, `building_hp`, `fog_explored`, `Dual-Backup .bak`).
+- [x] **P2-T2 (`feature/p2-turn-loop-commands-save`):** Xây dựng `BattleContext`, `BattleGameController` (vòng lặp 7 pha gồm `MobilityCalc`, `CityRecovery`, `ArmyRecovery`, chiếm công trình trống tức thì), `BattleCommand` (`MarchCommand` Undo 5 điều kiện gồm khóa khi chạm địch ẩn, `Attack`, `CastSkill`, `Wait`, `EndTurn`), và `BattleSaveManager` (JSON 2 tầng tại `user://saves/` lưu `rng_seed/state`, `num_stacks`, `exp/level`, `building_hp`, `fog_explored`, `Dual-Backup .bak`).
   - `Nhánh:` `feature/p2-turn-loop-commands-save`
   - `Đọc:` `docs/gdd/02_core_loop_modes.md`, `docs/gdd/12_tech_architecture_data_save.md`
   - `Sửa:` `sim/loop/battle_context.gd`, `sim/loop/battle_game_controller.gd`, `sim/commands/*.gd`, `sim/save/battle_save_manager.gd`, `tests/test_battle_commands_and_replay.gd`, `tests/test_battle_game_controller.gd`, `tests/test_save_load.gd`

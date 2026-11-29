@@ -1,11 +1,11 @@
-# Handoff: P2-T1 — SeededRng, UnitCombatState, BattleUnit, MoraleEngine & CombatResolver
+# Handoff: P2-T2 — BattleContext, Commands, 7-Phase Controller & SaveManager (Phase 2 Complete)
 - **Status:** `READY_FOR_CODEX_REVIEW`
-- **Branch:** `feature/p2-combat-morale-exp` (uncommitted working tree from `develop`)
+- **Branch:** `feature/p2-turn-loop-commands-save` (uncommitted working tree from `develop`)
 - **Changed Files:**
-  - `sim/combat/{seeded_rng,unit_combat_state,battle_unit,morale_engine,combat_resolver}.gd` (+ `.uid`)
-  - `tests/{test_combat_resolver,test_morale_engine}.gd` (+ `.uid`)
-  - `TASKS.md` (`P2-T1` checked)
+  - `sim/loop/{battle_context,battle_game_controller}.gd`, `sim/commands/{battle_command,battle_commands}.gd`, `sim/save/battle_save_manager.gd` (+ `.uid`)
+  - `tests/{test_battle_commands_and_replay,test_battle_game_controller,test_save_load}.gd` (+ `.uid`)
+  - `TASKS.md` (`P2-T2` checked), `STATE.md` (Phase 2 `2/2`)
 - **Tests Run:**
-  - `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=combat,morale` -> `8 passed, 0 failed, 2 suites` (exit 0)
-  - `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `28 passed, 0 failed, 7 suites` (exit 0)
-- **Next:** User verification, commit & merge `feature/p2-combat-morale-exp` to `develop`, then start `P2-T2`.
+  - `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=commands,controller,save` -> `8 passed, 0 failed, 3 suites` (exit 0)
+  - `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `36 passed, 0 failed, 10 suites` (exit 0)
+- **Next:** User verification, commit & merge `feature/p2-turn-loop-commands-save` to `develop`, then start Phase 3 (`P3-T1`: `ScenarioEventManager` & `10101` Bình Lệ Nguyên).
