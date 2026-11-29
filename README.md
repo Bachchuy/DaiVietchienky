@@ -23,11 +23,11 @@ VietNamHistoryStrategy/
 ├── README.md                                  # Tổng quan dự án & hướng dẫn sử dụng kho tài liệu
 ├── .agents/                                   # Cấu hình MCP và bộ Skills hỗ trợ phát triển Godot
 ├── Assets/                                    # Kho tài nguyên tham chiếu/placeholder cục bộ (Audio, UI, Shaders, Effects)
-└── docs/                                      # Hệ thống tài liệu thiết kế (GDD v3.4+)
-    ├── gdd/README.md                          # Bản đồ chỉ mục điều hướng 32+ module GDD chuyên biệt
+└── docs/                                      # Hệ thống tài liệu thiết kế (GDD v4.0)
+    ├── gdd/00_index.md                        # Bản đồ chỉ mục điều hướng 18 module GDD v4.0
     ├── assets/ASSET_CATALOG.md                # Sổ tay kiểm kê tài nguyên & lộ trình thay thế bản quyền 100%
-    ├── build_master_gdd.py                    # Script Python tổng hợp toàn bộ module GDD thành 1 tệp duy nhất
-    └── TONG_HOP_KE_HOACH_THIET_KE_GDD_3_4.md  # Bản Master GDD hợp nhất (dùng cho phản biện & tra cứu tổng thể)
+    ├── archive/                               # Lưu trữ GDD v3.5 cũ (SUPERSEDED)
+    └── build_master_gdd.py                    # Script Python tổng hợp GDD v4.0 thành 1 tệp duy nhất
 ```
 
 ---
@@ -35,10 +35,8 @@ VietNamHistoryStrategy/
 ## Hệ Thống Tài Liệu Thiết Kế (GDD)
 
 1. **Tra cứu theo Module (Khuyên dùng khi lập trình & làm việc với AI Agent):**
-   - Xem mục lục phân cây tại [docs/gdd/README.md](docs/gdd/README.md).
-2. **Bản Hợp Nhất Toàn Diện (Master GDD):**
-   - Xem tại [docs/TONG_HOP_KE_HOACH_THIET_KE_GDD_3_4.md](docs/TONG_HOP_KE_HOACH_THIET_KE_GDD_3_4.md).
-3. **Đồng bộ lại bản Master GDD sau khi chỉnh sửa các module con:**
+   - Xem mục lục tại [docs/gdd/00_index.md](docs/gdd/00_index.md).
+2. **Đồng bộ bản Master GDD (`TONG_HOP_GDD_4_0.md`) khi cần xuất tài liệu hợp nhất:**
    ```powershell
    python docs/build_master_gdd.py
    ```

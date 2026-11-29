@@ -1,0 +1,13 @@
+﻿{
+    "mcpServers":  {
+                       "dsh-sprite-gen":  {
+                                              "command":  "node",
+                                              "args":  [
+                                                           "D:\\code\\dsh-sprite-gen\\mcp_server.mjs"
+                                                       ],
+                                              "env":  {
+                                                          "PYTHON_BIN":  "D:\\code\\dsh-sprite-gen\\.venv\\Scripts\\python.exe"
+                                                      }
+                                          }
+                   }
+}

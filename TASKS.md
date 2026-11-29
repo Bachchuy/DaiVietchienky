@@ -1,62 +1,142 @@
-# Danh Sách Nhiệm Vụ Theo Cổng Duyệt (`TASKS.md`)
+# Danh Sách Nhiệm Vụ Theo Gitflow 6 Pha (`TASKS.md`)
 
-Lộ trình nhiệm vụ tuân thủ **GDD v3.5** (`docs/gdd/04_production_roadmap/implementation_plan.md`) và quy chuẩn **Kiến trúc 4 Tầng Editor-First** (`.agents/skills/project-architecture/SKILL.md`).  
-**Quy tắc:** Nhảy thẳng vào thẻ `Đọc / Sửa / Test` của task (`Scope Lock`), chạy test theo **thang 3 bậc** (`--suite=` khi sửa -> `run_tests.gd` khi chốt task -> `--stress` + checklist `F5` khi chốt Cổng), không mặc định chụp PNG. Khi xong 1 Task: chỉ tick `[x]` và cập nhật `.ai/HANDOFF.md` (`<= 15` dòng); chỉ cập nhật `STATE.md` khi chốt Cổng.
-
----
-
-## GIAI ĐOẠN 1 (`CP1–CP5` CŨ): `[LÕI SIM ĐẠT / BÁC BỎ LỚP VỎ UI-DATA-ĐỒ HỌA & COMBAT PREVIEW CŨ]`
-
-> [!WARNING] **Kết luận Kiểm toán & Chơi thử Thực tế (21/11/2026 — `DEC-021..DEC-026`):**
-> - **Phần Đạt (Giữ lại & di chuyển sang `res://sim/`):** Toàn bộ lõi mô phỏng thuần (`HexMath`, `BattleMapState`, `HexGridNavigator`, `CombatResolver`, `MoraleEngine`, `BattleCommands`, `BattleEconomy`, `ScenarioEventManager`, `AIDecisionMatrix`, `BattleSaveManager`) và `82/82` unit tests.
-> - **Phần Bị Bác Bỏ (Đập đi xây lại ở `R1–R5`):**
->   1. Scene `battle_sandbox_cp1.tscn` chỉ có 1 node, View 2D trong Editor trống hoàn toàn, bản đồ vẽ đa giác bệt bằng `_draw()`.
->   2. Dữ liệu tĩnh dùng JSON nên không chỉnh được trực tiếp trong Godot Inspector.
->   3. HUD sinh node bằng code trong `battle_hud_controller.gd` (1.556 dòng), nút `BẮT ĐẦU TRẬN ĐÁNH` và nút modal `Pause` bị cắt khuất bởi kích thước cứng + `clip_contents`, lọt kiểm thử do `_input()` tự hit-test giả.
->   4. Cơ chế `CombatPreviewBox` + xác nhận đánh 2 bước (`AimingTarget`) bị loại bỏ hoàn toàn theo `DEC-026`, thay bằng `UnitInspector` chỉ hiện thông số đạo quân và thao tác **đánh ngay 1 chạm** như `HexCrown`.
-
-- [x] *(Lõi Sim Đạt — Vỏ Cũ Bác Bỏ)* **C1-T1..C1-T6 (`CP1`):** Hệ tọa độ Hex, A*/ZoC/LOS (giữ `Sim`; bỏ `BattleMapView._draw()` & `BattleSandboxCP1`).
-- [x] *(Lõi Sim Đạt)* **C2-T1..C2-T4 (`CP2`):** Vòng lặp 7 pha, Command/Undo 5 điều kiện/Replay tất định, Combat `Seeded RNG`, Sĩ khí 4 bậc.
-- [x] *(Lõi Sim Đạt — Dữ liệu JSON chuyển sang `.tres`)* **C3-T1..C3-T3 (`CP3`):** AI 3 pha tuân thủ Fog of War, `ScenarioEventManager` (`MapPhase_TideFall` Vòng 4).
-- [x] *(Vỏ UI/Preview Cũ Bác Bỏ — Giữ Shader/Audio/Save)* **C4-T1..C4-T3 (`CP4`):** Giữ `CombatJuiceHelper`, `BattleAudioManager`, `BattleSaveManager`; bác bỏ `battle_hud_controller.gd` (1.556 dòng) và `CombatPreviewBox`.
-- [x] *(Lõi Sim Đạt — Dữ liệu JSON chuyển sang `.tres`)* **C5-T1..C5-T3 (`CP5`):** Giữ `BattleEconomy`, `AssetIpAuditor`, `export_presets.cfg`; tái cấu trúc UI/Data/Map ở `R1–R5`.
+> [!NOTE] **Trạng thái Tái thiết (`DEC-030`):** Mã nguồn thử nghiệm v3.5 cũ trên `main` đã được xóa sạch để xây dựng lại từ đầu theo **GDD v4.0** (`docs/gdd/14_production_roadmap_risks.md`), chuẩn **Godot 4.7 Native-First** (`.agents/skills/project-architecture/SKILL.md`), dùng tạm asset GC Rome chuyển đổi sang `.tres` (`res://assets_placeholder/gc_rome/` ở Pha 0–4) và phát triển qua **Gitflow 6 Pha**.
+> **Quy tắc:** Mỗi task làm trên nhánh `feature/p<pha>-<slug>` tách từ `develop`; chạy test 3 bậc (`--suite=` $\to$ `run_tests.gd` $\to$ `--stress` + `F5` trên `release/*`); xong 1 task chỉ tick `[x]` và cập nhật `.ai/HANDOFF.md` (`<= 15` dòng); chỉ cập nhật `STATE.md` khi chốt Pha/`release/*`.
 
 ---
 
-## GIAI ĐOẠN 2 — LỘ TRÌNH TÁI KIẾN TRÚC EDITOR-FIRST & NÂNG CẤP ĐỒ HỌA (`R1–R5` / `CP6–CP10`)
+## PHA 0 — Khởi tạo Baseline, Hạ tầng Kiểm thử & Chuyển đổi Asset Tạm GC Rome (`v0.0.0`)
 
-### CỔNG `R1` (`CP6`): Cấu Trúc 4 Tầng (`sim/`, `data/`, `game/battle/`, `ui/`), FSM 7 Trạng Thái (Đánh Ngay 1 Chạm) & UI `.tscn` + `theme.tres`
-- [x] **R1-T1:** Di chuyển sạch tầng Lõi (`scripts/core/`, `scripts/ai/`) sang `res://sim/` (`sim/state/`, `sim/commands/`, `sim/rules/`, `sim/ai/`), tạo `BattleSession` (`res://game/battle/battle_session.gd` giữ `BattleGameController` và phát `signal` có kiểu), rút gọn `BattleInputFSM` từ 8 xuống **7 trạng thái** (`IDLE`, `UNIT_SELECTED`, `MOVING`, `POST_MOVE_ACTION`, `ATTACKING`, `SKILL_TARGETING`, `EXECUTE_SKILL` — bỏ `AIMING_TARGET`, chạm 1 lần vào địch trong tầm đỏ là đánh ngay, chạm vào đơn vị ngoài tầm hoặc chuột phải chỉ mở thông số trên `UnitInspector`), tách gọn các script vượt 400 dòng (`BattleEconomyCommands`, `AIEvaluators`, `BattleInputRules`), giữ `85/85` unit tests xanh (`6816` assertions).
-- [x] **R1-T2:** Tạo `res://ui/common/theme.tres` và `res://ui/common/modal_frame.tscn` (`PanelContainer > MarginContainer > VBoxContainer`, nội dung dài trong `ScrollContainer`, hàng nút hành động `ButtonRow` cố định ở chân ngoài vùng cuộn, hỗ trợ `Enter`/`Esc`, cấm kích thước cứng kèm `clip_contents`).
-- [x] **R1-T3:** Dựng các scene HUD/Modal độc lập trong `res://ui/battle_hud/` (`top_bar.tscn`, `unit_inspector.tscn` chỉ hiện thông số đạo quân không tính trước sát thương, `command_dock.tscn`, `briefing_modal.tscn`, `dialogue_modal.tscn`, `pause_modal.tscn`, `result_summary_modal.tscn`), mỗi script `<= 400` dòng kết nối qua `@export var session: BattleSession`; **xóa bỏ hoàn toàn** `CombatPreviewBox`, `battle_hud_controller.gd` (1.556 dòng) và hàm `_input()` tự hit-test nút.
-- [x] **R1-T4:** Tinh gọn bộ kiểm thử (`--suite`/`--stress` trong `run_tests.gd`, thay `tests/e2e/` 6.267 dòng bằng `tests/test_battle_smoke_e2e.gd` gọn nhẹ với `assert_button_reachable()`, `Viewport.push_input` thật, 1-tap attack & `UnitInspector`), xóa script chụp ảnh & PNG cũ (`DEC-027`). *(Hoàn tất Cổng `R1` — chờ người dùng F5 + Codex review)*
+- [ ] **P0-T1 (`feature/p0-bootstrap-tests`):** Khởi tạo cấu trúc 4 tầng (`autoload/`, `data/`, `sim/`, `game/`, `ui/`, `tests/`), cấu hình `InputMap` (`cancel`, `end_turn`, `undo`, `camera_*`, `fast_ai`) & `default_bus_layout.tres` (4 bus + `AudioEffectHardLimiter`) trong `project.godot`, xây dựng `GdTestCase` (`assert_button_reachable`, `push_click_control`) và `tests/run_tests.gd` (`--suite`, `--stress`).
+  - `Nhánh:` `feature/p0-bootstrap-tests` (tách từ `develop` sau khi commit baseline `v0.0.0-gdd-v4` trên `main`)
+  - `Đọc:` `docs/gdd/12_tech_architecture_data_save.md`, `project.godot`, `.agents/skills/project-architecture/references/templates.md`
+  - `Sửa:` `project.godot`, `default_bus_layout.tres`, `tests/gd_test_case.gd`, `tests/run_tests.gd`, các thư mục rỗng 4 tầng
+  - `Godot Native:` `InputMap` actions, `AudioBusLayout` + `AudioEffectHardLimiter`, `Viewport.push_input()` trong `GdTestCase`
+  - `Test:` `.\godot.cmd --headless --script res://tests/run_tests.gd` *(0 failed)*
 
-### CỔNG `R2` (`CP7`): Chuyển Đổi Dữ Liệu Tĩnh Sang Custom `Resource` (`.tres`) & Biên Tập Trong Inspector
-- [x] **R2-T1:** Định nghĩa các lớp `Resource` có `@export` đầy đủ (`TroopDef`, `GeneralDef`, `TacticDef`, `FacilityDef`, `CodexEntryDef`, `DataRegistry`) trong `res://data/defs/`.
-  - `Đọc:` `data/settings/*.json`, `.agents/skills/project-architecture/references/templates.md` *(mẫu Resource)* | `Sửa:` `data/defs/*.gd`, `tests/test_data_resources.gd` *(mới)* | `Test:` `--suite=data_resources` → fast suite
-- [x] **R2-T2:** Định nghĩa `StageDef` và các Sub-Resource (`ScenarioEventDef`, `DialogueLineDef`, `VictoryConditionDef`, `DefeatConditionDef`, `StarConditionDef`, `UnitPlacementDef`, `NamedAreaDef`) chỉnh được hoàn toàn trong Godot Inspector.
-  - `Đọc:` `data/battles/battle_10101.json`, `sim/state/scenario_loader.gd` | `Sửa:` `data/defs/stage_def.gd` + sub-resource defs, `tests/test_data_resources.gd` | `Test:` `--suite=data_resources` → fast suite
-- [x] **R2-T3:** Viết công cụ chuyển đổi một lần & sinh toàn bộ tệp `.tres` trong `res://data/defs/`, `res://data/stages/10101_bach_dang/stage_10101.tres` và `res://data/registry.tres`; cập nhật tầng `sim/` đọc trực tiếp từ `Resource` (`DataRegistry` & `StageDef`), chạy unit test đối chiếu 100% thông số với JSON cũ rồi loại bỏ `res://data/settings/*.json`.
-  - `Đọc:` `data/defs/*.gd`, `sim/state/static_data_loader.gd`, `sim/state/scenario_loader.gd` | `Sửa:` `data/defs/**/*.tres`, `data/stages/10101_bach_dang/stage_10101.tres`, `data/registry.tres`, `static_data_loader.gd`, `scenario_loader.gd`, xóa `data/settings/*.json` | `Test:` `--suite=data_resources,map_state,scenario,tran_campaign` → `--stress` *(Chốt Cổng R2)*
+- [ ] **P0-T2 (`feature/p0-rome-asset-converter`):** Viết công cụ chuyển đổi offline `tools/import_rome_placeholders.py` (+ helper `@tool` nếu cần) chuyển đổi địa hình, công trình, hoạt ảnh đơn vị (`standby/move/attack/hurt/die` từ BILE thành sprite sheet + `AtlasTexture` + `SpriteFrames`/`AnimationLibrary` `.tres`), khung UI 9-slice, icon kỹ năng/trạng thái, chân dung mẫu và âm thanh từ `D:\code\great-conqueror-rome\rome_godot_game\assets\` sang **tài nguyên chuẩn Godot** trong `res://assets_placeholder/gc_rome/`, ghi sổ `ASSETS.md` (`DEV_PLACEHOLDER`) và viết `tests/test_placeholder_assets.gd`. *(Cấm đưa parser `.bin`/`.xml` vào runtime game).*
+  - `Nhánh:` `feature/p0-rome-asset-converter`
+  - `Đọc:` `docs/gdd/13_asset_pipeline_ip.md`, `D:\code\great-conqueror-rome\docs\07_assets_inventory.md`, `ASSETS.md`
+  - `Sửa:` `tools/import_rome_placeholders.py`, `assets_placeholder/gc_rome/**`, `ASSETS.md`, `tests/test_placeholder_assets.gd`
+  - `Godot Native:` `AtlasTexture`, `SpriteFrames`, `AnimationLibrary`, `StyleBoxTexture` (`.tres` chuẩn Godot Editor)
+  - `Test:` `--suite=placeholder_assets` $\to$ fast suite
 
-### CỔNG `R3` (`CP8`): Bản Đồ `TileMapLayer`, `UnitView.tscn` Ghép Component & Kế Thừa Bộ Asset Sạch Từ `HexCrown` Cho Màn `10101` Bạch Đằng
-- [x] **R3-T1:** Tích hợp bộ asset sạch từ `D:\code\HexCrown\assets` (`TileSet` lục giác, công trình Đỏ/Xanh, 12 sprite sheet lính `32×32`, shader `FactionTint` / `pulse_highlight` / `territory_border`, bộ SFX `.ogg/.mp3`) vào `res://assets_clean/hexcrown/` và đăng ký đầy đủ trong `ASSETS.md`.
-  - `Đọc:` `ASSETS.md`, `D:\code\HexCrown\assets` | `Sửa:` `assets_clean/hexcrown/**`, `ASSETS.md` | `Test:` `--suite=tran_campaign`
-- [x] **R3-T2:** Dựng `res://game/battle/units/unit_view.tscn` theo kiến trúc Component của `HexCrown` (`Sprite2D` + `AnimationPlayer` + `UnitAnimatorComponent` + `HealthBarComponent` + `StatusBadgeComponent` + `FactionTint.gdshader`, mỗi script `<= 400` dòng).
-  - `Đọc:` `D:\code\HexCrown\scenes\base_unit.tscn`, `sim/state/battle_unit.gd`, `game/battle/battle_session.gd` | `Sửa:` `game/battle/units/*`, `tests/test_unit_view.gd` *(mới)* | `Test:` `--suite=unit_view` → fast suite
-- [x] **R3-T3:** Dựng `res://game/battle/map/battle_map.tscn` và `res://data/stages/10101_bach_dang/stage_10101_map.tscn` dùng `TileMapLayer` + script `@tool` đồng bộ hai chiều với `stage_10101.tres` (vẽ địa hình trực tiếp trên `TileMapLayer` và kéo-thả điểm đặt quân trong View 2D của Editor).
-  - `Đọc:` `data/stages/10101_bach_dang/stage_10101.tres`, `sim/rules/hex_math.gd`, `sim/state/battle_map_state.gd` | `Sửa:` `game/battle/map/*`, `data/stages/10101_bach_dang/stage_10101_map.tscn`, `tests/test_battle_map_view.gd` | `Test:` `--suite=map_view,hex` → fast suite
-- [x] **R3-T4:** Dựng `res://game/battle/battle.tscn` ghép `BattleSession`, `Camera2D`, `BattleMap`, `BattleHud`; xóa bỏ `battle_map_view.gd` (880 dòng) và `battle_sandbox_cp1.gd` (806 dòng); mở Editor kiểm tra View 2D + Inspector có nội dung và chơi thông suốt màn `10101` từ `main_menu.tscn` ở 60 FPS.
-  - `Đọc:` `game/battle/battle_session.gd`, `ui/battle_hud/battle_hud.gd`, `scripts/presentation/battle_sandbox_cp1.gd` *(wiring)* | `Sửa:` `game/battle/battle.tscn`, `battle.gd`, nối `ui/battle_hud/`, xóa `battle_map_view.gd`, `battle_sandbox_cp1.gd`, `hud_sandbox_bridge.gd`, cập nhật test sandbox | `Test:` `--suite=smoke,hud,fsm` → `--stress` *(Chốt Cổng R3)* + checklist `F5`
+---
 
-### CỔNG `R4` (`CP9` — 🛑 CỔNG DỪNG BẮT BUỘC HỎI NGƯỜI DÙNG): So Sánh 2 Mẫu Mỹ Thuật (`Pixel Art` vs `2D Cách Điệu EasyTech`) & Thiết Kế Asset Chiến Thuyền / Bãi Cọc Bạch Đằng
-- [ ] **R4-T1 (🛑 DỪNG HỎI NGƯỜI DÙNG):** Dừng lại hoàn toàn trước khi tạo/vẽ bất kỳ asset mới nào; báo cáo người dùng để người dùng lên phương án và chỉ định công cụ thiết kế.
-  - `Đọc:` `docs/gdd/03_content_presentation/audio_visual_narrative.md` *(chỉ khi tới R4)* | `Sửa:` **KHÓA — dừng hỏi người dùng trước khi tạo file asset** | `Test:` Không tự chạy
-- [ ] **R4-T2:** Theo phương án người dùng chọn, dựng **2 mẫu nhỏ trên cùng cảnh Bạch Đằng** (**Mẫu A: Pixel Art** đồng bộ `HexCrown` kèm Chiến thuyền & Bãi cọc `StakedWater` vs **Mẫu B: 2D Cách điệu lịch sử kiểu EasyTech** thiết kế riêng) để người dùng đối chiếu trực quan và chốt phong cách đồ họa chính thức (tiến tới thay thế dần asset của `HexCrown`).
-  - `Đọc:` Theo phương án người dùng chọn ở `R4-T1` | `Sửa:` Theo chỉ định người dùng | `Test:` Người dùng kiểm tra `F5` + `--suite=tran_campaign`
+## PHA 1 — Tầng Dữ liệu `.tres` & Không gian Hex / Sương mù
 
-### CỔNG `R5` (`CP10`): Nhân Rộng Chuẩn Editor-First & Phong Cách Đồ Họa Đã Chốt Sang 5 Màn Thời Trần Còn Lại (`10102–10106`)
-- [ ] **R5-T1:** Dựng `stage_<id>_map.tscn` (`TileMapLayer`) và `stage_<id>.tres` (`StageDef`) chỉnh được trong Editor cho 5 màn `10102` (Bình Than), `10103` (Hàm Tử), `10104` (Chương Dương), `10105` (Vân Đồn — có kinh tế), `10106` (Nội Bàng).
-  - `Đọc:` `data/battles/battle_10102..10106.json`, `data/stages/10101_bach_dang/` | `Sửa:` `data/stages/10102..10106/*`, `data/registry.tres` | `Test:` `--suite=tran_campaign,economy,scenario` → fast suite
-- [ ] **R5-T2:** Nâng cấp `main_menu.tscn` & `codex_panel.tscn` theo `ui/common/theme.tres` mới, chạy toàn bộ Unit + Smoke (`run_tests.gd --stress`) + kiểm tra View 2D/Inspector + chạy F5 luồng mở đầu, và kiểm thử tối ưu xuất bản Web/Android 60 FPS.
-  - `Đọc:` `ui/common/theme.tres`, `scenes/main_menu.tscn`, `scenes/ui/codex_panel.tscn`, `export_presets.cfg` | `Sửa:` `scenes/main_menu.tscn`, `scenes/ui/codex_panel.tscn`, `campaign_menu_controller.gd`, `codex_panel.gd`, `tutorial_overlay.gd` | `Test:` `run_tests.gd --stress` + checklist `F5` từ `main_menu.tscn`
+- [ ] **P1-T1 (`feature/p1-data-defs`):** Định nghĩa toàn bộ Custom `Resource` (`.tres` có `@export_group`) chuẩn GDD v4.0: `TroopDef` (`min_attack/max_attack`, `counter_percent = 75`, `vs_city_*`, `vision_range`), `GeneralDef` (đủ 5 nhánh gồm `siege_mult`), `FacilityDef` & `StageFacilityDef` hợp nhất (`City/Fort/Camp/Dock` có `max_hp`), `StageDef` (`enable_fog`), `TacticDef`, `CodexEntryDef`, 4 bảng mới (`StrengthTableDef`, `MoraleTableDef`, `UnitLevelTableDef`, `AIArchetypeDef`), `DataRegistry` (`res://data/registry.tres`), cùng bộ `.tres` mồi cho màn `10101` Bạch Đằng (gắn visual/audio tạm từ `res://assets_placeholder/gc_rome/`).
+  - `Nhánh:` `feature/p1-data-defs`
+  - `Đọc:` `docs/gdd/12_tech_architecture_data_save.md`, `docs/gdd/04_units_generals.md`, `.agents/skills/project-architecture/references/templates.md`
+  - `Sửa:` `data/defs/*.gd`, `data/defs/**/*.tres`, `data/stages/10101_bach_dang/stage_10101.tres`, `data/registry.tres`, `tests/test_data_resources.gd`
+  - `Godot Native:` Custom `Resource`, `@export_group`, `@export_enum`, `uid://`
+  - `Test:` `--suite=data_resources` $\to$ fast suite
+
+- [ ] **P1-T2 (`feature/p1-hex-map-fog`):** Xây dựng `HexMath` (`Pointy-topped odd-r <-> Axial`), `BattleMapState` (9 địa hình, công trình có `building_hp`, `FogDisk` 3 cấp `UNEXPLORED/SHROUDED/VISIBLE`), và `HexGridNavigator` tận dụng `AStar2D` gốc Godot kết hợp luật `ZoC`/`CoC`, `Start-in-ZoC Withdrawal`, `ignore_zoc`/`devoid_zoc`, **bỏ kiểm tra chắn LOS vật lý**, và chặn địch ẩn khi `March`.
+  - `Nhánh:` `feature/p1-hex-map-fog`
+  - `Đọc:` `docs/gdd/05_maps_terrain_buildings.md`
+  - `Sửa:` `sim/math/hex_math.gd`, `sim/map/battle_map_state.gd`, `sim/map/hex_grid_navigator.gd`, `tests/test_hex_math.gd`, `tests/test_hex_navigator.gd`, `tests/test_battle_map_state.gd`
+  - `Godot Native:` `AStar2D` (`RefCounted` C++ của Godot), `Vector2i` Axial/Odd-r
+  - `Test:` `--suite=hex,map_state` $\to$ fast suite
+
+---
+
+## PHA 2 — Lõi Chiến đấu, Sĩ khí, EXP & Vòng lặp 7 Pha (`Sim Core`)
+
+- [ ] **P2-T1 (`feature/p2-combat-morale-exp`):** Xây dựng `SeededRng` (`RandomNumberGenerator` lưu `seed/state`), `UnitCombatState` (`MoraleTable` 4 bậc, `effective_morale` floor, `TrappedLevel 0..3`, 7 cờ CC), `BattleUnit` (`Stack Shrink` thu hẹp `total_max_hp`, EXP `+16/+10/+8` & 6 cấp `ArmyLevelTable`), và `CombatResolver` (`pct_round`, `StrengthTable 1..300%`, `[eff_min, eff_max]`, giáp bão hòa, ma trận 6×5, `Flank`, `Crit`, `CHAOS ×1.20`, đồn trú `55%`, `BuildingDamage`, phản kích không giới hạn lần/vòng `75%`).
+  - `Nhánh:` `feature/p2-combat-morale-exp`
+  - `Đọc:` `docs/gdd/03_combat_rules.md`, `docs/gdd/04_units_generals.md`
+  - `Sửa:` `sim/combat/seeded_rng.gd`, `sim/combat/unit_combat_state.gd`, `sim/combat/battle_unit.gd`, `sim/combat/combat_resolver.gd`, `sim/combat/morale_engine.gd`, `tests/test_combat_resolver.gd`, `tests/test_morale_engine.gd`
+  - `Godot Native:` `RandomNumberGenerator` (`seed`/`state`), Typed GDScript `RefCounted`
+  - `Test:` `--suite=combat,morale` $\to$ fast suite
+
+- [ ] **P2-T2 (`feature/p2-turn-loop-commands-save`):** Xây dựng `BattleContext`, `BattleGameController` (vòng lặp 7 pha gồm `MobilityCalc`, `CityRecovery`, `ArmyRecovery`, chiếm công trình trống tức thì), `BattleCommand` (`MarchCommand` Undo 5 điều kiện gồm khóa khi chạm địch ẩn, `Attack`, `CastSkill`, `Wait`, `EndTurn`), và `BattleSaveManager` (JSON 2 tầng tại `user://saves/` lưu `rng_seed/state`, `num_stacks`, `exp/level`, `building_hp`, `fog_explored`, `Dual-Backup .bak`).
+  - `Nhánh:` `feature/p2-turn-loop-commands-save`
+  - `Đọc:` `docs/gdd/02_core_loop_modes.md`, `docs/gdd/12_tech_architecture_data_save.md`
+  - `Sửa:` `sim/loop/battle_context.gd`, `sim/loop/battle_game_controller.gd`, `sim/commands/*.gd`, `sim/save/battle_save_manager.gd`, `tests/test_battle_commands_and_replay.gd`, `tests/test_battle_game_controller.gd`, `tests/test_save_load.gd`
+  - `Godot Native:` `FileAccess`, `DirAccess`, `JSON`, `ConfigFile`
+  - `Test:` `--suite=commands,controller,save` $\to$ fast suite
+
+---
+
+## PHA 3 — Kịch bản Bạch Đằng `10101`, Utility AI & Đóng gói `release/v0.1.0-sim-core`
+
+- [ ] **P3-T1 (`feature/p3-scenario-10101`):** Xây dựng `ScenarioEventManager` (`AND/OR`, `triggered_event_ids`, `AlterTerrain`, `ApplyAreaEffect`, `SpawnReinforcements` BFS), `ScenarioVictoryEvaluator` (2 nhánh thắng, 4 nguyên nhân thua, 3 sao), và hoàn thiện dữ liệu `stage_10101.tres` (`enable_fog = true`, Trại Vạn Kiếp `Camp`, Bến Hiệu Lệnh `Dock`, `MapPhase_TideFall` đầu Vòng 4).
+  - `Nhánh:` `feature/p3-scenario-10101`
+  - `Đọc:` `docs/gdd/08_scenarios_history_narrative.md`
+  - `Sửa:` `sim/scenario/scenario_event_manager.gd`, `sim/scenario/scenario_victory_evaluator.gd`, `data/stages/10101_bach_dang/stage_10101.tres`, `tests/test_scenario_events_and_victory.gd`
+  - `Godot Native:` Sub-Resource `ScenarioEventDef` / `VictoryConditionDef`
+  - `Test:` `--suite=scenario,slice01` $\to$ fast suite
+
+- [ ] **P3-T2 (`feature/p3-utility-ai`):** Xây dựng `AIVisibleMapView` (Zero Map-Hack tuân thủ `FogDisk` & bãi cọc chưa lộ), `Generators` + `5 Evaluators` + `AIArchetypeDef` + quán tính `_last_unit_behavior`, nhiễu cộng tính RNG riêng, và hàng đợi hành động theo phe (`0.22s` / `0.12s` / `fast_ai`).
+  - `Nhánh:` `feature/p3-utility-ai`
+  - `Đọc:` `docs/gdd/06_ai.md`
+  - `Sửa:` `sim/ai/*.gd`, `tests/test_ai_decision_matrix.gd`, `tests/test_slice01_bach_dang_and_ai.gd`
+  - `Godot Native:` `RandomNumberGenerator` tách biệt khỏi Combat RNG
+  - `Test:` `--suite=ai,slice01` $\to$ fast suite
+
+- [ ] **P3-REL (`release/v0.1.0-sim-core`):** Tạo nhánh `release/v0.1.0-sim-core` từ `develop`, chạy `.\godot.cmd --headless --script res://tests/run_tests.gd -- --stress` (100 trận AI-vs-AI + Replay 50 lượt khớp 100% không drift), merge vào `main` + `develop` và gắn tag **`v0.1.0-sim-core`**.
+  - `Test:` `.\godot.cmd --headless --script res://tests/run_tests.gd -- --stress`
+
+---
+
+## PHA 4 — Phiên trận, Sa bàn `TileMapLayer`, `UnitView`, HUD Godot-Native & `release/v0.2.0-slice01`
+
+- [ ] **P4-T1 (`feature/p4-session-fsm`):** Dựng `BattleSession` (Node giữ `Sim`, phát Typed Signals, điều phối hàng đợi AI) và `BattleInputFSM` (7 trạng thái khép kín, đánh ngay 1 chạm `DEC-026`, bỏ `AimingTarget`, nối `InputMap`).
+  - `Nhánh:` `feature/p4-session-fsm`
+  - `Đọc:` `docs/gdd/09_ui_ux.md`, `docs/gdd/12_tech_architecture_data_save.md`
+  - `Sửa:` `game/battle/battle_session.gd`, `game/battle/battle_input_fsm.gd`, `game/battle/battle_input_rules.gd`, `tests/test_battle_session.gd`, `tests/test_battle_input_fsm.gd`
+  - `Godot Native:` Typed `signal`, `@export`, `InputEvent` + `InputMap`
+  - `Test:` `--suite=fsm,session` $\to$ fast suite
+
+- [ ] **P4-T2 (`feature/p4-map-camera-units`):** Dựng `TileSet` Hexagon (`odd-r` Pointy-Topped) gắn **Custom Data Layers** từ `assets_placeholder/gc_rome/`, dựng `battle_map.tscn` & `stage_10101_map.tscn` (`TileMapLayer` + `@tool` đồng bộ 2 chiều `Marker2D`, lớp Công trình 2 trạng thái nguyên/vỡ, `FogOfWarLayer` 3 cấp, vùng đi xanh/đánh đỏ), `BattleCameraController` (`StrategicZoom < 0.65`, `Trauma^2`), và `unit_view.tscn` (`AnimatedSprite2D`/`AnimationPlayer` `.tres` + `FactionTint.gdshader` + thanh HP theo cờ/cấp + badge Sĩ khí/CC).
+  - `Nhánh:` `feature/p4-map-camera-units`
+  - `Đọc:` `docs/gdd/09_ui_ux.md`, `docs/gdd/10_art_style.md`
+  - `Sửa:` `game/battle/map/*`, `game/battle/units/*`, `game/battle/battle_camera_controller.gd`, `data/stages/10101_bach_dang/stage_10101_map.tscn`, `tests/test_battle_camera.gd`, `tests/test_battle_map_view.gd`, `tests/test_unit_view.gd`
+  - `Godot Native:` `TileMapLayer`, `TileSet` Custom Data Layers, `@tool`, `Marker2D`, `Camera2D`, `AnimatedSprite2D`, `ShaderMaterial`
+  - `Test:` `--suite=camera,map_view,unit_view` $\to$ fast suite
+
+- [ ] **P4-T3 (`feature/p4-hud-fx-menu`):** Dựng `ui/common/theme.tres` (`StyleBoxTexture` 9-slice từ UI placeholder) & `modal_frame.tscn` (nút ngoài `ScrollContainer`, `Shortcut` Enter/Esc), `top_bar.tscn` (`fast_ai`), `unit_inspector.tscn` (`[min–max]`, `D`, Cấp/EXP, HP công trình — không `CombatPreviewBox`), `command_dock.tscn`, các Modal (`Briefing/Dialogue/Pause/Result`), `CombatJuiceHelper` (Local Hit-Stop, Hit Flash 50ms, `CPUParticles2D` pool, chữ nổi LevelUp/Vỡ tường), `BattleAudioManager` (**`AudioStreamPolyphonic` + `AudioStreamRandomizer` + `AudioStreamInteractive`** trên `default_bus_layout.tres`), `battle.tscn`, `scenes/main_menu.tscn`, và `tests/test_battle_smoke_e2e.gd`.
+  - `Nhánh:` `feature/p4-hud-fx-menu`
+  - `Đọc:` `docs/gdd/09_ui_ux.md`, `docs/gdd/11_audio_vfx.md`
+  - `Sửa:` `autoload/audio_service.gd`, `autoload/scene_router.gd`, `ui/**`, `game/battle/battle.tscn`, `game/battle/battle.gd`, `game/battle/battle_fx_bridge.gd`, `scenes/main_menu.tscn`, `tests/test_battle_hud_and_flow.gd`, `tests/test_juice.gd`, `tests/test_battle_smoke_e2e.gd`
+  - `Godot Native:` `Theme` (`StyleBoxTexture`), `Control` Containers, `Shortcut`, `Tween`, `CPUParticles2D`, `AudioStreamPolyphonic`/`AudioStreamRandomizer`/`AudioStreamInteractive`
+  - `Test:` `--suite=hud,juice,smoke` $\to$ fast suite
+
+- [ ] **P4-REL (`release/v0.2.0-slice01`):** Đóng băng Vertical Slice `10101`, chạy `--stress`, mở Editor kiểm tra View 2D/Inspector, chạy checklist `F5` từ `main_menu.tscn` & nghiệm thu Playtest `[D-17]`, merge `main` + `develop`, gắn tag **`v0.2.0-slice01`**.
+  - `Test:` `.\godot.cmd --headless --script res://tests/run_tests.gd -- --stress` + checklist `F5`
+
+---
+
+## PHA 5 — Thay Thế Mỹ Thuật Đại Việt Mẫu B (🛑 `DEC-022`) & Kinh Tế P3
+
+- [ ] **P5-T1 (`feature/p5-art-mau-b` — 🛑 CỔNG DỪNG HỎI NGƯỜI DÙNG):** Dừng lại hỏi người dùng lên phương án & chọn công cụ trước khi sinh asset Đại Việt mới; dựng Cutout Rig (`cutout-unit-rig`), Texture Atlas, Chiến thuyền, Bãi cọc, Công trình (`City/Fort/Camp/Dock`), Địa hình & UI Đại Việt trong `res://assets_clean/daiviet/`, cập nhật đường dẫn `.tres` thay dần `res://assets_placeholder/gc_rome/`.
+  - `Nhánh:` `feature/p5-art-mau-b`
+  - `Đọc:` `docs/gdd/10_art_style.md`, `docs/gdd/13_asset_pipeline_ip.md`, `.agents/skills/cutout-unit-rig/SKILL.md`
+  - `Sửa:` `assets_clean/daiviet/**`, `game/battle/units/*`, `data/defs/**/*.tres`, `ASSETS.md`
+  - `Godot Native:` Cutout `Node2D` bone hierarchy + `AnimationPlayer` + Texture Atlas
+  - `Test:` `--suite=unit_view,map_view` + kiểm tra `F5`
+
+- [ ] **P5-T2 (`feature/p5-economy-p3`):** Xây dựng `BattleEconomy` & các lệnh kinh tế (`Coin/Food/Tech/Mana`, `MealFood` theo `num_stacks` còn sống, `Starvation` sàn `LOW`, lệnh **`Replenish`** khôi phục cờ tại công trình, `RobAreaIncome`, `TradeCommand`, `UpgradeFacility`, `Veteran Corps`).
+  - `Nhánh:` `feature/p5-economy-p3`
+  - `Đọc:` `docs/gdd/07_economy_progression.md`
+  - `Sửa:` `sim/economy/battle_economy.gd`, `sim/commands/battle_economy_commands.gd`, `ui/battle_hud/top_bar.*`, `tests/test_battlefield_economy.gd`
+  - `Test:` `--suite=economy` $\to$ fast suite
+
+---
+
+## PHA 6 — Chiến Dịch Thời Trần (`10102–10106`) & Xuất Bản Sạch Bản Quyền (`v1.0.0-mvp`)
+
+- [ ] **P6-T1 (`feature/p6-tran-campaign`):** Biên tập 5 màn Thời Trần (`10102` Bình Than, `10103` Hàm Tử, `10104` Chương Dương, `10105` Vân Đồn bật kinh tế, `10106` Nội Bàng) bằng `TileMapLayer` + `StageDef`, dựng `CampaignMenu`, Tutorial ngữ cảnh & `Codex`.
+  - `Nhánh:` `feature/p6-tran-campaign`
+  - `Đọc:` `docs/gdd/08_scenarios_history_narrative.md`, `data/stages/10101_bach_dang/`
+  - `Sửa:` `data/stages/10102..10106/*`, `data/registry.tres`, `ui/campaign/*`, `tests/test_tran_campaign.gd`
+  - `Test:` `--suite=tran_campaign,economy,scenario` $\to$ fast suite
+
+- [ ] **P6-T2 (`feature/p6-ip-audit-export`):** Xóa bỏ hoàn toàn `res://assets_placeholder/gc_rome/`, chạy `AssetIpAuditor --strict-release` (`0%` placeholder/asset thương mại), tối ưu `export_presets.cfg` cho Web (HTML5/Wasm) & Android **60 FPS**.
+  - `Nhánh:` `feature/p6-ip-audit-export`
+  - `Đọc:` `docs/gdd/13_asset_pipeline_ip.md`, `export_presets.cfg`, `ASSETS.md`
+  - `Sửa:` xóa `assets_placeholder/gc_rome/`, `sim/rules/asset_ip_auditor.gd`, `export_presets.cfg`, `tests/test_release_export_and_perf.gd`
+  - `Test:` `--suite=release_export,tran_campaign` $\to$ fast suite
+
+- [ ] **P6-REL (`release/v1.0.0-mvp`):** Release QA toàn bộ 6 màn Thời Trần, `.\godot.cmd --headless --script res://tests/run_tests.gd -- --stress`, kiểm tra `F5` từ `main_menu.tscn`, merge vào `main` + `develop`, gắn tag **`v1.0.0-mvp`**.

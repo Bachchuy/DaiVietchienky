@@ -1,0 +1,50 @@
+# Offline template only; no runtime resource loader or image processor is implemented.
+# Copy to a new revision and replace pending fields. Never ship source_ai in exports.
+schema_version = 1
+status = "proposal"
+prompt_version = "bach-dang-painted-v1"
+
+[[assets]]
+id = "dv_spearman"
+semantic_kind = "troop"
+semantic_id = 40101
+output_path = "assets_clean/gpt_bach_dang/processed/units/dv_spearman.png"
+source_path = "assets_clean/gpt_bach_dang/source_ai/PENDING_original_download.png"
+dimensions = [128, 128]
+pivot = [64.0, 112.0]
+pivot_space = "source_pixel_edges_top_left"
+visual_scale = [0.5, 0.5]
+scale_space = "effective_world_excluding_camera"
+alpha_requirements = "RGBA8 straight alpha; transparent surround; reviewed silhouette; no baked backdrop"
+generator = "ChatGPT Images"
+generator_model = "record_if_exposed_otherwise_unknown"
+prompt_version = "bach-dang-painted-v1/dv_spearman"
+prompt_file = "docs/art/asset_generation_prompts.md"
+reference_image = "PENDING_MASTER_STYLE_v1"
+reference_sha256 = "pending"
+source_sha256 = "pending"
+output_sha256 = "pending"
+source = "PENDING generation receipt and original download"
+license = "pending provenance and applicable terms review; no exclusivity claim"
+attribution = "pending"
+historical_notes = "Costume and likeness are artistic reconstruction; red is gameplay faction convention"
+qa_status = "not_generated"
+qa_static = "pending"
+qa_visual = "pending"
+qa_godot = "pending"
+qa_device = "pending"
+animation_mode = "static"
+facing = "screen_right"
+crop_rect = [] # Required explicit [x,y,w,h] before build, not inferred from empty array.
+processing_version = "not_implemented"
+dependency_lock_sha256 = "pending"
+atlas_path = "" # Empty means standalone only.
+atlas_region = []
+gutter_pixels = 4
+reviewer = "pending"
+
+# Future sheet entries: animation_mode="sheet", columns=7, rows=6,
+# row_names=["idle","walk","empty","attack","hurt","death"].
+# Declare actual frame indices/counts/FPS in explicit per-state tables.
+# Terrain entries require face_polygon, face_pivot, separate wall mask and
+# semantic terrain IDs; shared source bytes may serve distinct semantic IDs.

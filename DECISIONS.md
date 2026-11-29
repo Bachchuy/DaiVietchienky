@@ -11,7 +11,7 @@ Ghi lại toàn bộ các lựa chọn tự chủ khi gặp điểm mơ hồ ho�
 - **Cách đổi:** Nếu sau này có bộ asset thương mại mua bản quyền hoặc tự vẽ mới, đặt vào `res://assets_clean/`, khai báo nguồn gốc trong `ASSETS.md` và cập nhật đường dẫn cấu hình trong `res://data/`.
 
 ## DEC-002 — [SUPERSEDED BY DEC-024] Đồng bộ kiến trúc 16 Lớp Kết Xuất (15 lớp Bản đồ + 1 lớp HUD) và ngưỡng `StrategicZoom = 0.65`
-- **Vấn đề:** `implementation_plan.md` tóm tắt ngắn gọn là "15 Render Layers" và `Zoom < 0.7x`, trong khi đặc tả chi tiết `docs/gdd/ui_ux/battle_ui_and_rendering.md` định nghĩa **16 lớp** (gồm **15 lớp `Node2D` không gian bản đồ** `z_index 0..70` cộng **1 lớp `ScreenHudCanvasLayer`** `layer = 10`) và hằng số mã mẫu `STRATEGIC_TOKEN_THRESHOLD = 0.65` (giữa `Default 1.0x` và `Strategic 0.5x`).
+- **Vấn đề:** `implementation_plan.md` tóm tắt ngắn gọn là "15 Render Layers" và `Zoom < 0.7x`, trong khi đặc tả chi tiết `docs/gdd/10_art_style.md` định nghĩa **16 lớp** (gồm **15 lớp `Node2D` không gian bản đồ** `z_index 0..70` cộng **1 lớp `ScreenHudCanvasLayer`** `layer = 10`) và hằng số mã mẫu `STRATEGIC_TOKEN_THRESHOLD = 0.65` (giữa `Default 1.0x` và `Strategic 0.5x`).
 - **Lựa chọn:** Triển khai đúng đủ 15 lớp `Node2D` bản đồ + 1 lớp `CanvasLayer` HUD (tổng 16 lớp đúng tên trong `battle_ui_and_rendering.md`) và đặt mặc định `@export var strategic_token_threshold: float = 0.65`.
 - **Lý do:** Thống nhất 100% cả số lượng lớp bản đồ (15) lẫn tổng lớp hiển thị (16), đồng thời khớp trực tiếp với mã tham chiếu GDD.
 - **Cách đổi:** Chỉnh thuộc tính `@export var strategic_token_threshold` trên `BattleCameraController` sang `0.70` trong Inspector hoặc scene nếu muốn chuyển sang huy hiệu chiến lược sớm hơn.
@@ -137,7 +137,7 @@ Ghi lại toàn bộ các lựa chọn tự chủ khi gặp điểm mơ hồ ho�
 - **Vấn đề:** Sau khi kiểm thử trực quan đối chiếu với `D:\code\HexCrown`, phiên bản cũ tuy đạt `82/82` unit tests và `256/256` E2E tests nhưng lớp vỏ trải nghiệm không đạt chuẩn (View 2D trong Editor trống, dữ liệu JSON không chỉnh được trong Inspector, nút Briefing/Pause bị cắt do `clip_contents`, đồ họa chỉ là đa giác tô màu bệt). Nếu sửa dàn trải cả 6 màn cùng lúc sẽ kéo dài rủi ro kiến trúc.
 - **Lựa chọn:** Tập trung tái kiến trúc và nâng cấp toàn diện **Vertical Slice (`10101` Bạch Đằng 1288)** đạt/vượt chất lượng `HexCrown` qua 4 cổng đầu (`R1 -> R2 -> R3 -> R4`), nghiệm thu thực tế trong Editor và chơi thử xong mới nhân rộng sang 5 màn Thời Trần còn lại (`10102–10106` ở Cổng `R5`).
 - **Lý do:** Giảm thiểu rủi ro, chứng minh chuẩn kỹ thuật và mỹ thuật trên 1 màn đại diện trước khi nhân bản hàng loạt.
-- **Cách đổi:** Điều chỉnh thứ tự ưu tiên trong `TASKS.md` và `docs/gdd/04_production_roadmap/implementation_plan.md`.
+- **Cách đổi:** Điều chỉnh thứ tự ưu tiên trong `TASKS.md` và `docs/gdd/14_production_roadmap_risks.md`.
 
 ## DEC-022 — Định Hướng Đồ Họa & Cổng Dừng Bắt Buộc Hỏi Người Dùng Khi Tạo Asset (`R3` Kế Thừa `HexCrown`, `R4` So Sánh 2 Mẫu)
 - **Vấn đề:** Cần nhanh chóng có đồ họa game thật (`TileSet`, công trình, sprite đơn vị có hoạt ảnh) cho Vertical Slice `10101` trong khi phong cách mỹ thuật cuối cùng của dự án vẫn chưa chốt cứng giữa Pixel Art và 2D Cách điệu.
@@ -190,3 +190,33 @@ Ghi lại toàn bộ các lựa chọn tự chủ khi gặp điểm mơ hồ ho�
   4. Bỏ quy trình bắt buộc AI chụp và đọc ảnh PNG ở mọi task trong `AGENTS.md`; người dùng tự bấm `F5` kiểm tra trực quan khi cần.
 - **Lý do:** Giữ trọn giá trị phát hiện lỗi (unit test lõi `sim/` + kiểm tra hình học & `Viewport.push_input` thật cho UI + luồng Bạch Đằng) với tốc độ phản hồi nhanh và chi phí token/quota tối thiểu.
 - **Cách đổi:** Chạy `.\godot.cmd --headless --script res://tests/run_tests.gd -- --stress` khi cần stress-test 100 trận AI-vs-AI; hoặc yêu cầu trực tiếp nếu muốn AI chụp ảnh kiểm chứng cục bộ.
+
+## DEC-028 — Ranh Giới Học Hỏi Cơ Chế Ngoài & Hằng Số Riêng (`IP-Clean v4.0`)
+- **Vấn đề:** Quy tắc IP cũ chỉ cho phép học "kiến trúc kỹ thuật", gây bó buộc khi muốn điều chỉnh công thức chiến đấu và cấu trúc hệ thống sát với dòng wargame kinh điển như *Great Conqueror: Rome*.
+- **Lựa chọn:** Cho phép tham khảo cả **kiến trúc kỹ thuật** lẫn **cấu trúc cơ chế và dạng thức công thức toán học** từ game tham chiếu với điều kiện bắt buộc: (1) tự tinh chỉnh hằng số riêng cho *Đại Việt Chiến Kỳ*; (2) tự xây dựng bảng số liệu cân bằng riêng (`Fixture`); (3) **cấm tuyệt đối** chép nguyên văn mã nguồn, đường dẫn, tên hàm nội bộ, dữ liệu JSON/XML rút từ APK thương mại hoặc tài sản đồ họa/âm thanh ngoài.
+- **Lý do:** Đạt chiều sâu chiến thuật quen thuộc với người chơi wargame Á Đông mà vẫn bảo toàn 100% tính sạch bản quyền (`AssetIpAuditor`).
+- **Cách đổi:** Điều chỉnh danh mục rà soát trong `AGENTS.md` và `docs/gdd/13_asset_pipeline_ip.md`.
+
+## DEC-029 — Tái Cấu Trúc GDD v4.0 Khung Phẳng, Đồng Bộ 8 Cơ Chế Mới & Mở Cổng `M1` Trước `R5`
+- **Vấn đề:** Bộ GDD v3.5 phân tán thành 13 thư mục (~35 file) và thiếu các cơ chế tạo chiều sâu lâu dài (biên độ công `min–max`, rụng cờ thu hẹp `max_hp`, công trình có HP, EXP/cấp đơn vị, sương mù chiến tranh và AI Archetype).
+- **Lựa chọn:**
+  1. Lưu trữ GDD v3.5 sang `docs/archive/gdd_v3.5/` (SUPERSEDED) và biên soạn **GDD v4.0** dạng phẳng chuẩn ngành (`00`–`14` + `appendices/`) tại `docs/gdd/`.
+  2. Thay thế các quy tắc v3.5 cũ (`RollFactor 80–100%`, `100/(100+EffectiveDef)`, *No Damage Cliff* `M_hp`, giới hạn 1 phản kích/vòng, kiểm tra `has_line_of_sight` chắn đường bắn) bằng 8 cơ chế v4.0 với bộ số `Fixture` riêng: (a) biên độ `[min_attack, max_attack]`; (b) Rụng cờ thu hẹp `total_max_hp` + `StrengthTable (1..300%)`; (c) Giáp bão hòa `1 - 40*D_e/(60*D_e+3600)` + `pct_round`; (d) `MoraleTable` 4 bậc & phản kích không giới hạn lần/vòng (`75%`); (e) EXP (`+16/+10/+8`) & 6 cấp `ArmyLevelTable` trong trận (cựu binh mang qua màn để P3); (f) Hợp nhất `FacilityDef` cho công trình quân sự có HP (`City/Fort/Camp/Dock`) che chắn `55%` đồn trú & hồi máu cuối lượt; (g) Sương mù `FogDisk` bật/tắt theo `StageDef.enable_fog` (bật ở `10101` cùng Trại Vạn Kiếp & Bến thuyền), bỏ chặn LOS vật lý, đụng địch ẩn dừng bước khóa Undo; (h) `AIArchetypeDef` (`.tres`) + quán tính hành vi + hàng đợi theo nhịp (`0.22s`/`0.12s`/`fast_ai`).
+  3. Mở **Cổng `M1` (`M1-T1..M1-T7`)** trong `TASKS.md` đặt ngay sau `R4` và **trước `R5`** để đồng bộ code `data/`, `sim/`, `Stage 10101` và `HUD` trước khi nhân rộng sang `10102–10106`.
+- **Lý do:** Giữ tài liệu thiết kế làm chuẩn mực duy nhất trước khi sửa mã nguồn, tránh đứt gãy giữa `R4` mỹ thuật và `R5` nhân rộng màn chơi.
+- **Cách đổi:** Thực hiện tuần tự các task `M1-T1..M1-T7` trong `TASKS.md` và tinh chỉnh lại các con số `Fixture` `.tres` sau khi chạy AI-vs-AI và playtest.
+
+## DEC-030 — Tái Thiết Từ Đầu Theo Gitflow 6 Pha, Tận Dụng Sâu Hệ Sinh Thái Godot 4.7 Native & Dùng Tạm Asset GC Rome Chuyển Đổi Sang `.tres` (`res://assets_placeholder/gc_rome/`)
+- **Vấn đề:** Mã nguồn v3.5 cũ trên `main` đã bị xóa sạch để xây dựng lại đồng bộ với **GDD v4.0**; cần định nghĩa quy trình phát triển theo **Gitflow**, tận dụng triệt để các tính năng có sẵn của Godot 4.7 (thay vì viết tay lại) và có bộ asset tạm chất lượng để kiểm thử ngay trong giai đoạn đầu.
+- **Lựa chọn:**
+  1. **Xóa code cũ & phát triển theo Gitflow 6 Pha:** Làm sạch mã nguồn/scene/test cũ trên `main`, phát triển lại từ đầu theo GDD v4.0 qua mô hình **Gitflow**: `main` chỉ giữ bản ổn định gắn tag (`v0.0.0-gdd-v4`, `v0.1.0-sim-core`, `v0.2.0-slice01`, `v1.0.0-mvp`); `develop` là nhánh tích hợp; mỗi tác vụ làm trên `feature/p<pha>-<slug>`; đóng gói qua `release/*`.
+  2. **Tận dụng sâu Godot 4.7 Native ("Godot-Native First"):**
+     - **Bản đồ & Tìm đường:** `TileMapLayer` + `TileSet` Hexagon (`odd-r` Pointy-Topped) gắn **Custom Data Layers** (`terrain_id`, `move_cost_land`, `move_cost_naval`, `terrain_red_pct`); tầng `Sim` dùng `AStar2D` (lớp C++ `RefCounted` có sẵn của Godot) kết hợp luật `ZoC`/`CoC`/chặn địch ẩn và `RandomNumberGenerator` (`seed`/`state`).
+     - **Dữ liệu & Biên tập:** 100% Custom `Resource` (`.tres` có `class_name`, `@export_group`, `uid://`) chỉnh trong Inspector; màn chơi biên tập 2 chiều trong View 2D bằng `@tool` + `Marker2D`.
+     - **Đơn vị, UI & Âm thanh:** `unit_view.tscn` dùng `AtlasTexture` + `SpriteFrames` / `AnimationLibrary` `.tres` chuẩn Godot (cấm viết parser `.bin`/`.xml` hay vẽ tay `_draw()` cho lính lúc runtime); UI dùng `Control` Containers + `ui/common/theme.tres` (`StyleBoxTexture` 9-slice) + `InputMap` `Shortcut`; âm thanh dùng `default_bus_layout.tres` (4 bus + `AudioEffectHardLimiter`) kết hợp **`AudioStreamRandomizer`**, **`AudioStreamPolyphonic`** và **`AudioStreamInteractive`** gốc của Godot 4.7.
+  3. **Chính sách Asset Tạm từ GC Rome (`Cập nhật DEC-001, DEC-022, DEC-028`):**
+     - Trong giai đoạn phát triển (`Pha 0 – Pha 4`), cho phép dùng công cụ chuyển đổi offline (`tools/import_rome_placeholders.py` / `@tool`) để chuyển đổi địa hình, công trình, hoạt ảnh đơn vị (`standby/move/attack/hurt/die` từ BILE), UI, icon và âm thanh của `D:\code\great-conqueror-rome\rome_godot_game\assets\` thành **tài nguyên `.tres` / `.webp` / `.wav` chuẩn Godot** đặt cô lập hoàn toàn trong **`res://assets_placeholder/gc_rome/`** (ghi sổ `ASSETS.md` nhãn `DEV_PLACEHOLDER`).
+     - **Cấm** đưa code đọc định dạng nhị phân `.bin` (`BileSprite`) vào runtime của game để đảm bảo sau này thay sang asset Đại Việt chỉ cần trỏ lại `.tres` mà không phải sửa code.
+     - `AssetIpAuditor` chạy **2 chế độ**: `dev` (Pha 0–4: cho phép `res://assets_placeholder/gc_rome/`, cấm `.bin` thô hoặc đường dẫn lọt ngoài) và `--strict-release` (Pha 6 Release Gate: bắt buộc `0%` tham chiếu tới `res://assets_placeholder/`, thay sạch 100% bằng `res://assets_clean/daiviet/` Mẫu B ở Pha 5 có cổng dừng hỏi người dùng `DEC-022`).
+- **Lý do:** Đẩy nhanh tiến độ dựng Vertical Slice chuẩn Godot Editor-First mà vẫn giữ ranh giới sạch tuyệt đối trước khi đóng gói phát hành.
+- **Cách đổi:** Thực hiện tuần tự các task `P0–P6` trong `TASKS.md` và cập nhật trạng thái tại `STATE.md`.

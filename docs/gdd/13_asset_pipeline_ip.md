@@ -1,0 +1,53 @@
+# 13. Quy trình Sản xuất Asset & Ranh giới Bản quyền (`IP-Clean`)
+
+[← Quay lại Mục lục GDD](00_index.md)
+
+---
+
+## 13.1. Ranh giới Bản quyền, Asset Tạm GC Rome (`DEC-030`) & `AssetIpAuditor`
+
+Dự án thực thi quy chuẩn **IP-Clean** theo lộ trình 2 giai đoạn rõ ràng:
+
+1. **Kho R&D & Asset Tạm Giai đoạn Dev (`Pha 0 – Pha 4`, `DEC-030`):**
+   * Thư mục `Assets/` cũ bị cô lập tuyệt đối khỏi bản build (`export_presets.cfg` loại trừ `Assets/*`).
+   * Trong giai đoạn dựng Vertical Slice (`Pha 0 – Pha 4`), cho phép dùng công cụ chuyển đổi offline (`tools/import_rome_placeholders.py`) chuyển đổi địa hình, công trình, hoạt ảnh đơn vị (từ BILE sang sprite sheet + `SpriteFrames`/`AnimationLibrary`), khung UI 9-slice, icon và âm thanh của *Great Conqueror: Rome* thành **tài nguyên chuẩn Godot (`.tres`, `.webp`, `.wav`)** lưu tập trung tại **`res://assets_placeholder/gc_rome/`** và ghi sổ `ASSETS.md` với nhãn `DEV_PLACEHOLDER`.
+   * **Cấm tuyệt đối** đưa code đọc định dạng nhị phân `.bin`/`.xml` vào runtime của game để đảm bảo việc thay sang asset Đại Việt ở Pha 5 diễn ra chỉ bằng cách đổi đường dẫn `.tres`.
+2. **Chính sách tham khảo công thức & cấu trúc (`DEC-028`):**
+   * **ĐƯỢC PHÉP:** Tham khảo kiến trúc kỹ thuật (Cutout Rig, Texture Atlas, Socket neo hiệu ứng, 16 lớp kết xuất), cấu trúc cơ chế gameplay và dạng thức công thức toán học (như từ *Great Conqueror: Rome*) với điều kiện **tự tinh chỉnh hằng số** và **tự xây dựng bảng số liệu cân bằng riêng (`Fixture`)**.
+   * **CẤM TUYỆT ĐỐI trong sản phẩm phát hành (`Pha 6+`):** Đóng gói bất kỳ hình ảnh, âm thanh, dữ liệu hay mã nguồn nào từ APK thương mại hoặc từ `res://assets_placeholder/`.
+3. **Kiểm định 2 Chế độ (`AssetIpAuditor`):**
+   * **Chế độ `dev` (`Pha 0–4`):** Cho phép tham chiếu tới `res://assets_placeholder/gc_rome/`, nhưng chặn `.bin` thô trong runtime và chặn đường dẫn rò rỉ ra ngoài `ASSETS.md`.
+   * **Chế độ `--strict-release` (`Pha 6`):** Bắt buộc xóa sạch `res://assets_placeholder/`, xác nhận **`0%`** placeholder/tài nguyên ngoài còn sót lại trước Gate phát hành (`--suite=release_export`).
+
+---
+
+## 13.2. Cổng Dừng Bắt buộc Pha 5 (`DEC-022`) & Quy trình Tạo Asset 6 Bước (Mẫu B)
+
+Theo `DEC-022`, **cấm AI/Agent tự ý vẽ hoặc sinh asset đồ họa Đại Việt mới** khi chưa được người dùng chọn phương án và chỉ định công cụ ở **Pha 5 (`feature/p5-art-mau-b`)**. Mọi đợt sản xuất asset gốc (Chiến thuyền, Bãi cọc Bạch Đằng, Bộ binh/Kỵ binh/Danh tướng, Công trình `City/Fort/Camp/Dock`, Địa hình `TileSet`) đi qua quy trình 6 bước chuẩn hóa:
+
+```mermaid
+flowchart LR
+    B1["1. Brief & Era-gating\n(Danh mục, niên đại, phe)"] --> B2["2. Thử hình & Duyệt mẫu\n(Cổng dừng hỏi người dùng)"]
+    B2 --> B3["3. Quy chuẩn Kích thước,\nTên snake_case & Màu phe"]
+    B3 --> B4["4. Cutout Rig, Pivot\n& Texture Atlas"]
+    B4 --> B5["5. Xuất file & Gắn\n.tres / .tscn"]
+    B5 --> B6["6. Checklist Kiểm tra\nView 2D & 60 FPS"]
+```
+
+### Chi tiết từng bước sản xuất
+1. **Bước 1 — Brief & Phạm vi (`Era-gating`):** Xác định rõ binh chủng/công trình/địa hình thuộc *Era Pack* nào (ví dụ Thời Trần thế kỷ XIII: không súng hỏa mai, không giáp cận đại), các trạng thái cần có (`idle, move, attack, hit, death` cho quân; `intact, damaged` cho công trình) và góc nhìn chếch thống nhất.
+2. **Bước 2 — Thiết kế & Thử hình (Chốt mẫu tại `R4-T2`):** Dựng mẫu thử trên chính khung cảnh Bạch Đằng `10101` (so sánh tỷ lệ với ô Hex và UI `theme.tres`) để người dùng duyệt trước khi nhân rộng sang `10102–10106`.
+3. **Bước 3 — Kích thước, Quy ước Tên & Màu sắc:**
+   * Tên file 100% chữ thường `snake_case`, lưu vào thư mục sạch `res://assets_clean/daiviet/...` (thay thế hoàn toàn `res://assets_placeholder/gc_rome/` đang dùng tạm ở Pha 0–4).
+   * Thống nhất kích thước tham chiếu khớp bán kính Hex `HEX_SIZE = 48.0 px`, chừa khoảng đệm an toàn (*padding*) chống cắt viền khi biến dạng `Squash & Stretch`.
+   * Dùng vùng màu trung tính trên áo giáp/cờ hiệu để `FactionTint.gdshader` nhuộm màu phe sắc nét.
+4. **Bước 4 — Cutout Rig, Pivot & Texture Atlas:**
+   * Chia bộ phận quân (`thân, đầu, tay vũ khí, khiên/cờ hiệu`) theo phân cấp xương `Node2D` trong `unit_view.tscn`, đặt đúng tâm xoay (*pivot*) tại khớp vai/cổ tay/hông và gán socket neo hiệu ứng.
+   * Gom các mảnh vào **Texture Atlas** dùng chung theo binh chủng/nhóm đơn vị để giữ nguyên **2D Batching** trên `gl_compatibility` (hạn chế chuyển texture giữa các Draw Call).
+5. **Bước 5 — Xuất file & Tích hợp Editor-First:**
+   * Xuất định dạng PNG/WebP sạch alpha rõ nét (không viền răng cưa), nhập vào Godot với bộ lọc phù hợp 2D cách điệu, gắn trực tiếp vào thuộc tính `@export` của `TroopDef` / `GeneralDef` / `FacilityDef` (`.tres`) hoặc `TileSet` của `battle_map.tscn`.
+6. **Bước 6 — Checklist Kiểm tra Trước Khi Nghiệm thu:**
+   * [ ] Đường dẫn `res://` đúng hoa/thường `snake_case`, không trỏ ra `Assets/`.
+   * [ ] Pivot khớp tâm ô Hex, lật ngang (`flip_h`) không bị lệch trục vũ khí.
+   * [ ] Hoạt ảnh `idle/move/attack/hit/death` chạy mượt ở mọi `zoom`, chuyển đổi sạch sang `StrategicTokenLayer` ở `zoom < 0.65`.
+   * [ ] `AssetIpAuditor` (`--suite=release_export`) báo `PASS` và giữ vững **60 FPS** trên Web/Android.

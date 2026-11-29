@@ -1,6 +1,6 @@
 # Templates — project-architecture
 
-Mẫu tham khảo, điều chỉnh tên trường theo GDD (`docs/gdd/architecture/data_and_save_system.md`).
+Mẫu tham khảo, điều chỉnh tên trường theo GDD (`docs/gdd/12_tech_architecture_data_save.md`).
 
 ## TroopDef (Data)
 
