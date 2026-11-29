@@ -177,3 +177,18 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 | `res://assets_clean/hexcrown/audio/footstep/footstep_wood_0.ogg` | Audio OGG | Sao chép từ `D:\code\HexCrown\assets\audio_effects\Impact_Audio\footstep_wood_000.ogg` | Kế thừa tạm `HexCrown` (`ASSET_LICENSE.md` — thay `R4/P4`) | SFX hành quân trên cầu gỗ / sàn thuyền 1. |
 | `res://assets_clean/hexcrown/audio/footstep/footstep_wood_1.ogg` | Audio OGG | Sao chép từ `D:\code\HexCrown\assets\audio_effects\Impact_Audio\footstep_wood_001.ogg` | Kế thừa tạm `HexCrown` (`ASSET_LICENSE.md` — thay `R4/P4`) | SFX hành quân trên cầu gỗ / sàn thuyền 2. |
 | `res://assets_clean/maps/stage_10101_bach_dang_bg.webp` | Raster WebP `1024×454` | Ảnh bản đồ chiến trường sông Bạch Đằng do người dùng cung cấp (nhánh `feature/test-new-assets`) | Người dùng cung cấp thử nghiệm | Ảnh nền bản đồ minh họa cho `Stage10101Map` (`BackgroundMap`). |
+
+---
+
+## 3. Tài nguyên Tạm Giai đoạn Dev (`DEV_PLACEHOLDER` — Pha 0–4, Xóa sạch ở Pha 6)
+
+> [!CAUTION] **Nhãn `DEV_PLACEHOLDER` (`DEC-030`):** Toàn bộ tài nguyên dưới `res://assets_placeholder/gc_rome/` được chuyển đổi offline một lần từ *Great Conqueror: Rome* qua `tools/import_rome_placeholders.py` và `tools/build_placeholder_tres.gd` thành tài nguyên gốc Godot (`.webp`, `.wav`, `.mp3`, `.tres` — **0 tệp `.bin`/`.xml`/`.json`**). Kho này chỉ dùng tạm trong Pha 0–4; bắt buộc xóa sạch trước khi `AssetIpAuditor --strict-release` kiểm định tại Pha 6.
+
+| Đường dẫn `res://assets_placeholder/gc_rome/` | Loại Godot Native | Nguồn gốc / Công cụ | Nhãn IP | Mục đích sử dụng tạm |
+|---|---|---|---|---|
+| `terrain/` (`terrain_atlas.webp`, `fog_overlay.webp`, 13 `AtlasTexture` `.tres`) | `Texture2D` / `AtlasTexture` | Chuyển đổi offline từ `terrain_hd` & `fog.webp` | `DEV_PLACEHOLDER` | Địa hình đồi, rừng, đầm lầy, đá ngầm, xoáy nước & lớp sương mù. |
+| `facilities/` (`cities/forts/buildings_atlas.webp`, 15 `AtlasTexture` `.tres`) | `Texture2D` / `AtlasTexture` | Chuyển đổi offline từ `image_cities_hd`, `image_facilities_hd`, `buildings_hd` | `DEV_PLACEHOLDER` | Thành trì, đồn lũy, bến thuyền, trại Á Đông/Du mục & công trình kinh tế. |
+| `units/` (14 `*_sheet.webp` + `*_frames.tres`, `unit_common_anims.tres`) | `SpriteFrames` / `AnimationLibrary` | Render offline BILE $\to$ sprite sheet + `.tres` | `DEV_PLACEHOLDER` | 14 binh chủng đủ 5 trạng thái (`idle/move/attack/hurt/die`) trên 5 nhánh quân. |
+| `portraits/` (`portrait_01.webp` .. `portrait_12.webp`) | `Texture2D` (`.webp`) | Sao chép & chuẩn hóa tên từ `portraits/` | `DEV_PLACEHOLDER` | 12 chân dung tướng mẫu cho `GeneralDef` & HUD giai đoạn dev. |
+| `ui/` (6 atlas `.webp`, 5 `StyleBoxTexture` 9-slice, 22 icon `AtlasTexture`) | `StyleBoxTexture` / `AtlasTexture` | Chuyển đổi offline từ `image_ui_hd*`, `image_skill/tactics/features_hd` | `DEV_PLACEHOLDER` | Khung modal, HUD, nút 9-slice & icon kỹ năng/mưu lược/trạng thái. |
+| `audio/` (`bgm_battle.mp3`, 26 `.wav`, 3 `AudioStreamRandomizer` `.tres`) | `AudioStream` / `AudioStreamRandomizer` | Sao chép & gom pool từ `audio/` | `DEV_PLACEHOLDER` | Nhạc nền, SFX hành quân/đánh/chiếm thành/sĩ khí giai đoạn dev. |

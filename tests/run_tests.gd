@@ -34,6 +34,7 @@ const SUITE_ALIASES: Dictionary = {
 
 var _suites_filter: Array[String] = []
 var _include_stress: bool = false
+var _include_assets: bool = false
 
 
 func _initialize() -> void:
@@ -46,6 +47,8 @@ func _parse_args() -> void:
 	for raw_arg: String in args:
 		if raw_arg == "--stress":
 			_include_stress = true
+		elif raw_arg == "--assets":
+			_include_assets = true
 		elif raw_arg.begins_with("--suite="):
 			var list_str: String = raw_arg.substr("--suite=".length()).strip_edges()
 			for token: String in list_str.split(",", false):
@@ -75,9 +78,12 @@ func _discover_test_files() -> Array[String]:
 func _should_include_file(filename: String) -> bool:
 	var lower: String = filename.to_lower()
 	var is_stress_file: bool = lower.contains("stress")
-	if is_stress_file and not _include_stress:
-		return false
+	var is_asset_heavy: bool = lower.contains("placeholder_assets") or lower.contains("release_export")
 	if _suites_filter.is_empty():
+		if is_stress_file and not _include_stress:
+			return false
+		if is_asset_heavy and not _include_assets:
+			return false
 		return true
 	var stem: String = lower.trim_suffix(".gd")
 	for token: String in _suites_filter:

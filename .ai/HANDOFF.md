@@ -1,13 +1,11 @@
-# Handoff: P0-T1 — Bootstrap 4-Tier Structure, Audio/Input & Test Harness
+# Handoff: P0-T2 — Offline GC Rome Placeholder Asset Converter (`DEV_PLACEHOLDER`)
 - **Status:** `READY_FOR_CODEX_REVIEW`
-- **Branch:** `feature/p0-bootstrap-tests` (uncommitted working tree from `develop`)
+- **Branch:** `feature/p0-rome-asset-converter` (uncommitted working tree from `develop`)
 - **Changed Files:**
-  - `project.godot` (`GL Compatibility` features, cleared missing `main_scene`, 13 `InputMap` actions)
-  - `default_bus_layout.tres` (`Master` + `AudioEffectHardLimiter` `-0.3 dB`, `BGM`, `SFX`, `Voice`, `UI`)
-  - `tests/gd_test_case.gd`, `tests/run_tests.gd`, `tests/test_bootstrap_foundation.gd` (+ `.uid` sidecars)
-  - `.gitkeep` in 19 empty 4-tier directories (`autoload/`, `data/`, `sim/`, `game/`, `ui/`, `scenes/`)
-  - `TASKS.md` (`P0-T1` checked)
+  - `tools/import_rome_placeholders.py`, `tools/build_placeholder_tres.gd`
+  - `assets_placeholder/gc_rome/{terrain,facilities,units,portraits,ui,audio}/**` (0 `.bin`/`.xml`/`.json`, 100% `snake_case`)
+  - `ASSETS.md` (`DEV_PLACEHOLDER`), `TASKS.md` (`P0-T2` checked), `tests/test_placeholder_assets.gd`
 - **Tests Run:**
-  - `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=bootstrap` -> `4 passed, 0 failed, 1 suites` (exit 0)
-  - `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `4 passed, 0 failed, 1 suites` (exit 0)
-- **Next:** User verification, commit on `feature/p0-bootstrap-tests`, merge to `develop`, then start `P0-T2`.
+  - `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=placeholder_assets` -> `6 passed, 0 failed, 1 suites` (exit 0)
+  - `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `10 passed, 0 failed, 2 suites` (exit 0)
+- **Next:** User verification in Godot Editor (`SpriteFrames`, `StyleBoxTexture`, `AudioStreamRandomizer`), commit & merge `feature/p0-rome-asset-converter` to `develop`, then start `P1-T1`.

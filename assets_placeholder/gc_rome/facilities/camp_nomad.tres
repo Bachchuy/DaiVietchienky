@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/facilities/buildings_atlas.webp" id="1_jahoj"]
+
+[resource]
+atlas = ExtResource("1_jahoj")
+region = Rect2(103, 998, 27, 15)
