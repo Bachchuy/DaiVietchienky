@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="TroopDef" format=3]
+[gd_resource type="Resource" script_class="TroopDef" format=3 uid="uid://bb1t5b5iaef6s"]
 
-[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_melee_sword_rand.tres" id="1_78h7i"]
-[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav" id="2_j6oi8"]
-[ext_resource type="Script" path="res://data/defs/troop_def.gd" id="3_3wr8d"]
-[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/cavalry_elephant_frames.tres" id="4_wxj48"]
+[ext_resource type="AudioStream" uid="uid://c0b6b4mhp8gnq" path="res://assets_placeholder/gc_rome/audio/sfx_melee_sword_rand.tres" id="1_78h7i"]
+[ext_resource type="AudioStream" uid="uid://cjha16wxhmxhe" path="res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav" id="2_j6oi8"]
+[ext_resource type="Script" uid="uid://dnc34ftaobhd2" path="res://data/defs/troop_def.gd" id="3_3wr8d"]
+[ext_resource type="SpriteFrames" uid="uid://bj4bwpgrhg8u1" path="res://assets_placeholder/gc_rome/units/cavalry_elephant_frames.tres" id="4_wxj48"]
 
 [resource]
 script = ExtResource("3_3wr8d")

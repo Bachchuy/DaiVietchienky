@@ -1,8 +1,8 @@
-[gd_resource type="AudioStreamRandomizer" format=3]
+[gd_resource type="AudioStreamRandomizer" format=3 uid="uid://caghr803slb6u"]
 
-[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_spear_1.wav" id="1_2mcaa"]
-[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_spear_2.wav" id="2_e3dq6"]
-[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_spear_3.wav" id="3_5xfbc"]
+[ext_resource type="AudioStream" uid="uid://r3h33faa6mnw" path="res://assets_placeholder/gc_rome/audio/sfx_spear_1.wav" id="1_2mcaa"]
+[ext_resource type="AudioStream" uid="uid://bsdxeviy5p8pw" path="res://assets_placeholder/gc_rome/audio/sfx_spear_2.wav" id="2_e3dq6"]
+[ext_resource type="AudioStream" uid="uid://go36wp2j4qhl" path="res://assets_placeholder/gc_rome/audio/sfx_spear_3.wav" id="3_5xfbc"]
 
 [resource]
 random_pitch = 1.08

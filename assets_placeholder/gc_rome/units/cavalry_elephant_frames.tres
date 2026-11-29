@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bj4bwpgrhg8u1"]
 
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/units/cavalry_elephant_sheet.webp" id="1_lx74b"]
+[ext_resource type="Texture2D" uid="uid://c5sffju81h03u" path="res://assets_placeholder/gc_rome/units/cavalry_elephant_sheet.webp" id="1_lx74b"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tiais"]
 atlas = ExtResource("1_lx74b")

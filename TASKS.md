@@ -43,7 +43,7 @@
 
 ## PHA 2 — Lõi Chiến đấu, Sĩ khí, EXP & Vòng lặp 7 Pha (`Sim Core`)
 
-- [ ] **P2-T1 (`feature/p2-combat-morale-exp`):** Xây dựng `SeededRng` (`RandomNumberGenerator` lưu `seed/state`), `UnitCombatState` (`MoraleTable` 4 bậc, `effective_morale` floor, `TrappedLevel 0..3`, 7 cờ CC), `BattleUnit` (`Stack Shrink` thu hẹp `total_max_hp`, EXP `+16/+10/+8` & 6 cấp `ArmyLevelTable`), và `CombatResolver` (`pct_round`, `StrengthTable 1..300%`, `[eff_min, eff_max]`, giáp bão hòa, ma trận 6×5, `Flank`, `Crit`, `CHAOS ×1.20`, đồn trú `55%`, `BuildingDamage`, phản kích không giới hạn lần/vòng `75%`).
+- [x] **P2-T1 (`feature/p2-combat-morale-exp`):** Xây dựng `SeededRng` (`RandomNumberGenerator` lưu `seed/state`), `UnitCombatState` (`MoraleTable` 4 bậc, `effective_morale` floor, `TrappedLevel 0..3`, 7 cờ CC), `BattleUnit` (`Stack Shrink` thu hẹp `total_max_hp`, EXP `+16/+10/+8` & 6 cấp `ArmyLevelTable`), và `CombatResolver` (`pct_round`, `StrengthTable 1..300%`, `[eff_min, eff_max]`, giáp bão hòa, ma trận 6×5, `Flank`, `Crit`, `CHAOS ×1.20`, đồn trú `55%`, `BuildingDamage`, phản kích không giới hạn lần/vòng `75%`).
   - `Nhánh:` `feature/p2-combat-morale-exp`
   - `Đọc:` `docs/gdd/03_combat_rules.md`, `docs/gdd/04_units_generals.md`
   - `Sửa:` `sim/combat/seeded_rng.gd`, `sim/combat/unit_combat_state.gd`, `sim/combat/battle_unit.gd`, `sim/combat/combat_resolver.gd`, `sim/combat/morale_engine.gd`, `tests/test_combat_resolver.gd`, `tests/test_morale_engine.gd`

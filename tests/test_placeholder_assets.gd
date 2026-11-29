@@ -130,6 +130,10 @@ func test_ui_nine_slice_and_icons_load() -> void:
 			assert_true(sb.texture is AtlasTexture, "%s texture must be AtlasTexture" % name_stem)
 			assert_gt(sb.texture_margin_left, 0.0, "%s left 9-slice margin" % name_stem)
 			assert_gt(sb.texture_margin_right, 0.0, "%s right 9-slice margin" % name_stem)
+			if sb.texture is AtlasTexture:
+				var at := sb.texture as AtlasTexture
+				assert_lt(2.0 * sb.texture_margin_left, at.region.size.x, "%s horizontal 9-slice margin fits width" % name_stem)
+				assert_lt(2.0 * sb.texture_margin_top, at.region.size.y, "%s vertical 9-slice margin fits height" % name_stem)
 
 	for icon_path: String in [
 		"%s/ui/skill_01.tres" % PLACEHOLDER_ROOT,
@@ -140,6 +144,64 @@ func test_ui_nine_slice_and_icons_load() -> void:
 		assert_not_null(icon, "Missing UI icon: %s" % icon_path)
 		if icon != null:
 			assert_gt(icon.region.size.x, 0.0, "Icon width: %s" % icon_path)
+
+
+func test_facility_transparency_and_unit_z_order() -> void:
+	var facility_names: PackedStringArray = [
+		"city_tier_1", "city_tier_2", "city_tier_3", "city_tier_4", "city_landmark",
+		"camp_east_asian", "camp_nomad",
+		"fort_tier_1", "fort_tier_2", "fort_tier_3", "dock_ship_1",
+		"facility_farm", "facility_market", "facility_mine", "facility_academy",
+	]
+	for fname: String in facility_names:
+		var p: String = "%s/facilities/%s.tres" % [PLACEHOLDER_ROOT, fname]
+		var at: AtlasTexture = ResourceLoader.load(p) as AtlasTexture
+		assert_not_null(at, "Missing facility AtlasTexture: %s" % p)
+		if at == null or at.atlas == null:
+			continue
+		var img: Image = at.atlas.get_image()
+		assert_not_null(img, "Cannot read atlas image for %s" % p)
+		if img == null:
+			continue
+		var rx: int = int(at.region.position.x)
+		var ry: int = int(at.region.position.y)
+		var rw: int = int(at.region.size.x)
+		var rh: int = int(at.region.size.y)
+		assert_gt(float(rw), 0.0, "%s width" % fname)
+		assert_gt(float(rh), 0.0, "%s height" % fname)
+		for corner: Vector2i in [
+			Vector2i(rx, ry),
+			Vector2i(rx + rw - 1, ry),
+			Vector2i(rx, ry + rh - 1),
+			Vector2i(rx + rw - 1, ry + rh - 1),
+		]:
+			assert_lt(img.get_pixelv(corner).a, 0.05, "%s corner %s must be transparent" % [fname, str(corner)])
+
+	var landmark := ResourceLoader.load("%s/facilities/city_landmark.tres" % PLACEHOLDER_ROOT) as AtlasTexture
+	var farm := ResourceLoader.load("%s/facilities/facility_farm.tres" % PLACEHOLDER_ROOT) as AtlasTexture
+	if landmark != null and farm != null:
+		assert_ne(landmark.region, farm.region, "city_landmark must not alias facility_farm")
+
+	var elephant_sf := ResourceLoader.load("%s/units/cavalry_elephant_frames.tres" % PLACEHOLDER_ROOT) as SpriteFrames
+	assert_not_null(elephant_sf, "Missing cavalry_elephant_frames.tres")
+	if elephant_sf != null and elephant_sf.has_animation(&"idle"):
+		var frame_tex := elephant_sf.get_frame_texture(&"idle", 0) as AtlasTexture
+		assert_not_null(frame_tex, "cavalry_elephant idle frame 0 must be AtlasTexture")
+		if frame_tex != null and frame_tex.atlas != null:
+			var eimg: Image = frame_tex.atlas.get_image()
+			assert_not_null(eimg, "Cannot read elephant sheet image")
+			if eimg != null:
+				var ex0: int = int(frame_tex.region.position.x)
+				var ey0: int = int(frame_tex.region.position.y)
+				var ew: int = int(frame_tex.region.size.x)
+				var eh: int = int(frame_tex.region.size.y)
+				var warm_armor_pixels: int = 0
+				for py: int in range(ey0, ey0 + eh, 2):
+					for px: int in range(ex0, ex0 + ew, 2):
+						var col: Color = eimg.get_pixel(px, py)
+						if col.a > 0.5 and col.r > 0.55 and (col.r - col.b) > 0.25:
+							warm_armor_pixels += 1
+				assert_ge(float(warm_armor_pixels), 150.0, "Elephant gold/red armor must draw in front of skin")
 
 
 func test_audio_and_randomizers_load() -> void:

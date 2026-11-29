@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="TroopDef" format=3]
+[gd_resource type="Resource" script_class="TroopDef" format=3 uid="uid://ckljl6oh3vrip"]
 
-[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_melee_spear_rand.tres" id="1_0q742"]
-[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav" id="2_2korl"]
-[ext_resource type="Script" path="res://data/defs/troop_def.gd" id="3_6aqun"]
-[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/infantry_spearman_frames.tres" id="4_ntqtl"]
+[ext_resource type="AudioStream" uid="uid://caghr803slb6u" path="res://assets_placeholder/gc_rome/audio/sfx_melee_spear_rand.tres" id="1_0q742"]
+[ext_resource type="AudioStream" uid="uid://d0mj85s28f8fh" path="res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav" id="2_2korl"]
+[ext_resource type="Script" uid="uid://dnc34ftaobhd2" path="res://data/defs/troop_def.gd" id="3_6aqun"]
+[ext_resource type="SpriteFrames" uid="uid://cppt12ewunx3t" path="res://assets_placeholder/gc_rome/units/infantry_spearman_frames.tres" id="4_ntqtl"]
 
 [resource]
 script = ExtResource("3_6aqun")

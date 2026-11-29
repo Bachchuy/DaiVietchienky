@@ -4,15 +4,15 @@
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ew2ts"]
 atlas = ExtResource("1_hd6yx")
-region = Rect2(405, 343, 112, 64)
+region = Rect2(475, 794, 182, 74)
 
 [resource]
-content_margin_left = 7.2
-content_margin_top = 7.2
-content_margin_right = 7.2
-content_margin_bottom = 7.2
+content_margin_left = 9.6
+content_margin_top = 9.6
+content_margin_right = 9.6
+content_margin_bottom = 9.6
 texture = SubResource("AtlasTexture_ew2ts")
-texture_margin_left = 12.0
-texture_margin_top = 12.0
-texture_margin_right = 12.0
-texture_margin_bottom = 12.0
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
