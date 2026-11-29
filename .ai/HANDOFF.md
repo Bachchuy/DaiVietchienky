@@ -1,12 +1,11 @@
-# Handoff: P1-T1 + DEC-031 — Land-First EasyTech Campaign & Stage 10101 Bình Lệ Nguyên
+# Handoff: P1-T2 — HexMath, BattleMapState & HexGridNavigator (Phase 1 Complete)
 - **Status:** `READY_FOR_CODEX_REVIEW`
-- **Branch:** `feature/p1-data-defs` (uncommitted working tree from `develop`)
+- **Branch:** `feature/p1-hex-map-fog` (uncommitted working tree from `develop`)
 - **Changed Files:**
-  - `DECISIONS.md` (`DEC-031`), `docs/gdd/08_scenarios_history_narrative.md` (`8.3/8.4`), `TASKS.md`
-  - `data/defs/stage_def.gd`, `data/defs/data_registry.gd`, `tools/build_seed_data_tres.gd`
-  - `data/defs/**`, `data/registry.tres`, `data/stages/10101_binh_le_nguyen/stage_10101.tres`, `tests/test_data_resources.gd`
+  - `sim/math/hex_math.gd`, `sim/map/battle_map_state.gd`, `sim/map/hex_grid_navigator.gd` (+ `.uid`)
+  - `tests/test_hex_math.gd`, `tests/test_battle_map_state.gd`, `tests/test_hex_navigator.gd` (+ `.uid`)
+  - `TASKS.md` (`P1-T2` checked), `STATE.md` (Phase 1 `2/2` + `DEC-031`)
 - **Tests Run:**
-  - `.\godot.cmd --headless --script res://tools/build_seed_data_tres.gd` -> `BUILD_SEED_DATA_OK`
-  - `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=data_resources` -> `5 passed, 0 failed, 1 suites`
-  - `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `9 passed, 0 failed, 2 suites` (exit 0)
-- **Next:** User verifies `stage_10101.tres` & `registry.tres` in Godot Inspector, then commits/merges `feature/p1-data-defs` before starting `P1-T2`.
+  - `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=hex,map_state` -> `11 passed, 0 failed, 3 suites` (exit 0)
+  - `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `20 passed, 0 failed, 5 suites` (exit 0)
+- **Next:** User verification, commit & merge `feature/p1-hex-map-fog` to `develop`, then start Phase 2 (`P2-T1`).

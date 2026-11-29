@@ -32,7 +32,7 @@
   - `Godot Native:` Custom `Resource`, `@export_group`, `@export_enum`, `uid://`
   - `Test:` `--suite=data_resources` $\to$ fast suite
 
-- [ ] **P1-T2 (`feature/p1-hex-map-fog`):** Xây dựng `HexMath` (`Pointy-topped odd-r <-> Axial`), `BattleMapState` (9 địa hình, công trình có `building_hp`, `FogDisk` 3 cấp `UNEXPLORED/SHROUDED/VISIBLE`), và `HexGridNavigator` tận dụng `AStar2D` gốc Godot kết hợp luật `ZoC`/`CoC`, `Start-in-ZoC Withdrawal`, `ignore_zoc`/`devoid_zoc`, **bỏ kiểm tra chắn LOS vật lý**, và chặn địch ẩn khi `March`.
+- [x] **P1-T2 (`feature/p1-hex-map-fog`):** Xây dựng `HexMath` (`Pointy-topped odd-r <-> Axial`), `BattleMapState` (9 địa hình, công trình có `building_hp`, `FogDisk` 3 cấp `UNEXPLORED/SHROUDED/VISIBLE`), và `HexGridNavigator` tận dụng `AStar2D` gốc Godot kết hợp luật `ZoC`/`CoC`, `Start-in-ZoC Withdrawal`, `ignore_zoc`/`devoid_zoc`, **bỏ kiểm tra chắn LOS vật lý**, và chặn địch ẩn khi `March`.
   - `Nhánh:` `feature/p1-hex-map-fog`
   - `Đọc:` `docs/gdd/05_maps_terrain_buildings.md`
   - `Sửa:` `sim/math/hex_math.gd`, `sim/map/battle_map_state.gd`, `sim/map/hex_grid_navigator.gd`, `tests/test_hex_math.gd`, `tests/test_hex_navigator.gd`, `tests/test_battle_map_state.gd`
