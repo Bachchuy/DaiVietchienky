@@ -1,0 +1,151 @@
+extends GdTestCase
+## Unit tests for HexGridNavigator: AStar2D strategic paths, ZoC, Withdrawal, devoid_zoc, CoC, and ambush stop.
+
+
+func _make_unit(id: int, faction: int, odd_r: Vector2i, troop: TroopDef, invisible: bool = false) -> BattleMapState.MapUnitPresence:
+	var u := BattleMapState.MapUnitPresence.new()
+	u.unit_id = id
+	u.faction_id = faction
+	u.hex = HexMath.odd_r_to_axial(odd_r)
+	u.troop_def = troop
+	u.is_invisible = invisible
+	return u
+
+
+func test_zoc_pins_movement_and_start_in_zoc_withdrawal() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var cav: TroopDef = reg.get_troop(40903)   # mp=9, ignore_zoc=false
+	var ambush: TroopDef = reg.get_troop(40502) # ignore_zoc=true
+
+	var map := BattleMapState.new()
+	map.init_empty(8, 6, BattleMapState.TerrainType.PLAINS, false)
+	var u_player := _make_unit(1, 1, Vector2i(3, 2), cav)
+	var u_enemy := _make_unit(2, 2, Vector2i(4, 2), cav)
+	map.register_unit(u_player)
+	map.register_unit(u_enemy)
+
+	var nav := HexGridNavigator.new()
+	nav.sync_graph(map)
+
+	# u_player starts adjacent to u_enemy (inside ZoC of (4,2)) with 3 MP (cav on fond PLAINS = 1 MP/hex):
+	# Stepping to (2,2) leaves all ZoCs -> allowed at normal cost 1, can continue to (0,2)!
+	# Stepping to (3,3) stays in ZoC of (4,2) -> pinned immediately (stopped_by_zoc = true).
+	var reach: Dictionary = nav.compute_reachable_hexes(map, u_player, 3)
+	var costs: Dictionary = reach["costs"] as Dictionary
+	var stopped: Dictionary = reach["stopped_by_zoc"] as Dictionary
+	var h_escape: Vector2i = HexMath.odd_r_to_axial(Vector2i(0, 2))
+	var h_slide_zoc: Vector2i = HexMath.odd_r_to_axial(Vector2i(3, 3))
+	assert_true(costs.has(h_escape), "Start-in-ZoC Withdrawal reaches (0,2) via non-ZoC hexes")
+	assert_true(bool(stopped.get(h_slide_zoc, false)), "Sliding into another ZoC hex must pin unit")
+	assert_false(costs.has(HexMath.odd_r_to_axial(Vector2i(4, 3))), "Cannot continue past pinned ZoC hex")
+
+	# Unit with ignore_zoc bypasses pinning
+	var u_ign := _make_unit(3, 1, Vector2i(3, 3), ambush)
+	map.register_unit(u_ign)
+	var reach_ign: Dictionary = nav.compute_reachable_hexes(map, u_ign, 6)
+	assert_true((reach_ign["costs"] as Dictionary).has(HexMath.odd_r_to_axial(Vector2i(5, 2))))
+
+
+func test_devoid_zoc_neutralizes_enemy_zoc_for_allies() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var cav: TroopDef = reg.get_troop(40903)
+	var elephant: TroopDef = reg.get_troop(40104) # devoid_zoc=true
+
+	var map := BattleMapState.new()
+	map.init_empty(8, 6, BattleMapState.TerrainType.PLAINS, false)
+	var u_player := _make_unit(1, 1, Vector2i(2, 2), cav)
+	var u_elephant := _make_unit(2, 1, Vector2i(4, 3), elephant)
+	var u_enemy := _make_unit(3, 2, Vector2i(4, 2), cav)
+	map.register_unit(u_player)
+	map.register_unit(u_elephant)
+	map.register_unit(u_enemy)
+
+	var nav := HexGridNavigator.new()
+	nav.sync_graph(map)
+	assert_true(nav.is_enemy_zoc_neutralized(map, u_enemy, 1), "Elephant devoid_zoc must neutralize enemy ZoC")
+	var h_past: Vector2i = HexMath.odd_r_to_axial(Vector2i(5, 1))
+	var reach: Dictionary = nav.compute_reachable_hexes(map, u_player, 8)
+	assert_true((reach["costs"] as Dictionary).has(h_past), "Ally can march past enemy whose ZoC is neutralized")
+
+
+func test_coc_doubles_cost_and_astar_strategic_detour() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var inf: TroopDef = reg.get_troop(40101)
+	var fort_def: FacilityDef = reg.get_facility(&"Fort")
+
+	var map := BattleMapState.new()
+	map.init_empty(7, 5, BattleMapState.TerrainType.PLAINS, false)
+	var fort := BattleMapState.FacilityInstance.new()
+	fort.facility_instance_id = &"f_coc"
+	fort.facility_type = &"Fort"
+	fort.owner_faction_id = 2
+	fort.hex = HexMath.odd_r_to_axial(Vector2i(3, 2))
+	fort.max_hp = fort_def.max_hp
+	fort.building_hp = fort_def.max_hp
+	fort.is_military = true
+	map.add_facility(fort)
+
+	# Block middle column with DEEP_WATER at (2,0), (2,1), (2,2), (2,3) to test AStar2D detour around (2,4)
+	for r: int in range(4):
+		map.set_terrain(HexMath.odd_r_to_axial(Vector2i(2, r)), BattleMapState.TerrainType.DEEP_WATER)
+
+	var u_p := _make_unit(1, 1, Vector2i(1, 2), inf)
+	map.register_unit(u_p)
+
+	var nav := HexGridNavigator.new()
+	nav.sync_graph(map)
+
+	var h_coc: Vector2i = HexMath.odd_r_to_axial(Vector2i(3, 1))
+	assert_true(nav.is_in_enemy_coc(map, h_coc, u_p), "Adjacent to enemy Fort must be in CoC")
+	assert_eq(map.get_terrain_move_cost(h_coc, u_p), 2)
+
+	var reach_under_coc: Dictionary = nav.compute_reachable_hexes(map, u_p, 4)
+	# (2,4) is outside water; strategic AStar2D from (1,2) to (4,2) must go around water at row 4
+	var path: Array[Vector2i] = nav.find_strategic_path(map, u_p, HexMath.odd_r_to_axial(Vector2i(4, 2)))
+	assert_gt(float(path.size()), 3.0, "AStar2D must find valid detour path around water barrier")
+	for step_hex: Vector2i in path:
+		assert_ne(map.get_terrain(step_hex), BattleMapState.TerrainType.DEEP_WATER)
+
+	# Verify CoC 2x step cost on direct step into (3,1) when at (3,0)
+	map.move_unit(1, HexMath.odd_r_to_axial(Vector2i(3, 0)))
+	var reach_coc_step: Dictionary = nav.compute_reachable_hexes(map, u_p, 3)
+	assert_false((reach_coc_step["costs"] as Dictionary).has(h_coc), "Plains 2 * 2 CoC = 4 > 3 MP")
+	var reach_coc_ok: Dictionary = nav.compute_reachable_hexes(map, u_p, 4)
+	assert_eq(int((reach_coc_ok["costs"] as Dictionary).get(h_coc, -1)), 4, "Plains under CoC costs 4 MP")
+
+
+func test_hidden_ambush_interception_stops_march_and_locks_undo() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var cav: TroopDef = reg.get_troop(40903)
+
+	var map := BattleMapState.new()
+	map.init_empty(8, 5, BattleMapState.TerrainType.PLAINS, true)
+	# Funnel path through forest hex (4,2) with DEEP_WATER flanking column 4
+	for r: int in [0, 1, 3, 4]:
+		map.set_terrain(HexMath.odd_r_to_axial(Vector2i(4, r)), BattleMapState.TerrainType.DEEP_WATER)
+	var h_forest: Vector2i = HexMath.odd_r_to_axial(Vector2i(4, 2))
+	map.set_terrain(h_forest, BattleMapState.TerrainType.FOREST)
+
+	var scout := _make_unit(1, 1, Vector2i(1, 2), cav)
+	var ambusher := _make_unit(2, 2, Vector2i(4, 2), cav, true)
+	map.register_unit(scout)
+	map.register_unit(ambusher)
+	map.recompute_fog(1)
+
+	assert_false(map.is_unit_visible_to(ambusher, 1), "Ambusher starts hidden in fog/forest")
+
+	var nav := HexGridNavigator.new()
+	nav.sync_graph(map)
+	var planned: Array[Vector2i] = nav.find_tactical_path(map, scout, HexMath.odd_r_to_axial(Vector2i(5, 2)), 9)
+	assert_gt(float(planned.size()), 3.0, "Planner treats hidden enemy tile as passable")
+
+	var res: Dictionary = nav.resolve_march_path(map, scout, planned, 9)
+	assert_true(bool(res["ambushed"]), "Must trigger hidden ambush interception")
+	assert_eq(int(res["ambusher_unit_id"]), 2)
+	assert_eq(res["final_hex"], HexMath.odd_r_to_axial(Vector2i(3, 2)), "Must stop on hex before hidden enemy")
+	assert_eq(int(res["remaining_mp"]), 0, "Ambush zeroes remaining MP")
+	assert_true(bool(res["undo_locked"]), "Ambush locks 1-step Undo")
+
+	map.move_unit(1, res["final_hex"] as Vector2i)
+	map.recompute_fog(1)
+	assert_true(map.is_unit_visible_to(ambusher, 1), "Ambusher is revealed after interception")
