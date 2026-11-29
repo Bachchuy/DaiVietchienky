@@ -7,7 +7,7 @@
 
 ## PHA 0 — Khởi tạo Baseline, Hạ tầng Kiểm thử & Chuyển đổi Asset Tạm GC Rome (`v0.0.0`)
 
-- [ ] **P0-T1 (`feature/p0-bootstrap-tests`):** Khởi tạo cấu trúc 4 tầng (`autoload/`, `data/`, `sim/`, `game/`, `ui/`, `tests/`), cấu hình `InputMap` (`cancel`, `end_turn`, `undo`, `camera_*`, `fast_ai`) & `default_bus_layout.tres` (4 bus + `AudioEffectHardLimiter`) trong `project.godot`, xây dựng `GdTestCase` (`assert_button_reachable`, `push_click_control`) và `tests/run_tests.gd` (`--suite`, `--stress`).
+- [x] **P0-T1 (`feature/p0-bootstrap-tests`):** Khởi tạo cấu trúc 4 tầng (`autoload/`, `data/`, `sim/`, `game/`, `ui/`, `tests/`), cấu hình `InputMap` (`cancel`, `end_turn`, `undo`, `camera_*`, `fast_ai`) & `default_bus_layout.tres` (4 bus + `AudioEffectHardLimiter`) trong `project.godot`, xây dựng `GdTestCase` (`assert_button_reachable`, `push_click_control`) và `tests/run_tests.gd` (`--suite`, `--stress`).
   - `Nhánh:` `feature/p0-bootstrap-tests` (tách từ `develop` sau khi commit baseline `v0.0.0-gdd-v4` trên `main`)
   - `Đọc:` `docs/gdd/12_tech_architecture_data_save.md`, `project.godot`, `.agents/skills/project-architecture/references/templates.md`
   - `Sửa:` `project.godot`, `default_bus_layout.tres`, `tests/gd_test_case.gd`, `tests/run_tests.gd`, các thư mục rỗng 4 tầng
