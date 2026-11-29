@@ -1,11 +1,13 @@
-# Handoff: Clean Slate Baseline — Gitflow 6 Pha, Godot 4.7 Native & GC Rome Placeholder Policy
-- **Status:** `READY_FOR_COMMIT_AND_BRANCH_SETUP`
-- **Task:** Documented Gitflow 6-phase rebuild plan (`DEC-030`) after clearing legacy code on `main`
+# Handoff: P0-T1 — Bootstrap 4-Tier Structure, Audio/Input & Test Harness
+- **Status:** `READY_FOR_CODEX_REVIEW`
+- **Branch:** `feature/p0-bootstrap-tests` (uncommitted working tree from `develop`)
 - **Changed Files:**
-  - `DECISIONS.md` (`DEC-030`), `AGENTS.md`, `TASKS.md` (`P0-T1..P6-T2`), `STATE.md`, `.ai/HANDOFF.md`
-  - `docs/gdd/{00_index,10_art_style,11_audio_vfx,12_tech_architecture_data_save,13_asset_pipeline_ip,14_production_roadmap_risks}.md`
+  - `project.godot` (`GL Compatibility` features, cleared missing `main_scene`, 13 `InputMap` actions)
+  - `default_bus_layout.tres` (`Master` + `AudioEffectHardLimiter` `-0.3 dB`, `BGM`, `SFX`, `Voice`, `UI`)
+  - `tests/gd_test_case.gd`, `tests/run_tests.gd`, `tests/test_bootstrap_foundation.gd` (+ `.uid` sidecars)
+  - `.gitkeep` in 19 empty 4-tier directories (`autoload/`, `data/`, `sim/`, `game/`, `ui/`, `scenes/`)
+  - `TASKS.md` (`P0-T1` checked)
 - **Tests Run:**
-  - Verified 0 broken Markdown links, 0 forbidden Rome formula/code tokens in `docs/gdd/`, all GDD files <= 25 KB
-- **Next Steps (Gitflow):**
-  1. Review & commit current clean baseline on `main`, tag `v0.0.0-gdd-v4`.
-  2. Create `develop` from `main`, then branch `feature/p0-bootstrap-tests` (`P0-T1`) and `feature/p0-rome-asset-converter` (`P0-T2`).
+  - `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=bootstrap` -> `4 passed, 0 failed, 1 suites` (exit 0)
+  - `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `4 passed, 0 failed, 1 suites` (exit 0)
+- **Next:** User verification, commit on `feature/p0-bootstrap-tests`, merge to `develop`, then start `P0-T2`.
