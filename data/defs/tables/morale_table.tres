@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="MoraleTableDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/morale_level_def.gd" id="1_y3kbu"]
+[ext_resource type="Script" path="res://data/defs/morale_table_def.gd" id="2_a0h6o"]
+
+[sub_resource type="Resource" id="Resource_6mikn"]
+script = ExtResource("1_y3kbu")
+level_code = 0
+code = &"CHAOS"
+display_name = "Hỗn Loạn"
+attack_rate = 65
+morale_def_pct = -25
+morale_crit_mod = -100
+locks_all_actions = true
+
+[sub_resource type="Resource" id="Resource_840gw"]
+script = ExtResource("1_y3kbu")
+level_code = 1
+code = &"LOW"
+display_name = "Dao Động"
+attack_rate = 85
+morale_def_pct = -10
+morale_crit_mod = -5
+mp_mod = -1
+
+[sub_resource type="Resource" id="Resource_gsrpg"]
+script = ExtResource("1_y3kbu")
+display_name = "Ổn Định"
+
+[sub_resource type="Resource" id="Resource_nw01x"]
+script = ExtResource("1_y3kbu")
+level_code = 3
+code = &"HIGH"
+display_name = "Hưng Phấn"
+attack_rate = 115
+morale_def_pct = 10
+morale_crit_mod = 15
+
+[resource]
+script = ExtResource("2_a0h6o")
+levels = Array[ExtResource("1_y3kbu")]([SubResource("Resource_6mikn"), SubResource("Resource_840gw"), SubResource("Resource_gsrpg"), SubResource("Resource_nw01x")])

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="TroopDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_melee_spear_rand.tres" id="1_2x6os"]
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav" id="2_faqum"]
+[ext_resource type="Script" path="res://data/defs/troop_def.gd" id="3_3fvxg"]
+[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/cavalry_light_frames.tres" id="4_1ps83"]
+
+[resource]
+script = ExtResource("3_3fvxg")
+troop_id = 40103
+code = &"dai_viet_scout_cavalry"
+display_name = "Khinh Kỵ Trinh Sát"
+command_branch = 2
+attack_mode = 2
+base_hp = 145
+min_attack = 32
+max_attack = 42
+mobility = 10
+vision_range = 3
+fond_terrain = 0
+features = PackedStringArray()
+cost_coin = 120
+cost_food = 60
+meal_food = 20
+sprite_frames = ExtResource("4_1ps83")
+attack_sound = ExtResource("1_2x6os")
+move_sound = ExtResource("2_faqum")

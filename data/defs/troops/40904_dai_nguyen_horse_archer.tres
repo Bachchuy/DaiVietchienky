@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="TroopDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_ranged_bow_rand.tres" id="1_pouab"]
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav" id="2_3jjll"]
+[ext_resource type="Script" path="res://data/defs/troop_def.gd" id="3_7siv6"]
+[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/cavalry_archer_frames.tres" id="4_afioa"]
+
+[resource]
+script = ExtResource("3_7siv6")
+troop_id = 40904
+code = &"dai_nguyen_horse_archer"
+display_name = "Cung Kỵ Thảo Nguyên"
+command_branch = 2
+attack_mode = 3
+base_hp = 140
+min_attack = 29
+max_attack = 39
+mobility = 9
+max_range = 2
+vision_range = 3
+fond_terrain = 0
+features = PackedStringArray()
+cost_coin = 120
+cost_food = 60
+meal_food = 20
+sprite_frames = ExtResource("4_afioa")
+attack_sound = ExtResource("1_pouab")
+move_sound = ExtResource("2_3jjll")

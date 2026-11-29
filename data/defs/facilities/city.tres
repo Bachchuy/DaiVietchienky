@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FacilityDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/facilities/city_tier_1.tres" id="1_75kmr"]
+[ext_resource type="Script" path="res://data/defs/facility_def.gd" id="2_ean04"]
+
+[resource]
+script = ExtResource("2_ean04")
+facility_type = &"City"
+display_name = "Thành Trì"
+is_military = true
+max_hp = 300
+defense = 22
+facility_red_pct = 10
+army_recovery = 18
+city_recovery = 25
+vision_range = 3
+coin_income = 25
+food_income = 10
+icon_texture = ExtResource("1_75kmr")

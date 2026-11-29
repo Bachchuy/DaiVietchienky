@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="UnitLevelTableDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/unit_level_table_def.gd" id="1_6l6bf"]
+[ext_resource type="Script" path="res://data/defs/unit_level_step_def.gd" id="2_gek5i"]
+
+[sub_resource type="Resource" id="Resource_ts3lv"]
+script = ExtResource("2_gek5i")
+
+[sub_resource type="Resource" id="Resource_mn6fn"]
+script = ExtResource("2_gek5i")
+level = 2
+add_attack = 2
+add_defense = 1
+add_hp = 4
+need_exp_standard = 45
+need_exp_heavy = 50
+
+[sub_resource type="Resource" id="Resource_3kssx"]
+script = ExtResource("2_gek5i")
+level = 3
+add_attack = 4
+add_defense = 2
+add_hp = 8
+need_exp_standard = 100
+need_exp_heavy = 110
+
+[sub_resource type="Resource" id="Resource_g2yre"]
+script = ExtResource("2_gek5i")
+level = 4
+add_attack = 6
+add_defense = 3
+add_hp = 12
+need_exp_standard = 165
+need_exp_heavy = 180
+
+[sub_resource type="Resource" id="Resource_f5ext"]
+script = ExtResource("2_gek5i")
+level = 5
+add_attack = 8
+add_defense = 4
+add_hp = 16
+need_exp_standard = 240
+need_exp_heavy = 260
+
+[sub_resource type="Resource" id="Resource_4ew74"]
+script = ExtResource("2_gek5i")
+level = 6
+add_attack = 10
+add_defense = 5
+add_hp = 20
+need_exp_standard = 325
+need_exp_heavy = 350
+
+[resource]
+script = ExtResource("1_6l6bf")
+steps = Array[ExtResource("2_gek5i")]([SubResource("Resource_ts3lv"), SubResource("Resource_mn6fn"), SubResource("Resource_3kssx"), SubResource("Resource_g2yre"), SubResource("Resource_f5ext"), SubResource("Resource_4ew74")])

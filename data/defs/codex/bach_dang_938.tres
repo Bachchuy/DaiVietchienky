@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CodexEntryDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_01.webp" id="1_lcnwp"]
+[ext_resource type="Script" path="res://data/defs/codex_entry_def.gd" id="2_w5qn8"]
+
+[resource]
+script = ExtResource("2_w5qn8")
+entry_id = &"bach_dang_938"
+title = "Chiến Thắng Bạch Đằng 938"
+historical_era = "Ngo_Quyen"
+year_label = "938"
+summary = "Ngô Quyền đóng cọc gỗ đầu bịt sắt dưới lòng sông Bạch Đằng, lợi dụng thủy triều đánh tan quân Nam Hán."
+source_refs = PackedStringArray("[S6][S12]")
+portrait = ExtResource("1_lcnwp")

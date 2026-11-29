@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CodexEntryDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_01.webp" id="1_kkhp4"]
+[ext_resource type="Script" path="res://data/defs/codex_entry_def.gd" id="2_aanwg"]
+
+[resource]
+script = ExtResource("2_aanwg")
+entry_id = &"binh_le_nguyen_1258"
+title = "Trận Bình Lệ Nguyên 1258"
+year_label = "1258"
+summary = "Vua Trần Thái Tông và Lê Phụ Trần dùng tượng binh chặn đứng mũi thiết kỵ Ngột Lương Hợp Thai trước khi rút chiến lược về Phù Lỗ."
+source_refs = PackedStringArray("[S12]")
+portrait = ExtResource("1_kkhp4")

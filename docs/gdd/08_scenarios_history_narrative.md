@@ -32,18 +32,28 @@
 
 ---
 
-## 8.3. Đặc tả Chuẩn Slice-01: Đại Chiến Bạch Đằng 1288 (`stage_id: 10101`)
+## 8.3. Cấu trúc Chiến dịch Nhỏ (3 Chương × 4–5 Trận) & Đặc tả Chuẩn Slice-01: Trận Bình Lệ Nguyên 1258 (`stage_id: 10101`)
 
-### Thẩm định Sử học (`[S12]–[S16]`)
-* **Quốc hiệu đối phương (`historical_claim` — Grade A):** **`Đại Nguyên (Quân Nguyên)`**, mã `historical_era = "Tran_Nguyen"`.
-* **Phó tướng Trần Khánh Dư (`abstraction` / `fixture`):** Trong chính sử (`[S12]–[S14]`), Trần Khánh Dư lập công tại Vân Đồn (1287–1288), còn Bạch Đằng (9/4/1288) có Trần Quốc Tuấn cùng Nguyễn Khoái, Phạm Ngũ Lão, Trần Nhật Duật... Trong Slice-01, Trần Khánh Dư tạm đặt làm phó tướng thủy quân để kiểm thử cơ chế phối hợp 2 tướng; sang P3+ sẽ tách riêng màn **Vân Đồn (`10105`)** và trả đúng đội hình Nguyễn Khoái/Phạm Ngũ Lão cho Bạch Đằng.
-* **Bãi cọc & Sa bàn (`fixture`):** Tham chiếu khảo cổ Yên Giang – Đồng Vạn Muối (`[S15]`) và Cao Quỳ (`[S16]`), mô hình hóa thành vùng `area_bai_coc` trên sa bàn `12×10` hex.
+### Phân Chương Chiến dịch Thời Trần Kiểu EasyTech (`DEC-031`)
+| Chương (`campaign_id`) | Tên Chương & Chiến trường (`theater`) | Danh sách Trận đánh ngắn (`8–12` vòng/trận) |
+|---|---|---|
+| `tran_1258` | **Chương 1 — Kháng Nguyên Lần I (1258)** (`land`) | `10101` **Bình Lệ Nguyên (`Slice-01`)** · `10102` Phòng Tuyến Phù Lỗ · `10103` Phản Kích Đông Bộ Đầu · `10104` Truy Kích Quy Hóa |
+| `tran_1285` | **Chương 2 — Kháng Nguyên Lần II (1285)** (`land`) | `10201` Ải Nội Bàng · `10202` Phòng Tuyến Vạn Kiếp · `10203` Tây Kết – Hàm Tử · `10204` Chương Dương Độ · `10205` Giải Phóng Thăng Long |
+| `tran_1288` | **Chương 3 — Kháng Nguyên Lần III (1288)** (`land` / `hybrid` / `naval`) | `10301` Ải Khả Ly · `10302` Trận Vân Đồn · `10303` **Đại Chiến Bạch Đằng 1288** · `10304` Truy Kích Nội Bàng |
+
+### Thẩm định Sử học Slice-01 (`10101` Bình Lệ Nguyên 1258 — `[S12]`)
+* **Bối cảnh (`historical_claim` — Grade A):** Ngày 17/1/1258, Vua **Trần Thái Tông (`1008`)** cùng tướng quân **Lê Phụ Trần (`1009`)** trực tiếp chỉ huy quân Đại Việt (gồm cả Tượng binh) chặn bước tiến thiết kỵ Mông Cổ do **Ngột Lương Hợp Thai (`9004`)** và **A Truật (`9005`)** dẫn đầu tại Bình Lệ Nguyên trước khi rút lui chiến lược bảo toàn lực lượng về Phù Lỗ / Bạch Hạc.
+* **Môi trường Lục chiến thuần (`theater = "land"`):** Sa bàn `12×10` hex **100% đất liền** (`Plain`, `Forest`, `Hill` — chưa dùng `DEEP_WATER` hay `StakedWater`), tập trung kiểm chứng sạch Hex/ZoC, Đồn/Trại có HP, Sĩ khí, `FogDisk` và AI thiết kỵ.
 
 ### Cấu hình Biên tập 2 Chiều (`stage_10101_map.tscn` + `stage_10101.tres`)
 ```gdscript
 stage_id = 10101
-code = "bach_dang_1288"
-stage_name = "Đại Chiến Bạch Đằng 1288"
+campaign_id = &"tran_1258"
+campaign_name = "Kháng Nguyên Lần I (1258)"
+stage_order = 1
+theater = "land"
+code = "binh_le_nguyen_1258"
+stage_name = "Trận Bình Lệ Nguyên 1258"
 historical_era = "Tran_Nguyen"
 modeling_type = "fixture"
 coordinate_space = "odd_r"
@@ -51,38 +61,38 @@ map_width = 12
 map_height = 10
 max_rounds = 10
 enable_economy = false
-enable_fog = true           # [v4.0] Bật sương mù chiến tranh (FogDisk)
+enable_fog = true           # Bật sương mù chiến tranh (FogDisk)
 player_faction_id = 1
 ai_difficulty = "normal"
 
 # Factions:
 # - 1: Đại Việt (Player)
-# - 2: Đại Nguyên / Quân Nguyên (AI — gắn AIArchetypeDef: "AggressiveNaval")
-# Facilities (`StageFacilityDef` có HP quân sự — [v4.0]):
-# - "signal_dock": facility_type = "Dock" (max_hp = 160), owner = 1, hex = (2, 8)
-# - "camp_van_kiep": facility_type = "Camp" (max_hp = 150), owner = 1, hex ven bờ Đại Việt
-# NamedAreas: "signal_dock" [(2, 8)], "area_bai_coc" [(5, 4), (6, 4), (6, 5), (7, 5)]
-# Victory: (1) Hạ Ô Mã Nhi (9001) khi giữ "signal_dock" (thắng tức thì);
-#          (2) Giữ "signal_dock" hết Vòng 10 & diệt >= 75% quân địch.
-# Defeat: Mất "signal_dock", hạ Trần Quốc Tuấn (1001), sạch quân ta, hoặc quá 10 vòng.
+# - 2: Quân Mông Cổ (AI — gắn AIArchetypeDef: "AggressiveCavalry")
+# Facilities (`StageFacilityDef` có HP quân sự):
+# - "fort_binh_le": facility_type = "Fort" (max_hp = 220), owner = 1, hex = (2, 5) [Mục tiêu]
+# - "camp_bach_hac": facility_type = "Camp" (max_hp = 150), owner = 1, hex = (3, 7)
+# - "camp_mong_co": facility_type = "Camp" (max_hp = 150), owner = 2, hex = (9, 4)
+# NamedAreas: "fort_binh_le" [(2, 5)], "area_rung_binh_le" [(5, 2), (5, 3), (6, 2), (6, 3)]
+# Victory: (1) Hạ Ngột Lương Hợp Thai (9004) khi giữ "fort_binh_le";
+#          (2) Giữ "fort_binh_le" hết Vòng 10 & diệt >= 75% quân địch.
+# Defeat: Mất "fort_binh_le", hạ Trần Thái Tông (1008), sạch quân ta, hoặc quá 10 vòng.
 # Stars: 1★ Thắng | 2★ <= 8 lượt | 3★ Tổn thất HP <= 20%
 ```
 
 ### Nhịp 3 Hồi & Hệ thống Sự kiện (`ScenarioEventManager`)
-* **Hồi 1 (Vòng 1–3):** Hạm đội Đại Nguyên tiến quân qua màn sương mù sông Bạch Đằng; thủy đội nhẹ Đại Việt vừa mở `FogDisk` vừa cản mũi, nhử Ô Mã Nhi tiến vào `area_bai_coc` (lúc này vẫn là `DEEP_WATER`).
-* **Hồi 2 — Đầu Vòng 4 (`evt_10101_tide_fall` — `MapPhase_TideFall`):**
-  1. `CameraFocus((6, 5), 1.0s)` + `PlayDialogue("talk_trieu_rut")`.
-  2. `AlterTerrain("area_bai_coc", "StakedWater")`.
-  3. `ApplyAreaEffect("area_bai_coc", faction=2, hp_loss_max_ratio=0.35, march_disabled_turns=2, chaos_turns=1)`.
-  4. `SpawnReinforcements(policy="find_nearest_free_hex", unit_id=105, troop=40502, hex=(8, 3))` (phục binh Đại Việt dùng thuật toán BFS vòng lục giác tìm ô trống kề cận an toàn, không đè quân).
-* **Hồi 3 (Vòng 5–10):** Tổng phản công kẹp gọng kìm (`Flank` / `TrappedLevel 2`), đánh sập thế đội hình địch để kết liễu Ô Mã Nhi.
+* **Hồi 1 (Vòng 1–3):** Tiên phong thiết kỵ & cung kỵ Mông Cổ tràn qua màn sương mù tấn công tiền tuyến Đại Việt; quân ta dựa vào địa hình đồi rừng và Tượng binh cản bước tiến của A Truật.
+* **Hồi 2 — Đầu Vòng 4 (`evt_10101_forest_ambush` — `RoundStart`):**
+  1. `CameraFocus((5, 2), 1.0s)` + `PlayDialogue("talk_phuc_binh")`.
+  2. `ApplyAreaEffect("area_rung_binh_le", faction=2, morale_delta=-1)` (gây chấn động sĩ khí kỵ binh địch lọt vào sườn rừng).
+  3. `SpawnReinforcements(policy="find_nearest_free_hex", unit_id=106, troop_id=40502, faction=1, hex=(5, 2))` (phục binh Đại Việt xuất kích bằng BFS vòng lục giác tìm ô trống an toàn).
+* **Hồi 3 (Vòng 5–10):** Phản kích kẹp gọng kìm (`Flank` / `Trapped`), giữ vững Đồn Bình Lệ và đánh bại đạo quân chủ lực của Ngột Lương Hợp Thai.
 
-> Hệ thống `ScenarioEventManager` hỗ trợ điều kiện tổ hợp **`AND` / `OR`** và lưu danh sách `triggered_event_ids` vào file Save để chống kích hoạt lặp sau Save/Resume.
+> Hệ thống `ScenarioEventManager` hỗ trợ điều kiện tổ hợp **`AND` / `OR`** và lưu danh sách `triggered_event_ids` vào file Save để chống kích hoạt lặp sau Save/Resume. Ở Chương 3 (`10303` Đại Chiến Bạch Đằng 1288), cùng cơ chế sự kiện này sẽ điều khiển `MapPhase_TideFall` (`AlterTerrain` sang `StakedWater`).
 
 ---
 
 ## 8.4. Tường thuật & Codex
 
-* **Briefing trước trận:** Ngắn gọn, hiển thị rõ thế trận, quy tắc đặc thù (`enable_fog`, triều rút Vòng 4, vai trò Trại Vạn Kiếp & Bến Hiệu Lệnh) và điều kiện 3 sao.
-* **Lời thoại trong trận:** Tối đa 2–3 câu tại thời khắc khai trận, chạm trán tướng và `MapPhase_TideFall`, không làm gián đoạn nhịp chiến thuật.
-* **Codex lịch sử:** Tổng hợp mục từ (`bach_dang_938`, `bach_dang_981`, `bach_dang_1288`, `van_don_1288`, `ham_tu_chuong_duong_1285`...), tách bạch `historical_claim` và `abstraction` kèm trích dẫn `[S6]`, `[S7]`, `[S12]–[S16]`.
+* **Briefing trước trận:** Ngắn gọn, hiển thị rõ thế trận lục chiến `10101` Bình Lệ Nguyên, quy tắc đặc thù (`enable_fog`, phục kích sườn rừng Vòng 4, vai trò Đồn Bình Lệ & Trại Bạch Hạc) và điều kiện 3 sao.
+* **Lời thoại trong trận:** Tối đa 2–3 câu tại thời khắc khai trận, chạm trán tướng và sự kiện Vòng 4 (`evt_10101_forest_ambush`), không làm gián đoạn nhịp chiến thuật.
+* **Codex lịch sử:** Tổng hợp mục từ (`binh_le_nguyen_1258`, `bach_dang_938`, `bach_dang_981`, `bach_dang_1288`, `van_don_1288`, `ham_tu_chuong_duong_1285`...), tách bạch `historical_claim` và `abstraction` kèm trích dẫn `[S6]`, `[S7]`, `[S12]–[S16]`.

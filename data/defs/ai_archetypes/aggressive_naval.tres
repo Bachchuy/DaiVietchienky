@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AIArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/ai_archetype_def.gd" id="1_djmn7"]
+
+[resource]
+script = ExtResource("1_djmn7")
+archetype_id = &"AggressiveNaval"
+display_name = "Thủy quân Tấn công"
+aggression_mult = 1.25
+capture_mult = 1.15
+march_mult = 1.2
+caution_mult = 0.8
+protect_leader_mult = 1.05

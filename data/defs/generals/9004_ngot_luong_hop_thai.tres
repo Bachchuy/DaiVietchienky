@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="GeneralDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_02.webp" id="1_hxlrt"]
+[ext_resource type="Script" path="res://data/defs/general_def.gd" id="2_502tr"]
+
+[resource]
+script = ExtResource("2_502tr")
+general_id = 9004
+code = &"ngot_luong_hop_thai"
+display_name = "Đại Tướng Ngột Lương Hợp Thai"
+faction_id = 2
+rarity = "red"
+is_commander_in_chief = true
+source_ref = "[S12]"
+command_stat = 27
+luck = 75
+general_hp_pct = 10
+fond_terrain = 0
+infantry_mult = 1.08
+archer_mult = 1.08
+cavalry_mult = 1.25
+siege_mult = 1.08
+naval_mult = 0.9
+aura_radius_hex = 2
+aura_deepen_pct = 10
+aura_resist_pct = 5
+aura_prevents_ally_death_shock = true
+unique_skill_id = &"thiet_ky_vu_hoi"
+unique_skill_name = "Thiết Kỵ Vu Hồi"
+portrait = ExtResource("1_hxlrt")

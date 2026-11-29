@@ -1,0 +1,156 @@
+extends GdTestCase
+## Verification tests for P1-T1 Custom Resources (.tres), balance tables, and Stage 10101.
+
+
+func test_registry_loads_all_collections() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	assert_not_null(reg, "res://data/registry.tres must load as DataRegistry")
+	if reg == null:
+		return
+	assert_eq(reg.troops.size(), 12, "troops count")
+	assert_eq(reg.generals.size(), 6, "generals count")
+	assert_eq(reg.facilities.size(), 10, "facilities count")
+	assert_eq(reg.tactics.size(), 1, "tactics count")
+	assert_eq(reg.codex_entries.size(), 4, "codex_entries count")
+	assert_eq(reg.ai_archetypes.size(), 4, "ai_archetypes count")
+	assert_eq(reg.stages.size(), 1, "stages count")
+	assert_not_null(reg.strength_table, "strength_table")
+	assert_not_null(reg.morale_table, "morale_table")
+	assert_not_null(reg.unit_level_table, "unit_level_table")
+
+
+func test_troop_and_general_v4_schema_and_assets() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	assert_not_null(reg)
+	if reg == null:
+		return
+
+	var spear: TroopDef = reg.get_troop(40101)
+	assert_not_null(spear, "Troop 40101 must exist")
+	if spear != null:
+		assert_eq(spear.base_hp, 160, "40101 base_hp")
+		assert_eq(spear.min_attack, 30, "40101 min_attack")
+		assert_eq(spear.max_attack, 40, "40101 max_attack")
+		assert_eq(spear.base_def, 12, "40101 base_def")
+		assert_eq(spear.counter_percent, 75, "40101 counter_percent")
+
+	for tr: TroopDef in reg.troops:
+		assert_true(tr.min_attack <= tr.max_attack, "min_attack <= max_attack for %d" % tr.troop_id)
+		assert_eq(tr.counter_percent, 75, "default counter_percent for %d" % tr.troop_id)
+		assert_ge(float(tr.vision_range), 2.0, "vision_range >= 2 for %d" % tr.troop_id)
+		assert_not_null(tr.sprite_frames, "sprite_frames bound for %d" % tr.troop_id)
+		assert_not_null(tr.attack_sound, "attack_sound bound for %d" % tr.troop_id)
+
+	for gen: GeneralDef in reg.generals:
+		assert_gt(gen.get_branch_mult(TroopDef.CommandBranch.SIEGE), 0.0, "siege_mult > 0 for %d" % gen.general_id)
+		assert_not_null(gen.portrait, "portrait bound for %d" % gen.general_id)
+
+
+func test_unified_facilities_military_and_civilian() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	assert_not_null(reg)
+	if reg == null:
+		return
+
+	var expected_mil: Dictionary = {
+		&"City": [300, 22, 10, 18, 25, 3],
+		&"Fort": [220, 25, 15, 14, 20, 3],
+		&"Camp": [150, 12, 5, 10, 10, 2],
+		&"Dock": [160, 14, 5, 10, 10, 2],
+	}
+	for ftype: StringName in expected_mil.keys():
+		var f: FacilityDef = reg.get_facility(ftype)
+		assert_not_null(f, "Missing military facility %s" % str(ftype))
+		if f != null:
+			var vals: Array = expected_mil[ftype]
+			assert_true(f.is_military, "%s must be military" % str(ftype))
+			assert_eq(f.max_hp, int(vals[0]), "%s max_hp" % str(ftype))
+			assert_eq(f.defense, int(vals[1]), "%s defense" % str(ftype))
+			assert_eq(f.facility_red_pct, int(vals[2]), "%s red_pct" % str(ftype))
+			assert_eq(f.army_recovery, int(vals[3]), "%s army_recovery" % str(ftype))
+			assert_eq(f.city_recovery, int(vals[4]), "%s city_recovery" % str(ftype))
+			assert_eq(f.vision_range, int(vals[5]), "%s vision_range" % str(ftype))
+			assert_not_null(f.icon_texture, "%s icon_texture" % str(ftype))
+
+	for civ_type: StringName in [&"Farm", &"Market", &"Mine", &"Temple", &"Granary", &"Academy"]:
+		var civ: FacilityDef = reg.get_facility(civ_type)
+		assert_not_null(civ, "Missing civilian facility %s" % str(civ_type))
+		if civ != null:
+			assert_false(civ.is_military)
+			assert_eq(civ.max_hp, 0, "%s civilian max_hp must be 0" % str(civ_type))
+			assert_not_null(civ.icon_texture, "%s icon_texture" % str(civ_type))
+
+
+func test_balance_tables_cover_full_domains() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	assert_not_null(reg)
+	if reg == null:
+		return
+
+	assert_eq(reg.strength_table.lookup_rate(1), 55)
+	assert_eq(reg.strength_table.lookup_rate(50), 85)
+	assert_eq(reg.strength_table.lookup_rate(100), 100)
+	assert_eq(reg.strength_table.lookup_rate(175), 165)
+	assert_eq(reg.strength_table.lookup_rate(300), 220)
+
+	assert_eq(reg.morale_table.get_level(0).attack_rate, 65)
+	assert_eq(reg.morale_table.get_level(1).attack_rate, 85)
+	assert_eq(reg.morale_table.get_level(2).attack_rate, 100)
+	assert_eq(reg.morale_table.get_level(3).attack_rate, 115)
+
+	assert_eq(reg.unit_level_table.get_need_exp(2, TroopDef.CommandBranch.INFANTRY), 45)
+	assert_eq(reg.unit_level_table.get_need_exp(2, TroopDef.CommandBranch.CAVALRY), 50)
+	assert_eq(reg.unit_level_table.get_need_exp(6, TroopDef.CommandBranch.NAVAL), 325)
+	assert_eq(reg.unit_level_table.get_need_exp(6, TroopDef.CommandBranch.SIEGE), 350)
+
+
+func test_stage_10101_land_campaign_and_ambush_event() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	assert_not_null(reg)
+	if reg == null:
+		return
+	var stage: StageDef = reg.get_stage(10101)
+	assert_not_null(stage, "Stage 10101 must exist")
+	if stage == null:
+		return
+
+	assert_eq(stage.campaign_id, &"tran_1258", "Stage 10101 belongs to Chapter 1 tran_1258")
+	assert_eq(stage.stage_order, 1, "Stage 10101 order")
+	assert_eq(stage.theater, "land", "Stage 10101 must be land theater")
+	var ch1_stages: Array[StageDef] = reg.get_stages_by_campaign(&"tran_1258")
+	assert_eq(ch1_stages.size(), 1, "Chapter 1 seed count")
+
+	assert_true(stage.enable_fog, "Stage 10101 must enable fog")
+	assert_false(stage.enable_economy, "Stage 10101 keeps economy disabled")
+	assert_eq(stage.map_width, 12)
+	assert_eq(stage.map_height, 10)
+	assert_eq(stage.placements.size(), 12, "5 player + 7 enemy placements")
+
+	for ov: TerrainOverrideDef in stage.terrain_overrides:
+		assert_ne(ov.terrain_type, 5, "Land stage must not contain DEEP_WATER")
+		assert_ne(ov.terrain_type, 8, "Land stage must not contain STAKED_WATER")
+
+	for fac: StageFactionDef in stage.factions:
+		if not fac.is_player:
+			assert_not_null(reg.get_ai_archetype(fac.ai_archetype_id), "Missing AI archetype %s" % str(fac.ai_archetype_id))
+
+	for sf: StageFacilityDef in stage.facilities:
+		assert_not_null(reg.get_facility(sf.facility_type), "Missing facility_type %s" % str(sf.facility_type))
+
+	for pl: UnitPlacementDef in stage.placements:
+		var tr: TroopDef = reg.get_troop(pl.troop_id)
+		assert_not_null(tr, "Missing troop %d" % pl.troop_id)
+		if tr != null:
+			assert_ne(tr.domain, TroopDef.Domain.NAVAL, "Land stage 10101 must not place NAVAL troop %d" % pl.troop_id)
+		if pl.general_id > 0:
+			assert_not_null(reg.get_general(pl.general_id), "Missing general %d" % pl.general_id)
+
+	var found_ambush: bool = false
+	for evt: ScenarioEventDef in stage.scripted_events:
+		if evt.event_id == &"evt_10101_forest_ambush":
+			found_ambush = true
+			assert_eq(evt.trigger_round, 4)
+			for act: Dictionary in evt.actions:
+				if str(act.get("type", "")) == "SpawnReinforcements":
+					assert_not_null(reg.get_troop(int(act.get("troop_id", 0))), "Reinforcement troop 40502 must exist")
+	assert_true(found_ambush, "evt_10101_forest_ambush must exist")

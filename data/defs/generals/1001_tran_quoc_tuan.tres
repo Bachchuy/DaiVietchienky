@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="GeneralDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_04.webp" id="1_41rf2"]
+[ext_resource type="Script" path="res://data/defs/general_def.gd" id="2_mx7n3"]
+
+[resource]
+script = ExtResource("2_mx7n3")
+general_id = 1001
+code = &"tran_quoc_tuan"
+display_name = "Hưng Đạo Vương Trần Quốc Tuấn"
+rarity = "red"
+is_commander_in_chief = true
+source_ref = "[S12][S13]"
+command_stat = 28
+luck = 80
+general_hp_pct = 10
+fond_terrain = 1
+infantry_mult = 1.15
+archer_mult = 1.08
+cavalry_mult = 1.08
+naval_mult = 1.25
+aura_radius_hex = 2
+aura_deepen_pct = 10
+aura_resist_pct = 5
+aura_prevents_ally_death_shock = true
+unique_skill_id = &"hich_tuong_si_aura"
+unique_skill_name = "Đại Phá Bạch Đằng"
+portrait = ExtResource("1_41rf2")

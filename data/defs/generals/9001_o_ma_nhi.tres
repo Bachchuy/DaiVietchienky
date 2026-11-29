@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="GeneralDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_05.webp" id="1_tgnqr"]
+[ext_resource type="Script" path="res://data/defs/general_def.gd" id="2_mrqij"]
+
+[resource]
+script = ExtResource("2_mrqij")
+general_id = 9001
+code = &"o_ma_nhi"
+display_name = "Đô Nguyên Soái Ô Mã Nhi"
+faction_id = 2
+is_commander_in_chief = true
+source_ref = "[S12][S13]"
+command_stat = 26
+luck = 70
+general_hp_pct = 10
+fond_terrain = 5
+infantry_mult = 1.08
+cavalry_mult = 1.15
+naval_mult = 1.25
+aura_radius_hex = 2
+aura_deepen_pct = 8
+aura_resist_pct = 5
+aura_prevents_ally_death_shock = true
+unique_skill_id = &"thuy_chien_tong_luc"
+unique_skill_name = "Thúc Thuyền Xung Trận"
+portrait = ExtResource("1_tgnqr")

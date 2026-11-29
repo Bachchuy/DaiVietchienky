@@ -220,3 +220,14 @@ Ghi lại toàn bộ các lựa chọn tự chủ khi gặp điểm mơ hồ ho�
      - `AssetIpAuditor` chạy **2 chế độ**: `dev` (Pha 0–4: cho phép `res://assets_placeholder/gc_rome/`, cấm `.bin` thô hoặc đường dẫn lọt ngoài) và `--strict-release` (Pha 6 Release Gate: bắt buộc `0%` tham chiếu tới `res://assets_placeholder/`, thay sạch 100% bằng `res://assets_clean/daiviet/` Mẫu B ở Pha 5 có cổng dừng hỏi người dùng `DEC-022`).
 - **Lý do:** Đẩy nhanh tiến độ dựng Vertical Slice chuẩn Godot Editor-First mà vẫn giữ ranh giới sạch tuyệt đối trước khi đóng gói phát hành.
 - **Cách đổi:** Thực hiện tuần tự các task `P0–P6` trong `TASKS.md` và cập nhật trạng thái tại `STATE.md`.
+
+
+## DEC-031 — Lộ Trình Lục Chiến Trước (Land-First) & Chia Chiến Dịch Nhỏ Kiểu EasyTech
+- **Vấn đề:** Đặt Bạch Đằng 1288 (thủy chiến + bến thuyền + thủy triều rút + bãi cọc) làm `Slice-01` buộc phải xử lý đồng thời quá nhiều cơ chế đặc thù thủy quân ngay từ đầu.
+- **Lựa chọn:** Chia Chiến dịch Thời Trần thành **3 Chương nhỏ**, mỗi chương chia tiếp thành **4–5 trận ngắn (`8–12` vòng, 1 mục tiêu chiến thuật rõ ràng)** theo kiểu EasyTech:
+  - **Chương 1 (`tran_1258` — 100% Lục chiến):** `10101` Bình Lệ Nguyên (`Slice-01`) $\to$ `10102` Phòng Tuyến Phù Lỗ $\to$ `10103` Phản Kích Đông Bộ Đầu $\to$ `10104` Truy Kích Quy Hóa.
+  - **Chương 2 (`tran_1285` — Lục chiến, Công thành & Kinh tế):** `10201` Ải Nội Bàng $\to$ `10202` Phòng Tuyến Vạn Kiếp $\to$ `10203` Tây Kết – Hàm Tử $\to$ `10204` Chương Dương Độ $\to$ `10205` Giải Phóng Thăng Long.
+  - **Chương 3 (`tran_1288` — Mở khóa Thủy chiến & Thủy triều):** `10301` Ải Khả Ly $\to$ `10302` Trận Vân Đồn $\to$ `10303` Đại Chiến Bạch Đằng 1288 $\to$ `10304` Truy Kích Nội Bàng.
+  - Bổ sung `campaign_id`, `campaign_name`, `stage_order`, `theater` vào `StageDef`.
+- **Lý do:** Kiểm chứng sạch toàn bộ lõi lục chiến (Hex, ZoC, Sĩ khí, Đồn/Thành, `FogDisk`, AI) trên bộ trước, tận dụng tối đa asset lục quân placeholder GC Rome, rồi mới mở khóa thủy chiến & thủy triều ở Chương 3.
+- **Cách đổi:** Thực hiện `10101` Bình Lệ Nguyên làm `Slice-01` qua Pha 1–4, sau đó mở rộng các trận còn lại của 3 Chương ở Pha 6.
