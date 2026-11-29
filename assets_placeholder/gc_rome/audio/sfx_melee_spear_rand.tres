@@ -1,0 +1,12 @@
+[gd_resource type="AudioStreamRandomizer" format=3]
+
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_spear_1.wav" id="1_2mcaa"]
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_spear_2.wav" id="2_e3dq6"]
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_spear_3.wav" id="3_5xfbc"]
+
+[resource]
+random_pitch = 1.08
+streams_count = 3
+stream_0/stream = ExtResource("1_2mcaa")
+stream_1/stream = ExtResource("2_e3dq6")
+stream_2/stream = ExtResource("3_5xfbc")

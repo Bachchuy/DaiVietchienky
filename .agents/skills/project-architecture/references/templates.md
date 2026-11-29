@@ -87,7 +87,7 @@ Không đặt `size` cứng, không `clip_contents` trên Panel. Chiều cao t�
 
 ## assert_button_reachable (dùng sẵn trong `GdTestCase`)
 
-`tests/test_case.gd` đã cung cấp sẵn `assert_button_reachable(btn, vp_size, label)` (kiểm tra `is_visible_in_tree()`, `!disabled`, kích thước `>= 20x20`, nằm trọn trong viewport & mọi tổ tiên `clip_contents`) và `push_click_control(ctrl)` (gửi `InputEventMouseButton` thật qua `_scene_tree.root.push_input()`). Không cần viết lại trong từng file test; khi kiểm tra chân modal, khẳng định thêm nút không nằm trong `ScrollContainer`.
+`tests/gd_test_case.gd` đã cung cấp sẵn `assert_button_reachable(btn, vp_size, label)` (kiểm tra `is_visible_in_tree()`, `!disabled`, kích thước `>= 20x20`, nằm trọn trong viewport & mọi tổ tiên `clip_contents`) và `push_click_control(ctrl)` (gửi `InputEventMouseMotion` trước rồi `InputEventMouseButton` press/release theo `vp.get_final_transform()` qua `vp.push_input()` để `BaseButton.is_hovered()` đúng trong headless). Không cần viết lại trong từng file test; khi kiểm tra chân modal, khẳng định thêm nút không nằm trong `ScrollContainer`.
 
 ## Chuyển JSON → .tres (một lần, chạy headless)
 

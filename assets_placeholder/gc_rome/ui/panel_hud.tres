@@ -1,0 +1,18 @@
+[gd_resource type="StyleBoxTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/ui/ui_atlas_1.webp" id="1_prdie"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_la7qu"]
+atlas = ExtResource("1_prdie")
+region = Rect2(202, 799, 200, 200)
+
+[resource]
+content_margin_left = 10.8
+content_margin_top = 10.8
+content_margin_right = 10.8
+content_margin_bottom = 10.8
+texture = SubResource("AtlasTexture_la7qu")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0

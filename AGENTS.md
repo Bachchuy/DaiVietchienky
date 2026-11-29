@@ -37,8 +37,11 @@
 1. **Gitflow:** `main` chỉ nhận merge từ `release/*` (gắn tag mốc ổn định). Mọi task làm trên `feature/p<pha>-<slug>` tách từ `develop`, pass test xong mới merge về `develop`.
 2. **Đọc tối thiểu (`≤ 3–5` file):** Nhảy thẳng vào thẻ `Đọc:` của task ở `TASKS.md` hoặc đúng hàng bảng định tuyến; đọc đúng hàm/đoạn dòng cần sửa.
 3. **Khóa phạm vi (`Scope Lock`):** Tự làm thẳng trong `Sửa:` / miền được giao; **dừng hỏi** nếu buộc sửa ngoài Scope, đổi kiến trúc hoặc tạo asset Đại Việt mới (Pha 5).
-4. **Thang kiểm thử 3 bậc:**
-   - **Bậc 1 (Sửa cục bộ / Fix nhỏ):** `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=<miền>`
-   - **Bậc 2 (Chốt Task / Merge `feature/*`):** `.\godot.cmd --headless --script res://tests/run_tests.gd` (UI dùng `assert_button_reachable()` + `push_click_control()`)
-   - **Bậc 3 (Chốt nhánh `release/*`):** Thêm `--stress` + checklist `F5` (2–3 bước) cho người dùng tự kiểm tra.
+4. **Thang kiểm thử 3 bậc (Nhanh `< 2s`, không viết test thừa):**
+   - **Phạm vi viết test:** Tập trung vào luật `sim/` dễ sai ngầm + 1 smoke UI nhẹ (`assert_button_reachable()` + `push_click_control()`) cho màn/modal mới; không viết test cho nhãn chữ, màu sắc hay chỉnh số liệu `.tres` nhỏ (kiểm tra bằng `F5`).
+   - **Tách test nặng khỏi fast suite mặc định:** Các bài test giải mã nhiều ảnh/audio (`placeholder_assets`, `release_export`) và `stress` là **opt-in** — chỉ chạy khi có sửa đổi về asset/export/release hoặc khi truyền rõ `--suite=<tên>` / `--assets` / `--stress`.
+   - **Bậc 1 (Đang làm tính năng / Fix nhỏ):** Chỉ chạy đúng 1 lần `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=<miền>` (không chạy lặp lại ngay sau đó bằng full suite).
+   - **Bậc 2 (Chốt Task / Merge `feature/*`):** Chạy 1 lần fast suite `.\godot.cmd --headless --script res://tests/run_tests.gd` (chỉ gồm `sim/` + smoke UI nhẹ); thêm `--assets` nếu task sửa asset/converter.
+   - **Bậc 3 (Chốt nhánh `release/*`):** Thêm `--assets --stress` + checklist `F5` (2–3 bước) cho người dùng tự kiểm tra.
+   - **Godot 4.7 Windows import CLI:** Dùng `.\godot.cmd --headless --editor --quit` thay vì `--headless --import` (vốn hay lỗi exit `3221225477` lúc đóng tiến trình trên Windows).
 5. **Tối giản `.md`:** Fix nhỏ → **không sửa file `.md` nào**; xong 1 Task → chỉ tick `[x]` 1 dòng ở `TASKS.md` + cập nhật `.ai/HANDOFF.md` (`≤ 15` dòng, `READY_FOR_CODEX_REVIEW`); chỉ cập nhật `STATE.md`/`DECISIONS.md` khi chốt cả 1 Pha/`release/*` hoặc có quyết định thiết kế lớn.
