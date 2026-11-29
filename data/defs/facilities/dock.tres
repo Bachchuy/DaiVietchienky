@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FacilityDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/facilities/dock_ship_1.tres" id="1_v7n8t"]
+[ext_resource type="Script" path="res://data/defs/facility_def.gd" id="2_lloyp"]
+
+[resource]
+script = ExtResource("2_lloyp")
+facility_type = &"Dock"
+display_name = "Thủy Trại / Bến"
+is_military = true
+capturable_by_naval = true
+max_hp = 160
+defense = 14
+facility_red_pct = 5
+army_recovery = 10
+city_recovery = 10
+coin_income = 10
+food_income = 5
+icon_texture = ExtResource("1_v7n8t")

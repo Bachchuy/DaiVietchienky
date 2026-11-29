@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="GeneralDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_01.webp" id="1_8xlyb"]
+[ext_resource type="Script" path="res://data/defs/general_def.gd" id="2_2n05p"]
+
+[resource]
+script = ExtResource("2_2n05p")
+general_id = 1008
+code = &"tran_thai_tong"
+display_name = "Vua Trần Thái Tông"
+rarity = "red"
+is_commander_in_chief = true
+source_ref = "[S12]"
+command_stat = 25
+luck = 75
+general_hp_pct = 10
+fond_terrain = 0
+infantry_mult = 1.25
+archer_mult = 1.08
+cavalry_mult = 1.15
+naval_mult = 1.08
+aura_radius_hex = 2
+aura_deepen_pct = 10
+aura_resist_pct = 5
+aura_prevents_ally_death_shock = true
+unique_skill_id = &"ho_gia_than_chinh"
+unique_skill_name = "Ngự Giá Thân Chinh"
+portrait = ExtResource("1_8xlyb")

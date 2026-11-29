@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AIArchetypeDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/ai_archetype_def.gd" id="1_tl1jn"]
+
+[resource]
+script = ExtResource("1_tl1jn")
+archetype_id = &"AggressiveCavalry"
+display_name = "Thiết Kỵ Đột Kích"
+aggression_mult = 1.25
+capture_mult = 1.1
+march_mult = 1.3
+caution_mult = 0.75

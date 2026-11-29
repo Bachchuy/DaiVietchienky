@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="TroopDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_melee_spear_rand.tres" id="1_0q742"]
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav" id="2_2korl"]
+[ext_resource type="Script" path="res://data/defs/troop_def.gd" id="3_6aqun"]
+[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/infantry_spearman_frames.tres" id="4_ntqtl"]
+
+[resource]
+script = ExtResource("3_6aqun")
+troop_id = 40101
+code = &"dai_viet_spear_infantry"
+display_name = "Bộ Binh Trường Giáo"
+base_hp = 160
+min_attack = 30
+max_attack = 40
+base_def = 12
+fond_terrain = 1
+features = PackedStringArray("anti_cavalry_brace")
+cost_coin = 120
+cost_food = 60
+sprite_frames = ExtResource("4_ntqtl")
+attack_sound = ExtResource("1_0q742")
+move_sound = ExtResource("2_2korl")

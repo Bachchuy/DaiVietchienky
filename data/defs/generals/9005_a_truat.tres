@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="GeneralDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_08.webp" id="1_e1uwr"]
+[ext_resource type="Script" path="res://data/defs/general_def.gd" id="2_ydcy8"]
+
+[resource]
+script = ExtResource("2_ydcy8")
+general_id = 9005
+code = &"a_truat"
+display_name = "Tướng Tiên Phong A Truật"
+faction_id = 2
+source_ref = "[S12]"
+command_stat = 23
+luck = 65
+general_hp_pct = 5
+fond_terrain = 0
+archer_mult = 1.08
+cavalry_mult = 1.15
+siege_mult = 0.9
+naval_mult = 0.9
+aura_deepen_pct = 5
+unique_skill_id = &"tien_phong_xung_kich"
+unique_skill_name = "Tiên Phong Xung Kích"
+portrait = ExtResource("1_e1uwr")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FacilityDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/facilities/facility_farm.tres" id="1_fkx5c"]
+[ext_resource type="Script" path="res://data/defs/facility_def.gd" id="2_ve7ou"]
+
+[resource]
+script = ExtResource("2_ve7ou")
+facility_type = &"Granary"
+display_name = "Kho Lương"
+vision_range = 1
+food_income = 20
+icon_texture = ExtResource("1_fkx5c")

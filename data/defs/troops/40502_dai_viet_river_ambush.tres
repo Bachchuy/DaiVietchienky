@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="TroopDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_melee_sword_rand.tres" id="1_tu60l"]
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav" id="2_wtk4y"]
+[ext_resource type="Script" path="res://data/defs/troop_def.gd" id="3_u68no"]
+[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/infantry_swordsman_frames.tres" id="4_3itk8"]
+
+[resource]
+script = ExtResource("3_u68no")
+troop_id = 40502
+code = &"dai_viet_river_ambush"
+display_name = "Quân Phục Kích Bờ Sông"
+domain = 2
+base_hp = 170
+min_attack = 34
+max_attack = 44
+base_def = 13
+mobility = 7
+fond_terrain = 1
+ignore_zoc = true
+features = PackedStringArray("ambush_forest")
+cost_coin = 120
+cost_food = 60
+sprite_frames = ExtResource("4_3itk8")
+attack_sound = ExtResource("1_tu60l")
+move_sound = ExtResource("2_wtk4y")

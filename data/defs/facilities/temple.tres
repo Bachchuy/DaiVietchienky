@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FacilityDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/facilities/facility_academy.tres" id="1_ynyj0"]
+[ext_resource type="Script" path="res://data/defs/facility_def.gd" id="2_uij2y"]
+
+[resource]
+script = ExtResource("2_uij2y")
+facility_type = &"Temple"
+display_name = "Đền Quân Kỳ"
+vision_range = 1
+mana_income = 2
+icon_texture = ExtResource("1_ynyj0")

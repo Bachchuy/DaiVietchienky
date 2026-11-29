@@ -1,11 +1,12 @@
-# Handoff: P0-T2 — Offline GC Rome Placeholder Asset Converter (`DEV_PLACEHOLDER`)
+# Handoff: P1-T1 + DEC-031 — Land-First EasyTech Campaign & Stage 10101 Bình Lệ Nguyên
 - **Status:** `READY_FOR_CODEX_REVIEW`
-- **Branch:** `feature/p0-rome-asset-converter` (uncommitted working tree from `develop`)
+- **Branch:** `feature/p1-data-defs` (uncommitted working tree from `develop`)
 - **Changed Files:**
-  - `tools/import_rome_placeholders.py`, `tools/build_placeholder_tres.gd`
-  - `assets_placeholder/gc_rome/{terrain,facilities,units,portraits,ui,audio}/**` (0 `.bin`/`.xml`/`.json`, 100% `snake_case`)
-  - `ASSETS.md` (`DEV_PLACEHOLDER`), `TASKS.md` (`P0-T2` checked), `tests/test_placeholder_assets.gd`
+  - `DECISIONS.md` (`DEC-031`), `docs/gdd/08_scenarios_history_narrative.md` (`8.3/8.4`), `TASKS.md`
+  - `data/defs/stage_def.gd`, `data/defs/data_registry.gd`, `tools/build_seed_data_tres.gd`
+  - `data/defs/**`, `data/registry.tres`, `data/stages/10101_binh_le_nguyen/stage_10101.tres`, `tests/test_data_resources.gd`
 - **Tests Run:**
-  - `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=placeholder_assets` -> `6 passed, 0 failed, 1 suites` (exit 0)
-  - `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `10 passed, 0 failed, 2 suites` (exit 0)
-- **Next:** User verification in Godot Editor (`SpriteFrames`, `StyleBoxTexture`, `AudioStreamRandomizer`), commit & merge `feature/p0-rome-asset-converter` to `develop`, then start `P1-T1`.
+  - `.\godot.cmd --headless --script res://tools/build_seed_data_tres.gd` -> `BUILD_SEED_DATA_OK`
+  - `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=data_resources` -> `5 passed, 0 failed, 1 suites`
+  - `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `9 passed, 0 failed, 2 suites` (exit 0)
+- **Next:** User verifies `stage_10101.tres` & `registry.tres` in Godot Inspector, then commits/merges `feature/p1-data-defs` before starting `P1-T2`.

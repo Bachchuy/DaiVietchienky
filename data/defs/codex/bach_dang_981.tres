@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CodexEntryDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_01.webp" id="1_jr154"]
+[ext_resource type="Script" path="res://data/defs/codex_entry_def.gd" id="2_fiqo4"]
+
+[resource]
+script = ExtResource("2_fiqo4")
+entry_id = &"bach_dang_981"
+title = "Trận Bạch Đằng 981"
+historical_era = "Tien_Le"
+year_label = "981"
+summary = "Lê Hoàn chỉ huy quân Đại Cồ Việt đánh bại thủy binh nhà Tống trên cửa sông Bạch Đằng."
+source_refs = PackedStringArray("[S7][S12]")
+portrait = ExtResource("1_jr154")

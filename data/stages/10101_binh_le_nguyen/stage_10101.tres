@@ -1,0 +1,316 @@
+[gd_resource type="Resource" script_class="StageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/stage_condition_def.gd" id="1_gfo5x"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line_def.gd" id="2_nj8om"]
+[ext_resource type="Script" path="res://data/defs/stage_facility_def.gd" id="3_7bumx"]
+[ext_resource type="Script" path="res://data/defs/stage_faction_def.gd" id="4_ny5ab"]
+[ext_resource type="Script" path="res://data/defs/named_area_def.gd" id="5_e42u3"]
+[ext_resource type="Script" path="res://data/defs/unit_placement_def.gd" id="6_3eef5"]
+[ext_resource type="Script" path="res://data/defs/stage_def.gd" id="7_2fc04"]
+[ext_resource type="Script" path="res://data/defs/scenario_event_def.gd" id="8_uqtgo"]
+[ext_resource type="Script" path="res://data/defs/terrain_override_def.gd" id="9_hsmqk"]
+
+[sub_resource type="Resource" id="Resource_5h8ju"]
+script = ExtResource("1_gfo5x")
+condition_type = &"lose_facility"
+target_id = &"fort_binh_le"
+description = "Mất Đồn Bình Lệ (2,5)"
+
+[sub_resource type="Resource" id="Resource_2inyf"]
+script = ExtResource("1_gfo5x")
+condition_type = &"general_defeated"
+target_id = &"1008"
+description = "Vua Trần Thái Tông trọng thương"
+
+[sub_resource type="Resource" id="Resource_dulep"]
+script = ExtResource("2_nj8om")
+dialogue_id = &"talk_khai_tran"
+speaker_general_id = 1008
+speaker_name = "Vua Trần Thái Tông"
+text = "Thiết kỵ giặc tuy mạnh, nhưng rừng đồi Bình Lệ chính là nơi chặn bước chúng!"
+
+[sub_resource type="Resource" id="Resource_1rov4"]
+script = ExtResource("2_nj8om")
+dialogue_id = &"talk_phuc_binh"
+speaker_general_id = 1009
+speaker_name = "Lê Phụ Trần"
+text = "Phục binh sườn rừng xuất kích! Đánh thẳng vào sườn kỵ binh Mông Cổ!"
+
+[sub_resource type="Resource" id="Resource_n42mc"]
+script = ExtResource("2_nj8om")
+dialogue_id = &"talk_dich_hoang"
+speaker_general_id = 9004
+speaker_name = "Ngột Lương Hợp Thai"
+text = "Cẩn thận mai phục trong rừng! Chấn chỉnh đội hình kỵ binh!"
+
+[sub_resource type="Resource" id="Resource_g8hov"]
+script = ExtResource("3_7bumx")
+facility_instance_id = &"fort_binh_le"
+facility_type = &"Fort"
+display_name = "Đồn Bình Lệ"
+hex_odd_r = Vector2i(2, 5)
+initial_hp = 220
+is_objective = true
+
+[sub_resource type="Resource" id="Resource_vkaus"]
+script = ExtResource("3_7bumx")
+facility_instance_id = &"camp_bach_hac"
+display_name = "Trại Bạch Hạc"
+hex_odd_r = Vector2i(3, 7)
+initial_hp = 150
+
+[sub_resource type="Resource" id="Resource_6or5a"]
+script = ExtResource("3_7bumx")
+facility_instance_id = &"camp_mong_co"
+display_name = "Tiền Đồn Mông Cổ"
+owner_faction_id = 2
+hex_odd_r = Vector2i(9, 4)
+initial_hp = 150
+
+[sub_resource type="Resource" id="Resource_kerag"]
+script = ExtResource("4_ny5ab")
+display_name = "Đại Việt"
+is_player = true
+
+[sub_resource type="Resource" id="Resource_lwq82"]
+script = ExtResource("4_ny5ab")
+faction_id = 2
+display_name = "Quân Mông Cổ"
+ai_archetype_id = &"AggressiveCavalry"
+
+[sub_resource type="Resource" id="Resource_hnnrn"]
+script = ExtResource("5_e42u3")
+area_id = &"area_rung_binh_le"
+display_name = "Sườn Rừng Bình Lệ"
+cells_odd_r = Array[Vector2i]([Vector2i(5, 2), Vector2i(5, 3), Vector2i(6, 2), Vector2i(6, 3)])
+
+[sub_resource type="Resource" id="Resource_w6utk"]
+script = ExtResource("5_e42u3")
+area_id = &"fort_binh_le"
+display_name = "Đồn Bình Lệ"
+cells_odd_r = Array[Vector2i]([Vector2i(2, 5)])
+
+[sub_resource type="Resource" id="Resource_kuwme"]
+script = ExtResource("6_3eef5")
+general_id = 1008
+hex_odd_r = Vector2i(2, 5)
+
+[sub_resource type="Resource" id="Resource_nm828"]
+script = ExtResource("6_3eef5")
+unit_id = 102
+troop_id = 40104
+general_id = 1009
+hex_odd_r = Vector2i(3, 4)
+
+[sub_resource type="Resource" id="Resource_y37la"]
+script = ExtResource("6_3eef5")
+unit_id = 103
+hex_odd_r = Vector2i(3, 6)
+
+[sub_resource type="Resource" id="Resource_vhe4l"]
+script = ExtResource("6_3eef5")
+unit_id = 104
+troop_id = 40102
+hex_odd_r = Vector2i(2, 6)
+
+[sub_resource type="Resource" id="Resource_5uae8"]
+script = ExtResource("6_3eef5")
+unit_id = 105
+troop_id = 40103
+hex_odd_r = Vector2i(4, 5)
+
+[sub_resource type="Resource" id="Resource_h3sr3"]
+script = ExtResource("6_3eef5")
+unit_id = 201
+faction_id = 2
+troop_id = 40903
+general_id = 9004
+hex_odd_r = Vector2i(9, 4)
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_orfbe"]
+script = ExtResource("6_3eef5")
+unit_id = 202
+faction_id = 2
+troop_id = 40904
+general_id = 9005
+hex_odd_r = Vector2i(8, 5)
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_0rfqq"]
+script = ExtResource("6_3eef5")
+unit_id = 203
+faction_id = 2
+troop_id = 40903
+hex_odd_r = Vector2i(8, 3)
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_lvlef"]
+script = ExtResource("6_3eef5")
+unit_id = 204
+faction_id = 2
+troop_id = 40903
+hex_odd_r = Vector2i(9, 5)
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_cegtr"]
+script = ExtResource("6_3eef5")
+unit_id = 205
+faction_id = 2
+troop_id = 40904
+hex_odd_r = Vector2i(8, 6)
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_7cynw"]
+script = ExtResource("6_3eef5")
+unit_id = 206
+faction_id = 2
+troop_id = 40904
+hex_odd_r = Vector2i(10, 4)
+num_stacks = 2
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_7n5mq"]
+script = ExtResource("6_3eef5")
+unit_id = 207
+faction_id = 2
+troop_id = 40601
+hex_odd_r = Vector2i(10, 5)
+num_stacks = 2
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_fcn5g"]
+script = ExtResource("8_uqtgo")
+event_id = &"evt_10101_forest_ambush"
+trigger_round = 4
+actions = Array[Dictionary]([{
+"duration": 1.0,
+"hex": Vector2i(5, 2),
+"type": "CameraFocus"
+}, {
+"dialogue_id": "talk_phuc_binh",
+"type": "PlayDialogue"
+}, {
+"area_id": "area_rung_binh_le",
+"faction": 2,
+"morale_delta": -1,
+"type": "ApplyAreaEffect"
+}, {
+"faction": 1,
+"hex": Vector2i(5, 2),
+"policy": "find_nearest_free_hex",
+"troop_id": 40502,
+"type": "SpawnReinforcements",
+"unit_id": 106
+}])
+
+[sub_resource type="Resource" id="Resource_quwiq"]
+script = ExtResource("1_gfo5x")
+condition_type = &"star_1"
+threshold = 1
+description = "Thắng trận"
+
+[sub_resource type="Resource" id="Resource_2boul"]
+script = ExtResource("1_gfo5x")
+condition_type = &"star_2"
+threshold = 8
+description = "Thắng <= 8 vòng"
+
+[sub_resource type="Resource" id="Resource_qkgti"]
+script = ExtResource("1_gfo5x")
+condition_type = &"star_3"
+threshold = 20
+description = "Tổn thất HP <= 20%"
+
+[sub_resource type="Resource" id="Resource_ideln"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(3, 2)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_go64y"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(3, 3)
+terrain_type = 2
+
+[sub_resource type="Resource" id="Resource_ryl2a"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(4, 2)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_xb1uj"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(5, 2)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_tmkuo"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(5, 3)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_k8pos"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(6, 2)
+terrain_type = 2
+
+[sub_resource type="Resource" id="Resource_omew0"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(6, 3)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_o0cl4"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(2, 7)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_yh2x3"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(2, 8)
+terrain_type = 2
+
+[sub_resource type="Resource" id="Resource_lcwus"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(4, 7)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_q4rgo"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(5, 7)
+terrain_type = 2
+
+[sub_resource type="Resource" id="Resource_ch6bo"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(6, 6)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_476x8"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(6, 7)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_ks41y"]
+script = ExtResource("1_gfo5x")
+condition_type = &"defeat_general_and_hold"
+target_id = &"9004"
+description = "Hạ Ngột Lương Hợp Thai khi giữ Đồn Bình Lệ"
+
+[sub_resource type="Resource" id="Resource_a6w0x"]
+script = ExtResource("1_gfo5x")
+condition_type = &"hold_and_kill_ratio"
+target_id = &"fort_binh_le"
+threshold = 75
+description = "Giữ Đồn Bình Lệ hết Vòng 10 và diệt >= 75% địch"
+
+[resource]
+script = ExtResource("7_2fc04")
+stage_name = "Trận Bình Lệ Nguyên 1258"
+briefing_summary = "Giữ Đồn Bình Lệ (2,5), chặn mũi thiết kỵ Ngột Lương Hợp Thai trước khi phục binh sườn rừng xuất kích ở Vòng 4."
+factions = Array[ExtResource("4_ny5ab")]([SubResource("Resource_kerag"), SubResource("Resource_lwq82")])
+terrain_overrides = Array[ExtResource("9_hsmqk")]([SubResource("Resource_ideln"), SubResource("Resource_go64y"), SubResource("Resource_ryl2a"), SubResource("Resource_xb1uj"), SubResource("Resource_tmkuo"), SubResource("Resource_k8pos"), SubResource("Resource_omew0"), SubResource("Resource_o0cl4"), SubResource("Resource_yh2x3"), SubResource("Resource_lcwus"), SubResource("Resource_q4rgo"), SubResource("Resource_ch6bo"), SubResource("Resource_476x8")])
+facilities = Array[ExtResource("3_7bumx")]([SubResource("Resource_g8hov"), SubResource("Resource_vkaus"), SubResource("Resource_6or5a")])
+placements = Array[ExtResource("6_3eef5")]([SubResource("Resource_kuwme"), SubResource("Resource_nm828"), SubResource("Resource_y37la"), SubResource("Resource_vhe4l"), SubResource("Resource_5uae8"), SubResource("Resource_h3sr3"), SubResource("Resource_orfbe"), SubResource("Resource_0rfqq"), SubResource("Resource_lvlef"), SubResource("Resource_cegtr"), SubResource("Resource_7cynw"), SubResource("Resource_7n5mq")])
+named_areas = Array[ExtResource("5_e42u3")]([SubResource("Resource_hnnrn"), SubResource("Resource_w6utk")])
+victory_conditions = Array[ExtResource("1_gfo5x")]([SubResource("Resource_ks41y"), SubResource("Resource_a6w0x")])
+defeat_conditions = Array[ExtResource("1_gfo5x")]([SubResource("Resource_5h8ju"), SubResource("Resource_2inyf")])
+star_conditions = Array[ExtResource("1_gfo5x")]([SubResource("Resource_quwiq"), SubResource("Resource_2boul"), SubResource("Resource_qkgti")])
+scripted_events = Array[ExtResource("8_uqtgo")]([SubResource("Resource_fcn5g")])
+dialogues = Array[ExtResource("2_nj8om")]([SubResource("Resource_dulep"), SubResource("Resource_1rov4"), SubResource("Resource_n42mc")])

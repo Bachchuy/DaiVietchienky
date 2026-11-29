@@ -25,10 +25,10 @@
 
 ## PHA 1 — Tầng Dữ liệu `.tres` & Không gian Hex / Sương mù
 
-- [ ] **P1-T1 (`feature/p1-data-defs`):** Định nghĩa toàn bộ Custom `Resource` (`.tres` có `@export_group`) chuẩn GDD v4.0: `TroopDef` (`min_attack/max_attack`, `counter_percent = 75`, `vs_city_*`, `vision_range`), `GeneralDef` (đủ 5 nhánh gồm `siege_mult`), `FacilityDef` & `StageFacilityDef` hợp nhất (`City/Fort/Camp/Dock` có `max_hp`), `StageDef` (`enable_fog`), `TacticDef`, `CodexEntryDef`, 4 bảng mới (`StrengthTableDef`, `MoraleTableDef`, `UnitLevelTableDef`, `AIArchetypeDef`), `DataRegistry` (`res://data/registry.tres`), cùng bộ `.tres` mồi cho màn `10101` Bạch Đằng (gắn visual/audio tạm từ `res://assets_placeholder/gc_rome/`).
+- [x] **P1-T1 (`feature/p1-data-defs`):** Định nghĩa toàn bộ Custom `Resource` (`.tres` có `@export_group`) chuẩn GDD v4.0: `TroopDef` (`min_attack/max_attack`, `counter_percent = 75`, `vs_city_*`, `vision_range`), `GeneralDef` (đủ 5 nhánh gồm `siege_mult`), `FacilityDef` & `StageFacilityDef` hợp nhất (`City/Fort/Camp/Dock` có `max_hp`), `StageDef` (`campaign_id`, `campaign_name`, `stage_order`, `theater`, `enable_fog`), `TacticDef`, `CodexEntryDef`, 4 bảng mới (`StrengthTableDef`, `MoraleTableDef`, `UnitLevelTableDef`, `AIArchetypeDef`), `DataRegistry` (`res://data/registry.tres`), cùng bộ `.tres` mồi cho màn lục chiến `10101` Bình Lệ Nguyên 1258 (gắn visual/audio tạm từ `res://assets_placeholder/gc_rome/`).
   - `Nhánh:` `feature/p1-data-defs`
   - `Đọc:` `docs/gdd/12_tech_architecture_data_save.md`, `docs/gdd/04_units_generals.md`, `.agents/skills/project-architecture/references/templates.md`
-  - `Sửa:` `data/defs/*.gd`, `data/defs/**/*.tres`, `data/stages/10101_bach_dang/stage_10101.tres`, `data/registry.tres`, `tests/test_data_resources.gd`
+  - `Sửa:` `data/defs/*.gd`, `data/defs/**/*.tres`, `data/stages/10101_binh_le_nguyen/stage_10101.tres`, `data/registry.tres`, `tests/test_data_resources.gd`
   - `Godot Native:` Custom `Resource`, `@export_group`, `@export_enum`, `uid://`
   - `Test:` `--suite=data_resources` $\to$ fast suite
 
@@ -59,19 +59,19 @@
 
 ---
 
-## PHA 3 — Kịch bản Bạch Đằng `10101`, Utility AI & Đóng gói `release/v0.1.0-sim-core`
+## PHA 3 — Kịch bản Lục chiến `10101`, Utility AI & Đóng gói `release/v0.1.0-sim-core`
 
-- [ ] **P3-T1 (`feature/p3-scenario-10101`):** Xây dựng `ScenarioEventManager` (`AND/OR`, `triggered_event_ids`, `AlterTerrain`, `ApplyAreaEffect`, `SpawnReinforcements` BFS), `ScenarioVictoryEvaluator` (2 nhánh thắng, 4 nguyên nhân thua, 3 sao), và hoàn thiện dữ liệu `stage_10101.tres` (`enable_fog = true`, Trại Vạn Kiếp `Camp`, Bến Hiệu Lệnh `Dock`, `MapPhase_TideFall` đầu Vòng 4).
+- [ ] **P3-T1 (`feature/p3-scenario-10101`):** Xây dựng `ScenarioEventManager` (`AND/OR`, `triggered_event_ids`, `AlterTerrain`, `ApplyAreaEffect`, `SpawnReinforcements` BFS), `ScenarioVictoryEvaluator` (2 nhánh thắng, 4 nguyên nhân thua, 3 sao), và hoàn thiện dữ liệu `stage_10101.tres` Bình Lệ Nguyên (`campaign_id: tran_1258`, `theater: land`, `enable_fog = true`, Đồn Bình Lệ `Fort`, Trại Bạch Hạc `Camp`, `evt_10101_forest_ambush` đầu Vòng 4).
   - `Nhánh:` `feature/p3-scenario-10101`
   - `Đọc:` `docs/gdd/08_scenarios_history_narrative.md`
-  - `Sửa:` `sim/scenario/scenario_event_manager.gd`, `sim/scenario/scenario_victory_evaluator.gd`, `data/stages/10101_bach_dang/stage_10101.tres`, `tests/test_scenario_events_and_victory.gd`
+  - `Sửa:` `sim/scenario/scenario_event_manager.gd`, `sim/scenario/scenario_victory_evaluator.gd`, `data/stages/10101_binh_le_nguyen/stage_10101.tres`, `tests/test_scenario_events_and_victory.gd`
   - `Godot Native:` Sub-Resource `ScenarioEventDef` / `VictoryConditionDef`
   - `Test:` `--suite=scenario,slice01` $\to$ fast suite
 
-- [ ] **P3-T2 (`feature/p3-utility-ai`):** Xây dựng `AIVisibleMapView` (Zero Map-Hack tuân thủ `FogDisk` & bãi cọc chưa lộ), `Generators` + `5 Evaluators` + `AIArchetypeDef` + quán tính `_last_unit_behavior`, nhiễu cộng tính RNG riêng, và hàng đợi hành động theo phe (`0.22s` / `0.12s` / `fast_ai`).
+- [ ] **P3-T2 (`feature/p3-utility-ai`):** Xây dựng `AIVisibleMapView` (Zero Map-Hack tuân thủ `FogDisk` & bãi cọc/phục kích chưa lộ), `Generators` + `5 Evaluators` + `AIArchetypeDef` + quán tính `_last_unit_behavior`, nhiễu cộng tính RNG riêng, và hàng đợi hành động theo phe (`0.22s` / `0.12s` / `fast_ai`).
   - `Nhánh:` `feature/p3-utility-ai`
   - `Đọc:` `docs/gdd/06_ai.md`
-  - `Sửa:` `sim/ai/*.gd`, `tests/test_ai_decision_matrix.gd`, `tests/test_slice01_bach_dang_and_ai.gd`
+  - `Sửa:` `sim/ai/*.gd`, `tests/test_ai_decision_matrix.gd`, `tests/test_slice01_binh_le_nguyen_and_ai.gd`
   - `Godot Native:` `RandomNumberGenerator` tách biệt khỏi Combat RNG
   - `Test:` `--suite=ai,slice01` $\to$ fast suite
 
@@ -92,7 +92,7 @@
 - [ ] **P4-T2 (`feature/p4-map-camera-units`):** Dựng `TileSet` Hexagon (`odd-r` Pointy-Topped) gắn **Custom Data Layers** từ `assets_placeholder/gc_rome/`, dựng `battle_map.tscn` & `stage_10101_map.tscn` (`TileMapLayer` + `@tool` đồng bộ 2 chiều `Marker2D`, lớp Công trình 2 trạng thái nguyên/vỡ, `FogOfWarLayer` 3 cấp, vùng đi xanh/đánh đỏ), `BattleCameraController` (`StrategicZoom < 0.65`, `Trauma^2`), và `unit_view.tscn` (`AnimatedSprite2D`/`AnimationPlayer` `.tres` + `FactionTint.gdshader` + thanh HP theo cờ/cấp + badge Sĩ khí/CC).
   - `Nhánh:` `feature/p4-map-camera-units`
   - `Đọc:` `docs/gdd/09_ui_ux.md`, `docs/gdd/10_art_style.md`
-  - `Sửa:` `game/battle/map/*`, `game/battle/units/*`, `game/battle/battle_camera_controller.gd`, `data/stages/10101_bach_dang/stage_10101_map.tscn`, `tests/test_battle_camera.gd`, `tests/test_battle_map_view.gd`, `tests/test_unit_view.gd`
+  - `Sửa:` `game/battle/map/*`, `game/battle/units/*`, `game/battle/battle_camera_controller.gd`, `data/stages/10101_binh_le_nguyen/stage_10101_map.tscn`, `tests/test_battle_camera.gd`, `tests/test_battle_map_view.gd`, `tests/test_unit_view.gd`
   - `Godot Native:` `TileMapLayer`, `TileSet` Custom Data Layers, `@tool`, `Marker2D`, `Camera2D`, `AnimatedSprite2D`, `ShaderMaterial`
   - `Test:` `--suite=camera,map_view,unit_view` $\to$ fast suite
 
@@ -125,12 +125,12 @@
 
 ---
 
-## PHA 6 — Chiến Dịch Thời Trần (`10102–10106`) & Xuất Bản Sạch Bản Quyền (`v1.0.0-mvp`)
+## PHA 6 — Chiến Dịch Thời Trần 3 Chương (`tran_1258/1285/1288`) & Xuất Bản Sạch Bản Quyền (`v1.0.0-mvp`)
 
-- [ ] **P6-T1 (`feature/p6-tran-campaign`):** Biên tập 5 màn Thời Trần (`10102` Bình Than, `10103` Hàm Tử, `10104` Chương Dương, `10105` Vân Đồn bật kinh tế, `10106` Nội Bàng) bằng `TileMapLayer` + `StageDef`, dựng `CampaignMenu`, Tutorial ngữ cảnh & `Codex`.
+- [ ] **P6-T1 (`feature/p6-tran-campaign`):** Biên tập các trận đánh ngắn còn lại theo 3 Chương kiểu EasyTech: Chương 1 Lục chiến (`10102` Phù Lỗ, `10103` Đông Bộ Đầu, `10104` Quy Hóa), Chương 2 Công thành & Kinh tế (`10201–10205`), và Chương 3 Thủy chiến – Thủy triều (`10301` Khả Ly, `10302` Vân Đồn, `10303` Đại Chiến Bạch Đằng 1288, `10304` Truy kích Nội Bàng) bằng `TileMapLayer` + `StageDef`, dựng `CampaignMenu` phân Chương, Tutorial ngữ cảnh & `Codex`.
   - `Nhánh:` `feature/p6-tran-campaign`
-  - `Đọc:` `docs/gdd/08_scenarios_history_narrative.md`, `data/stages/10101_bach_dang/`
-  - `Sửa:` `data/stages/10102..10106/*`, `data/registry.tres`, `ui/campaign/*`, `tests/test_tran_campaign.gd`
+  - `Đọc:` `docs/gdd/08_scenarios_history_narrative.md`, `data/stages/10101_binh_le_nguyen/`
+  - `Sửa:` `data/stages/**`, `data/registry.tres`, `ui/campaign/*`, `tests/test_tran_campaign.gd`
   - `Test:` `--suite=tran_campaign,economy,scenario` $\to$ fast suite
 
 - [ ] **P6-T2 (`feature/p6-ip-audit-export`):** Xóa bỏ hoàn toàn `res://assets_placeholder/gc_rome/`, chạy `AssetIpAuditor --strict-release` (`0%` placeholder/asset thương mại), tối ưu `export_presets.cfg` cho Web (HTML5/Wasm) & Android **60 FPS**.
@@ -139,4 +139,4 @@
   - `Sửa:` xóa `assets_placeholder/gc_rome/`, `sim/rules/asset_ip_auditor.gd`, `export_presets.cfg`, `tests/test_release_export_and_perf.gd`
   - `Test:` `--suite=release_export,tran_campaign` $\to$ fast suite
 
-- [ ] **P6-REL (`release/v1.0.0-mvp`):** Release QA toàn bộ 6 màn Thời Trần, `.\godot.cmd --headless --script res://tests/run_tests.gd -- --stress`, kiểm tra `F5` từ `main_menu.tscn`, merge vào `main` + `develop`, gắn tag **`v1.0.0-mvp`**.
+- [ ] **P6-REL (`release/v1.0.0-mvp`):** Release QA toàn bộ Chiến dịch Thời Trần 3 Chương (`tran_1258`, `tran_1285`, `tran_1288`), `.\godot.cmd --headless --script res://tests/run_tests.gd -- --stress`, kiểm tra `F5` từ `main_menu.tscn`, merge vào `main` + `develop`, gắn tag **`v1.0.0-mvp`**.

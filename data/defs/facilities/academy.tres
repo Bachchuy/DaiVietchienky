@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FacilityDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/facilities/facility_academy.tres" id="1_oosow"]
+[ext_resource type="Script" path="res://data/defs/facility_def.gd" id="2_71lve"]
+
+[resource]
+script = ExtResource("2_71lve")
+facility_type = &"Academy"
+display_name = "Giảng Võ Đường"
+vision_range = 1
+tech_income = 20
+icon_texture = ExtResource("1_oosow")
