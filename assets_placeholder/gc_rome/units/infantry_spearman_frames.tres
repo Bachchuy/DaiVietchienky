@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cppt12ewunx3t"]
 
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/units/infantry_spearman_sheet.webp" id="1_mh6lv"]
+[ext_resource type="Texture2D" uid="uid://djt0ucy3m4vew" path="res://assets_placeholder/gc_rome/units/infantry_spearman_sheet.webp" id="1_mh6lv"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_duejv"]
 atlas = ExtResource("1_mh6lv")

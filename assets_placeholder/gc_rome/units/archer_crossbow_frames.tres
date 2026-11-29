@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://cko5uo66c4hnl"]
 
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/units/archer_crossbow_sheet.webp" id="1_gftnu"]
+[ext_resource type="Texture2D" uid="uid://ct856vh6h7m87" path="res://assets_placeholder/gc_rome/units/archer_crossbow_sheet.webp" id="1_gftnu"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_i7mof"]
 atlas = ExtResource("1_gftnu")

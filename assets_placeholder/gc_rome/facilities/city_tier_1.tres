@@ -1,7 +1,7 @@
 [gd_resource type="AtlasTexture" format=3]
 
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/facilities/cities_atlas.webp" id="1_7qf4c"]
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/facilities/facilities_atlas.webp" id="1_7qf4c"]
 
 [resource]
 atlas = ExtResource("1_7qf4c")
-region = Rect2(1, 1, 344, 490)
+region = Rect2(4, 4, 168, 139)

@@ -33,12 +33,12 @@ MAX_FRAMES_PER_CLIP = 8
 SHEET_COLS = 8
 
 UNIT_SPECS: List[Tuple[str, str]] = [
-    ("infantry_spearman", "Soldier"),
-    ("infantry_swordsman", "剑士"),
-    ("infantry_heavy", "重装步兵"),
-    ("archer_bow", "弓箭手"),
+    ("infantry_spearman", "辅助步兵 6"),
+    ("infantry_swordsman", "剑士 6"),
+    ("infantry_heavy", "重装步兵 6"),
+    ("archer_bow", "弓箭手 6"),
     ("archer_crossbow", "弩兵"),
-    ("cavalry_light", "轻骑兵"),
+    ("cavalry_light", "轻骑兵 6"),
     ("cavalry_heavy", "铁甲骑兵"),
     ("cavalry_archer", "弓骑兵"),
     ("cavalry_elephant", "战象"),
@@ -65,51 +65,27 @@ TERRAIN_EXPORTS: List[Tuple[str, str]] = [
     ("whirlpool_1", "漩涡1.png"),
 ]
 
-FACILITY_EXPORTS: Dict[str, List[Tuple[str, str]]] = {
-    "cities_atlas.webp": [
-        ("city_tier_1", "Citytype_2.png"),
-        ("city_tier_2", "Citytype_3.png"),
-        ("city_tier_3", "Citytype_4.png"),
-        ("city_tier_4", "Citytype_5.png"),
-        ("facility_farm", "Facility_1.png"),
-        ("facility_market", "Facility_10.png"),
-        ("facility_mine", "Facility_11.png"),
-        ("facility_academy", "Facility_12.png"),
-    ],
-    "forts_atlas.webp": [
-        ("fort_tier_1", "fort_21.png"),
-        ("fort_tier_2", "fort_22.png"),
-        ("fort_tier_3", "fort_23.png"),
-        ("dock_ship_1", "ship_1.png"),
-    ],
-    "buildings_atlas.webp": [
-        ("camp_east_asian", "China_1.png"),
-        ("camp_nomad", "Nomad_1.png"),
-        ("city_landmark", "b_171_1.png"),
-    ],
-}
-
 STYLEBOX_SPECS: List[Tuple[str, str, str, int]] = [
     ("panel_modal", "ui_atlas_1.webp", "win_background.png", 24),
-    ("panel_hud", "ui_atlas_1.webp", "bg_popups_tex.png", 18),
+    ("panel_hud", "ui_atlas_1.webp", "unit_bg_model.png", 14),
     ("panel_unit_info", "ui_atlas_1.webp", "unit_bg_info.png", 20),
     ("button_primary", "ui_atlas_3.webp", "ginfo_btn_long.png", 16),
-    ("button_action", "ui_atlas_3.webp", "btn_build.png", 12),
+    ("button_action", "ui_atlas_3.webp", "btn_brown.png", 16),
 ]
 
 PORTRAIT_CHOICES: List[str] = [
     "Chen.webp",
-    "Caesar.webp",
-    "Agrippa.webp",
-    "Antony.webp",
-    "Arminius.webp",
-    "Brutus.webp",
-    "Cleopatra.webp",
+    "Wei.webp",
+    "Huo.webp",
+    "Li.webp",
+    "Pacorus.webp",
+    "Surena.webp",
+    "Orodes.webp",
+    "Phraates.webp",
+    "Mithridates.webp",
+    "Tigranes.webp",
     "Hannibal.webp",
-    "Octavian.webp",
-    "Pompey.webp",
     "Scipio.webp",
-    "Spartacus.webp",
 ]
 
 AUDIO_FILES: List[Tuple[str, str]] = [
@@ -368,7 +344,7 @@ def collect_draw_items(
             items.append((parent_mat, (x, y, w, h), pivot, parent_col))
         return
 
-    for ch in el.channels:
+    for ch in reversed(el.channels):
         fr = active_frame(ch, t)
         if fr is None:
             continue
@@ -578,7 +554,118 @@ def export_units(src: pathlib.Path, out_root: pathlib.Path) -> Dict[str, dict]:
     return units_manifest
 
 
-def export_atlases(src: pathlib.Path, out_root: pathlib.Path) -> List[dict]:
+def crop_padded(
+    img: Image.Image,
+    rect: Tuple[int, int, int, int, int, int],
+    pad: int = 4,
+) -> Image.Image:
+    x, y, w, h, _, _ = rect
+    crop = img.crop((x, y, x + w, y + h))
+    out = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
+    out.alpha_composite(crop, (pad, pad))
+    return out
+
+
+def render_building_composite(
+    raw_els: List[dict],
+    bld_img: Image.Image,
+    bld_rects: Dict[str, Tuple[int, int, int, int, int, int]],
+    pivots: Dict[str, List[float]],
+    pad: int = 4,
+) -> Image.Image:
+    canvas_size = 480
+    cx = canvas_size * 0.5
+    cy = canvas_size * 0.5
+    indexed = []
+    for i, el in enumerate(raw_els):
+        entry = dict(el)
+        entry["_ord"] = i
+        indexed.append(entry)
+    indexed.sort(key=lambda a: (-int(a.get("layer", 0)), int(a["_ord"])))
+
+    canvas = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
+    for el in indexed:
+        sp_name = str(el.get("name", ""))
+        rect = resolve_atlas_rect(bld_rects, sp_name)
+        if not rect or rect[2] <= 0 or rect[3] <= 0:
+            continue
+        x, y, w, h, _, _ = rect
+        crop = bld_img.crop((x, y, x + w, y + h))
+        pv = pivots.get(sp_name, [0.0, 0.0])
+        pvx, pvy = float(pv[0]), float(pv[1])
+        if pvx == 0.0 and pvy == 0.0:
+            pvx = w * 0.5
+            pvy = h * 0.5
+        else:
+            pvx *= 2.0
+            pvy *= 2.0
+        dx = int(round(cx + float(el.get("tx", 0.0)) * 2.0 - pvx))
+        dy = int(round(cy + float(el.get("ty", 0.0)) * 2.0 - pvy))
+        canvas.alpha_composite(crop, (dx, dy))
+
+    bb = canvas.getbbox()
+    if bb is None:
+        raise RuntimeError("Empty building composite")
+    cropped = canvas.crop(bb)
+    out = Image.new("RGBA", (cropped.width + 2 * pad, cropped.height + 2 * pad), (0, 0, 0, 0))
+    out.alpha_composite(cropped, (pad, pad))
+    return out
+
+
+def pack_rgba_atlas(
+    sprites: List[Tuple[str, Image.Image]],
+    out_atlas_path: pathlib.Path,
+    atlas_res_path: str,
+    spacing: int = 4,
+    max_width: int = 1024,
+) -> List[dict]:
+    cur_x = spacing
+    cur_y = spacing
+    row_h = 0
+    placed: List[Tuple[str, Image.Image, int, int]] = []
+    sheet_w = 0
+    for name, im in sprites:
+        w, h = im.size
+        if cur_x + w + spacing > max_width and cur_x > spacing:
+            cur_x = spacing
+            cur_y += row_h + spacing
+            row_h = 0
+        placed.append((name, im, cur_x, cur_y))
+        sheet_w = max(sheet_w, cur_x + w + spacing)
+        cur_x += w + spacing
+        row_h = max(row_h, h)
+    sheet_h = cur_y + row_h + spacing
+    sheet = Image.new("RGBA", (max(1, sheet_w), max(1, sheet_h)), (0, 0, 0, 0))
+    entries: List[dict] = []
+    for name, im, px, py in placed:
+        sheet.alpha_composite(im, (px, py))
+        entries.append({
+            "atlas": atlas_res_path,
+            "out": f"res://assets_placeholder/gc_rome/facilities/{name}.tres",
+            "rect": [px, py, im.width, im.height],
+        })
+    sheet.save(out_atlas_path, format="WEBP", lossless=True)
+    return entries
+
+
+def build_district_elements(raw_list: List[dict], center_sprite_name: str) -> List[dict]:
+    out_list: List[dict] = []
+    center_sprite = {"name": center_sprite_name, "tx": 0.0, "ty": 0.0, "layer": 1}
+    inserted = False
+    prev_layer = 2
+    for el in raw_list:
+        cur_layer = int(el.get("layer", 0))
+        if not inserted and cur_layer == 0 and prev_layer == 1:
+            out_list.append(center_sprite)
+            inserted = True
+        out_list.append(el)
+        prev_layer = cur_layer
+    if not inserted:
+        out_list.append(center_sprite)
+    return out_list
+
+
+def export_atlases(src: pathlib.Path, out_root: pathlib.Path) -> Tuple[List[dict], List[dict]]:
     atlases: List[dict] = []
 
     # Terrain
@@ -595,24 +682,55 @@ def export_atlases(src: pathlib.Path, out_root: pathlib.Path) -> List[dict]:
             "rect": [x, y, w, h],
         })
 
-    # Facilities
+    # Facilities (composited transparent isometric map buildings + forts)
     fac_dir = out_root / "facilities"
     fac_dir.mkdir(parents=True, exist_ok=True)
-    fac_sources = [
-        ("image_cities_hd", "cities_atlas"),
-        ("image_facilities_hd", "forts_atlas"),
-        ("buildings_hd", "buildings_atlas"),
+    for stale_stem in ("cities_atlas", "forts_atlas", "buildings_atlas"):
+        for suffix in (".webp", ".webp.import"):
+            stale_p = fac_dir / f"{stale_stem}{suffix}"
+            if stale_p.exists():
+                stale_p.unlink()
+
+    bld_img = Image.open(src / "sprites" / "buildings_hd.webp").convert("RGBA")
+    bld_rects = parse_xml_atlas(src / "sprites" / "buildings_hd.xml")
+    br_img = Image.open(src / "sprites" / "battleres_hd.webp").convert("RGBA")
+    br_rects = parse_xml_atlas(src / "sprites" / "battleres_hd.xml")
+    building_elements: Dict[str, List[dict]] = json.loads(
+        (src / "data" / "building_elements.json").read_text(encoding="utf-8")
+    )
+    building_pivots: Dict[str, List[float]] = json.loads(
+        (src / "data" / "building_pivots.json").read_text(encoding="utf-8")
+    )
+
+    camp_ea_raw = building_elements.get("6-1-1", [])
+    camp_ea_els = build_district_elements(camp_ea_raw, "b_t5.png") if camp_ea_raw else [
+        {"name": "b_t5.png", "tx": 0.0, "ty": 0.0, "layer": 1}
     ]
-    for src_stem, dst_stem in fac_sources:
-        shutil.copy2(src / "sprites" / f"{src_stem}.webp", fac_dir / f"{dst_stem}.webp")
-        rects = parse_xml_atlas(src / "sprites" / f"{src_stem}.xml")
-        for out_name, xml_key in FACILITY_EXPORTS[f"{dst_stem}.webp"]:
-            x, y, w, h, _, _ = rects[xml_key]
-            atlases.append({
-                "atlas": f"res://assets_placeholder/gc_rome/facilities/{dst_stem}.webp",
-                "out": f"res://assets_placeholder/gc_rome/facilities/{out_name}.tres",
-                "rect": [x, y, w, h],
-            })
+
+    facility_sprites: List[Tuple[str, Image.Image]] = [
+        ("city_tier_1", render_building_composite(building_elements["6-city1"], bld_img, bld_rects, building_pivots)),
+        ("city_tier_2", render_building_composite(building_elements["6-city2"], bld_img, bld_rects, building_pivots)),
+        ("city_tier_3", render_building_composite(building_elements["6-city3"], bld_img, bld_rects, building_pivots)),
+        ("city_tier_4", render_building_composite(building_elements["6-city4"], bld_img, bld_rects, building_pivots)),
+        ("city_landmark", crop_padded(bld_img, bld_rects["b_196.png"])),
+        ("camp_east_asian", render_building_composite(camp_ea_els, bld_img, bld_rects, building_pivots)),
+        ("camp_nomad", render_building_composite(building_elements["7-city1"], bld_img, bld_rects, building_pivots)),
+        ("fort_tier_1", crop_padded(br_img, br_rects["facility_fench.png"])),
+        ("fort_tier_2", crop_padded(br_img, br_rects["facility_trench.png"])),
+        ("fort_tier_3", crop_padded(br_img, br_rects["facility_wall.png"])),
+        ("dock_ship_1", crop_padded(bld_img, bld_rects["b_s1_t7.png"])),
+        ("facility_farm", crop_padded(bld_img, bld_rects["b_171_1.png"])),
+        ("facility_market", crop_padded(bld_img, bld_rects["b_t2.png"])),
+        ("facility_mine", crop_padded(bld_img, bld_rects["b_173.png"])),
+        ("facility_academy", crop_padded(bld_img, bld_rects["b_t3.png"])),
+    ]
+    atlases.extend(
+        pack_rgba_atlas(
+            facility_sprites,
+            fac_dir / "facilities_atlas.webp",
+            "res://assets_placeholder/gc_rome/facilities/facilities_atlas.webp",
+        )
+    )
 
     # UI Atlases + Icons
     ui_dir = out_root / "ui"
