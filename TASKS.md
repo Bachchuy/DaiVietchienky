@@ -96,31 +96,31 @@
   - `Godot Native:` `TileMapLayer`, `TileSet` Custom Data Layers, `@tool`, `Marker2D`, `Camera2D`, `AnimatedSprite2D`, `ShaderMaterial`
   - `Test:` `--suite=camera,map_view,unit_view` $\to$ fast suite
 
-- [x] **P4-T3 (`feature/p4-hud-fx-menu`):** Dựng `ui/common/theme.tres` (`StyleBoxTexture` 9-slice từ UI placeholder) & `modal_frame.tscn` (nút ngoài `ScrollContainer`, `Shortcut` Enter/Esc), `top_bar.tscn` (`fast_ai`), `unit_inspector.tscn` (`[min–max]`, `D`, Cấp/EXP, HP công trình — không `CombatPreviewBox`), `command_dock.tscn`, các Modal (`Briefing/Dialogue/Pause/Result`), `CombatJuiceHelper` (Local Hit-Stop, Hit Flash 50ms, `CPUParticles2D` pool, chữ nổi LevelUp/Vỡ tường), `BattleAudioManager` (**`AudioStreamPolyphonic` + `AudioStreamRandomizer` + `AudioStreamInteractive`** trên `default_bus_layout.tres`), `battle.tscn`, `scenes/main_menu.tscn`, và `tests/test_battle_smoke_e2e.gd`.
+- [x] **P4-T3 (`feature/p4-hud-fx-menu`):** Dựng `ui/common/theme.tres` (`StyleBoxTexture` 9-slice) & `modal_frame.tscn`, `top_bar.tscn`, `unit_inspector.tscn`, `command_dock.tscn`, màn Chiến dịch & Tóm tắt trận (`ui/campaign/*`), lõi kinh tế & xây thành 5 phân khu (`BattleEconomy`, `CityConstructionView`, `RecruitModal`, `+1 ĐỘI`), `CombatJuiceHelper` + hiệu ứng phản kích `"-X Phản"`, `BattleAudioManager`, `battle.tscn`, `scenes/main_menu.tscn`, cân bằng thủy chiến / vượt sông 2 lượt / HP phi tuyến 1–5 cờ, đồng bộ GDD và tinh gọn bộ test còn 13 suite lõi (`test_battle_smoke_e2e.gd`, `test_economy.gd`).
   - `Nhánh:` `feature/p4-hud-fx-menu`
   - `Đọc:` `docs/gdd/09_ui_ux.md`, `docs/gdd/11_audio_vfx.md`
-  - `Sửa:` `autoload/audio_service.gd`, `autoload/scene_router.gd`, `ui/**`, `game/battle/battle.tscn`, `game/battle/battle.gd`, `game/battle/battle_fx_bridge.gd`, `scenes/main_menu.tscn`, `tests/test_battle_hud_and_flow.gd`, `tests/test_juice.gd`, `tests/test_battle_smoke_e2e.gd`
+  - `Sửa:` `autoload/*`, `ui/**`, `sim/economy/*`, `game/battle/**`, `scenes/main_menu.*`, `docs/gdd/*`, `tests/*`
   - `Godot Native:` `Theme` (`StyleBoxTexture`), `Control` Containers, `Shortcut`, `Tween`, `CPUParticles2D`, `AudioStreamPolyphonic`/`AudioStreamRandomizer`/`AudioStreamInteractive`
-  - `Test:` `--suite=hud,juice,smoke` $\to$ fast suite
+  - `Test:` `.\godot.cmd --headless --script res://tests/run_tests.gd` *(46 passed, 0 failed, 13 suites)*
 
-- [ ] **P4-REL (`release/v0.2.0-slice01`):** Đóng băng Vertical Slice `10101`, chạy `--stress`, mở Editor kiểm tra View 2D/Inspector, chạy checklist `F5` từ `main_menu.tscn` & nghiệm thu Playtest `[D-17]`, merge `main` + `develop`, gắn tag **`v0.2.0-slice01`**.
-  - `Test:` `.\godot.cmd --headless --script res://tests/run_tests.gd -- --stress` + checklist `F5`
+- [x] **P4-REL (`release/v0.2.0-slice01`):** Đóng băng Vertical Slice `10101` (`16×12` sông Cà Lồ + phục binh Vòng 4 Lê Phụ Trần), chạy `--assets --stress` (`55 passed, 0 failed, 15 suites`), chốt `DEC-032`, merge `main` + `develop`, gắn tag **`v0.2.0-slice01`**.
+  - `Test:` `.\godot.cmd --headless --script res://tests/run_tests.gd -- --assets --stress` *(55 passed, 0 failed, 15 suites)*
 
 ---
 
-## PHA 5 — Thay Thế Mỹ Thuật Đại Việt Mẫu B (🛑 `DEC-022`) & Kinh Tế P3
+## PHA 5 — Thay Thế Mỹ Thuật Đại Việt Mẫu B (🛑 `DEC-022`) & Hoàn Thiện Kinh Tế P3
 
-- [ ] **P5-T1 (`feature/p5-art-mau-b` — 🛑 CỔNG DỪNG HỎI NGƯỜI DÙNG):** Dừng lại hỏi người dùng lên phương án & chọn công cụ trước khi sinh asset Đại Việt mới; dựng Cutout Rig (`cutout-unit-rig`), Texture Atlas, Chiến thuyền, Bãi cọc, Công trình (`City/Fort/Camp/Dock`), Địa hình & UI Đại Việt trong `res://assets_clean/daiviet/`, cập nhật đường dẫn `.tres` thay dần `res://assets_placeholder/gc_rome/`.
+- [ ] **P5-T1 (`feature/p5-art-mau-b` — 🛑 CỔNG DỪNG HỎI NGƯỜI DÙNG):** Dừng lại hỏi người dùng lên phương án & chọn công cụ trước khi sinh asset Đại Việt mới *(đã có 2 chân dung mẫu `tran_thai_tong.png` & `le_phu_tran.png` trong `assets_clean/daiviet/portraits/`)*; dựng Cutout Rig (`cutout-unit-rig`), Texture Atlas, Chiến thuyền, Bãi cọc, Công trình (`City/Fort/Camp/Dock`), Địa hình & UI Đại Việt trong `res://assets_clean/daiviet/`, cập nhật đường dẫn `.tres` thay dần `res://assets_placeholder/gc_rome/`.
   - `Nhánh:` `feature/p5-art-mau-b`
   - `Đọc:` `docs/gdd/10_art_style.md`, `docs/gdd/13_asset_pipeline_ip.md`, `.agents/skills/cutout-unit-rig/SKILL.md`
   - `Sửa:` `assets_clean/daiviet/**`, `game/battle/units/*`, `data/defs/**/*.tres`, `ASSETS.md`
   - `Godot Native:` Cutout `Node2D` bone hierarchy + `AnimationPlayer` + Texture Atlas
-  - `Test:` `--suite=unit_view,map_view` + kiểm tra `F5`
+  - `Test:` `.\godot.cmd --headless --script res://tests/run_tests.gd -- --assets` + kiểm tra `F5`
 
-- [ ] **P5-T2 (`feature/p5-economy-p3`):** Xây dựng `BattleEconomy` & các lệnh kinh tế (`Coin/Food/Tech/Mana`, `MealFood` theo `num_stacks` còn sống, `Starvation` sàn `LOW`, lệnh **`Replenish`** khôi phục cờ tại công trình, `RobAreaIncome`, `TradeCommand`, `UpgradeFacility`, `Veteran Corps`).
+- [ ] **P5-T2 (`feature/p5-economy-p3`):** Hoàn thiện phần kinh tế & chiến thuật mở rộng P3 còn lại *(lõi `BattleEconomy`, `Coin/Food/Tech/Mana`, `MealFood`, `Starvation`, `Recruit`, `Replenish +1 ĐỘI` và Xây dựng Thành 5 phân khu đã xong sớm ở P4)*: bổ sung `RobAreaIncome`, `TradeCommand`, `ApplyTactic` (`Mana` toàn phe), `UnlockBattleTech`, nâng cấp công trình & hệ thống **Quân đoàn Cựu binh (`Veteran Corps`)**.
   - `Nhánh:` `feature/p5-economy-p3`
   - `Đọc:` `docs/gdd/07_economy_progression.md`
-  - `Sửa:` `sim/economy/battle_economy.gd`, `sim/commands/battle_economy_commands.gd`, `ui/battle_hud/top_bar.*`, `tests/test_battlefield_economy.gd`
+  - `Sửa:` `sim/economy/battle_economy.gd`, `sim/economy/battle_economy_commands.gd`, `ui/battle_hud/*`, `tests/test_economy.gd`
   - `Test:` `--suite=economy` $\to$ fast suite
 
 ---

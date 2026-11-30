@@ -231,3 +231,14 @@ Ghi lại toàn bộ các lựa chọn tự chủ khi gặp điểm mơ hồ ho�
   - Bổ sung `campaign_id`, `campaign_name`, `stage_order`, `theater` vào `StageDef`.
 - **Lý do:** Kiểm chứng sạch toàn bộ lõi lục chiến (Hex, ZoC, Sĩ khí, Đồn/Thành, `FogDisk`, AI) trên bộ trước, tận dụng tối đa asset lục quân placeholder GC Rome, rồi mới mở khóa thủy chiến & thủy triều ở Chương 3.
 - **Cách đổi:** Thực hiện `10101` Bình Lệ Nguyên làm `Slice-01` qua Pha 1–4, sau đó mở rộng các trận còn lại của 3 Chương ở Pha 6.
+
+## DEC-032 — Chốt Cân Bằng Chiến Đấu Slice-01, HP Phi Tuyến 1–5 Cờ, Vượt Sông & Tinh Gọn Kiểm Thử (`P4-REL`)
+- **Vấn đề:** Sau playtest `10101` (Bình Lệ Nguyên `16×12`, sông Cà Lồ không cầu, Tướng 5 cờ, xây dựng Thành 5 phân khu), việc tăng tuyến tính HP (`5×`) và `StrengthTable (1..300%)` làm đơn vị Tướng 5 cờ quá trâu; thiếu nhịp phản kích hiển thị rõ; quân bộ vượt sông cần luật thuyền vận tải vs chiến thuyền; thao tác do thám sương mù trống không thấy địch không nên khóa Hoàn tác; và một số file test cũ bị trùng lặp hoặc hardcode kích thước màn.
+- **Lựa chọn:**
+  1. **HP Phi tuyến 1–5 Cờ & `StrengthTable 1..500%`:** Tổng HP theo số cờ dùng đường cong lợi suất giảm dần `STACK_HP_CUMULATIVE_PCT = [0, 100, 180, 250, 310, 360]` (`+100/+80/+70/+60/+50%`); `StrengthTable` mở rộng `1..500%` nhưng tiết chế sát thương (`100 → 130 → 155 → 175 → 192%`), kèm thưởng phòng thủ nhẹ `+5%/cờ thêm`.
+  2. **Phản kích Sau Sĩ khí & Cung Nỏ `[1, 2]`:** `CombatResolver.resolve_attack` trừ HP và giáng Sĩ khí (`Flank`/`Crit`) **trước** khi xét `can_retaliate` (địch tụt xuống `CHAOS` không thể phản kích); `BattleFxBridge` chạy `Tween` `0.18s` phát animation phản kích + `"-X Phản"`; Cung Nỏ (`40102`) dùng tầm `[1, 2]` (`110%` ở `1 ô`, `100%` ở `2 ô`) và phản kích được ở cả hai cự ly.
+  3. **Vượt Sông 2 Lượt & Thủy Chiến:** Quân bộ xuống nước dùng thuyền chở quân (`is_embarked = true`, `×0.50` công gốc, cấm `Flank`); `Dock` nằm trên ô sông sát bờ hỗ trợ lên/xuống; Chiến thuyền trung đại giữ tầm `[1, 1]` và áp dụng ma trận tình huống (`Chiến thuyền vs Thuyền chở ×1.35`, `Chiến thuyền vs Bờ ×0.85`, `Bờ vs Thuyền chở ×1.30`, `Cận chiến bờ vs Chiến thuyền ×0.75`).
+  4. **Luật Hoàn tác (`1-Step Undo`):** Đi vào sương mù trống **chưa thấy địch mới** vẫn được Hoàn tác; chỉ khóa khi lộ địch mới (`revealed_new_enemy`), chạm `ZoC`, đụng phục kích hoặc chiếm công trình.
+  5. **Tinh gọn Bộ Kiểm thử:** Giữ 13 suite cốt lõi mặc định (fast suite `46/46`) + 2 suite opt-in (`--assets`, `--stress` tổng `55/55`), xóa 9 file test trùng lặp/hardcode.
+- **Lý do:** Cân bằng nhịp giao tranh `10101` gọn, phản hồi chiến trường rõ ràng, bám sát GDD v4.0 và giữ tốc độ chạy kiểm thử `< 2s`.
+- **Cách đổi:** Tinh chỉnh bảng `STACK_HP_CUMULATIVE_PCT` trong `sim/combat/battle_unit.gd`, hệ số `calc_situational_damage_mult` trong `sim/combat/combat_resolver.gd` hoặc `data/defs/tables/strength_table.tres`.
