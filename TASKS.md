@@ -82,7 +82,7 @@
 
 ## PHA 4 — Phiên trận, Sa bàn `TileMapLayer`, `UnitView`, HUD Godot-Native & `release/v0.2.0-slice01`
 
-- [ ] **P4-T1 (`feature/p4-session-fsm`):** Dựng `BattleSession` (Node giữ `Sim`, phát Typed Signals, điều phối hàng đợi AI) và `BattleInputFSM` (7 trạng thái khép kín, đánh ngay 1 chạm `DEC-026`, bỏ `AimingTarget`, nối `InputMap`).
+- [x] **P4-T1 (`feature/p4-session-fsm`):** Dựng `BattleSession` (Node giữ `Sim`, phát Typed Signals, điều phối hàng đợi AI) và `BattleInputFSM` (7 trạng thái khép kín, đánh ngay 1 chạm `DEC-026`, bỏ `AimingTarget`, nối `InputMap`).
   - `Nhánh:` `feature/p4-session-fsm`
   - `Đọc:` `docs/gdd/09_ui_ux.md`, `docs/gdd/12_tech_architecture_data_save.md`
   - `Sửa:` `game/battle/battle_session.gd`, `game/battle/battle_input_fsm.gd`, `game/battle/battle_input_rules.gd`, `tests/test_battle_session.gd`, `tests/test_battle_input_fsm.gd`
