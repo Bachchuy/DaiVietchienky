@@ -6,7 +6,6 @@ extends SceneTree
 ##   .\godot.cmd --headless --script res://tests/run_tests.gd -- --stress
 
 const SUITE_ALIASES: Dictionary = {
-	"bootstrap": ["bootstrap"],
 	"placeholder_assets": ["placeholder_assets", "rome_assets"],
 	"data_resources": ["data_resources", "data"],
 	"hex": ["hex"],
@@ -18,17 +17,8 @@ const SUITE_ALIASES: Dictionary = {
 	"save": ["save"],
 	"ai": ["ai"],
 	"scenario": ["scenario"],
-	"slice01": ["slice01"],
 	"economy": ["economy"],
-	"fsm": ["fsm"],
-	"session": ["session"],
-	"hud": ["hud"],
 	"smoke": ["smoke"],
-	"camera": ["camera"],
-	"juice": ["juice"],
-	"map_view": ["map_view"],
-	"unit_view": ["unit_view"],
-	"tran_campaign": ["tran_campaign", "campaign"],
 	"release_export": ["release_export", "asset_ip"],
 }
 

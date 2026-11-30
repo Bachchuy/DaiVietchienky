@@ -27,14 +27,27 @@ func _begin_round() -> void:
 
 func _begin_faction_turn() -> void:
 	var active_fid: int = ctx.get_active_faction_id()
+	if ctx.enable_economy and ctx.current_round > 1:
+		BattleEconomy.apply_turn_economy(ctx, active_fid)
 	var morale_tbl: MoraleTableDef = ctx.registry.morale_table if ctx.registry != null else null
 	for u: BattleUnit in ctx.get_faction_units(active_fid, true):
 		u.begin_turn(morale_tbl)
 		ctx.sync_unit_presence(u)
 
+	var lv_tbl: UnitLevelTableDef = ctx.registry.unit_level_table if ctx.registry != null else null
 	for fac: BattleMapState.FacilityInstance in ctx.map_state.get_all_facilities():
-		if fac.owner_faction_id == active_fid and fac.is_military and fac.city_recovery > 0:
-			fac.recover_building_hp()
+		if fac.owner_faction_id == active_fid and fac.is_military:
+			if fac.city_recovery > 0:
+				fac.recover_building_hp()
+			var bonuses: Dictionary = BattleEconomy.get_city_bonuses(fac)
+			var extra_pct: int = int(bonuses.get("city_recover_pct", 0))
+			if extra_pct > 0 and fac.max_hp > 0:
+				fac.building_hp = mini(fac.max_hp, fac.building_hp + maxi(1, int(fac.max_hp * extra_pct / 100)))
+			var exp_bonus: int = int(bonuses.get("garrison_exp_bonus", 0))
+			if exp_bonus > 0:
+				var gar: BattleUnit = ctx.get_unit_at(fac.hex)
+				if gar != null and gar.is_alive() and gar.faction_id == active_fid:
+					gar.gain_exp(exp_bonus, lv_tbl)
 
 	_recompute_active_and_player_fog(active_fid)
 	_run_scenario_phase(&"TurnStart")
@@ -73,6 +86,8 @@ func submit_command(cmd: BattleCommand) -> Dictionary:
 
 	if cmd is BattleCommands.MarchCommand and cmd.can_undo():
 		_last_march_cmd = cmd as BattleCommands.MarchCommand
+	elif cmd is BattleCommands.WaitCommand and (cmd as BattleCommands.WaitCommand).is_auto_wait and _last_march_cmd != null and _last_march_cmd.unit_id == (cmd as BattleCommands.WaitCommand).unit_id:
+		_last_march_cmd._auto_waited = true
 	else:
 		_last_march_cmd = null
 
@@ -127,7 +142,8 @@ func _end_faction_turn() -> void:
 		if not starving:
 			var fac: BattleMapState.FacilityInstance = ctx.map_state.get_facility_at(u.hex)
 			if fac != null and fac.owner_faction_id == active_fid and fac.has_active_wall():
-				u.apply_army_recovery(fac.army_recovery)
+				var extra_rec: int = int(BattleEconomy.get_city_bonuses(fac).get("army_recover_bonus_pct", 0))
+				u.apply_army_recovery(fac.army_recovery + extra_rec)
 		var tl: int = MoraleEngine.evaluate_trapped_level(u, ctx.map_state, all_units, allies)
 		MoraleEngine.apply_trapped_effect(u, tl, true)
 		u.combat_state.tick_turn_end()

@@ -144,13 +144,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			_zoom_at_cursor(_target_zoom * zoom_step, mb.position)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
 			_zoom_at_cursor(_target_zoom / zoom_step, mb.position)
-		elif mb.button_index == MOUSE_BUTTON_MIDDLE or mb.button_index == MOUSE_BUTTON_RIGHT:
+		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			_is_dragging = mb.pressed
-			_drag_button = mb.button_index if mb.pressed else -1
+			_drag_button = MOUSE_BUTTON_RIGHT if mb.pressed else -1
+			var vp: Viewport = get_viewport()
+			if vp != null:
+				vp.set_input_as_handled()
 	elif event is InputEventMouseMotion and _is_dragging:
 		var mm: InputEventMouseMotion = event as InputEventMouseMotion
 		_base_position -= mm.relative / maxf(zoom.x, 0.01)
 		_clamp_base_position()
+		var vp_m: Viewport = get_viewport()
+		if vp_m != null:
+			vp_m.set_input_as_handled()
 
 
 func _zoom_at_cursor(new_zoom: float, screen_pos: Vector2) -> void:

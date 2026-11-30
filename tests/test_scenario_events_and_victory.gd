@@ -19,10 +19,13 @@ func test_stage_10101_round4_forest_ambush_and_save_no_retrigger() -> void:
 			captured_actions.append(payload)
 	ctrl.start_battle(stage, reg, 1258)
 
-	# Occupy primary target odd-r (5,2) and put an enemy at odd-r (5,3) inside area_rung_binh_le
-	var target_ax: Vector2i = HexMath.odd_r_to_axial(Vector2i(5, 2))
-	var area_enemy_ax: Vector2i = HexMath.odd_r_to_axial(Vector2i(5, 3))
-	var blocker: BattleUnit = ctrl.ctx.get_unit(101)
+	# Verify Le Phu Tran (1009) is NOT present at Round 1
+	assert_null(ctrl.ctx.get_unit(102).general_def, "u102 must NOT carry Le Phu Tran (1009) at start of battle")
+
+	# Occupy primary ambush target odd-r (9,6) and put an enemy at odd-r (10,6) inside area_rung_binh_le
+	var target_ax: Vector2i = HexMath.odd_r_to_axial(Vector2i(9, 6))
+	var area_enemy_ax: Vector2i = HexMath.odd_r_to_axial(Vector2i(10, 6))
+	var blocker: BattleUnit = ctrl.ctx.get_unit(102)
 	blocker.hex = target_ax
 	ctrl.ctx.sync_unit_presence(blocker)
 	var enemy: BattleUnit = ctrl.ctx.get_unit(201)
@@ -38,23 +41,30 @@ func test_stage_10101_round4_forest_ambush_and_save_no_retrigger() -> void:
 	assert_eq(ctrl.ctx.current_round, 4)
 	assert_true(ctrl.ctx.triggered_event_ids.has(&"evt_10101_forest_ambush"))
 
-	# Verify spawned unit 106 exists, is NOT on occupied target_ax, and sits within hex distance 1..6
+	# Verify spawned unit 106 IS Le Phu Tran (1009), NOT on occupied target_ax, and within hex distance 1..6
 	var u106: BattleUnit = ctrl.ctx.get_unit(106)
 	assert_true(u106 != null and u106.is_alive())
 	assert_eq(u106.faction_id, 1)
+	assert_true(u106.general_def != null and u106.general_def.general_id == 1009, "Round 4 reinforcement u106 must be Le Phu Tran (1009)")
 	assert_true(u106.hex != target_ax)
 	assert_true(HexMath.hex_distance(target_ax, u106.hex) <= 6, "Spawn hex must be within ring 6")
+	assert_eq(u106.combat_state.morale, UnitCombatState.MoraleLevel.HIGH, "Le Phu Tran ambush unit 106 must surge to HIGH morale")
+	assert_eq(ctrl.ctx.get_unit(108).combat_state.morale, UnitCombatState.MoraleLevel.HIGH, "Nearby east wing unit 108 must surge to HIGH morale")
 
-	# Verify AreaEffect hit enemy morale and PlayDialogue + CameraFocus outputs were emitted
+	# Verify AreaEffect hit enemy morale and BOTH PlayDialogue (1009 & 9004) + CameraFocus outputs were emitted
 	assert_eq(enemy.combat_state.get_effective_morale(), enemy_morale_before - 1)
-	var found_dlg: bool = false
+	var found_dlg_lpt: bool = false
+	var found_dlg_enemy: bool = false
 	var found_cam: bool = false
 	for act: Dictionary in captured_actions:
-		if str(act.get("type", "")) == "PlayDialogue" and str(act.get("dialogue_id", "")) == "talk_phuc_binh":
-			found_dlg = int(act.get("speaker_general_id", 0)) == 1009
+		if str(act.get("type", "")) == "PlayDialogue":
+			if str(act.get("dialogue_id", "")) == "talk_phuc_binh":
+				found_dlg_lpt = int(act.get("speaker_general_id", 0)) == 1009
+			elif str(act.get("dialogue_id", "")) == "talk_dich_hoang":
+				found_dlg_enemy = int(act.get("speaker_general_id", 0)) == 9004
 		elif str(act.get("type", "")) == "CameraFocus":
 			found_cam = true
-	assert_true(found_dlg and found_cam)
+	assert_true(found_dlg_lpt and found_dlg_enemy and found_cam, "Round 4 must emit CameraFocus + Le Phu Tran & Uriyangkhadai dialogues")
 
 	# Save/Load preserves triggered_event_ids and prevents duplicate trigger
 	var saver := BattleSaveManager.new()
@@ -85,7 +95,7 @@ func test_scenario_and_or_conditions_and_alter_terrain() -> void:
 		"general_alive:1008",
 	]
 	evt_and.actions = [
-		{"type": "AlterTerrain", "hex": Vector2i(5, 2), "terrain": BattleMapState.TerrainType.SWAMP},
+		{"type": "AlterTerrain", "hex": Vector2i(12, 7), "terrain": BattleMapState.TerrainType.SWAMP},
 	]
 
 	var evt_or := ScenarioEventDef.new()
@@ -103,10 +113,10 @@ func test_scenario_and_or_conditions_and_alter_terrain() -> void:
 	var ctrl := BattleGameController.new()
 	ctrl.start_battle(stage, reg, 100)
 	var u102: BattleUnit = ctrl.ctx.get_unit(102)
-	u102.hex = HexMath.odd_r_to_axial(Vector2i(5, 2))
+	u102.hex = HexMath.odd_r_to_axial(Vector2i(13, 7))
 	ctrl.ctx.sync_unit_presence(u102)
 	var u201: BattleUnit = ctrl.ctx.get_unit(201)
-	u201.hex = HexMath.odd_r_to_axial(Vector2i(5, 3))
+	u201.hex = HexMath.odd_r_to_axial(Vector2i(14, 7))
 	ctrl.ctx.sync_unit_presence(u201)
 
 	# Trigger AfterAction via EndTurn won't fire AfterAction; CastSkillCommand fires AfterAction
@@ -114,7 +124,7 @@ func test_scenario_and_or_conditions_and_alter_terrain() -> void:
 	assert_true(bool(ctrl.submit_command(BattleCommands.CastSkillCommand.new(1, 101, u101.hex))["ok"]))
 	assert_true(ctrl.ctx.triggered_event_ids.has(&"evt_and_test"))
 	assert_true(ctrl.ctx.triggered_event_ids.has(&"evt_or_test"))
-	assert_eq(ctrl.ctx.map_state.get_terrain(HexMath.odd_r_to_axial(Vector2i(5, 2))), BattleMapState.TerrainType.SWAMP)
+	assert_eq(ctrl.ctx.map_state.get_terrain(HexMath.odd_r_to_axial(Vector2i(12, 7))), BattleMapState.TerrainType.SWAMP)
 	assert_eq(u201.combat_state.get_effective_morale(), UnitCombatState.MoraleLevel.CHAOS)
 
 
@@ -140,8 +150,8 @@ func test_two_victory_branches_hold_and_three_stars() -> void:
 	var c2 := BattleGameController.new()
 	c2.start_battle(stage, reg, 42)
 	c2.ctx.current_round = 9
-	c2.ctx.get_unit(102).apply_damage(99999)
-	c2.ctx.get_unit(103).apply_damage(99999)
+	for uid_kill: int in [102, 103, 110, 111]:
+		c2.ctx.get_unit(uid_kill).apply_damage(99999)
 	for u: BattleUnit in c2.ctx.get_faction_units(2, true):
 		u.apply_damage(99999)
 	var ev2: Dictionary = ScenarioVictoryEvaluator.evaluate(c2.ctx, false)

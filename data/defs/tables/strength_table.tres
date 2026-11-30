@@ -6,19 +6,19 @@
 [sub_resource type="Resource" id="Resource_bn4lg"]
 script = ExtResource("1_8nafc")
 max_pct = 24
-strength_rate = 55
+strength_rate = 65
 
 [sub_resource type="Resource" id="Resource_i7hfg"]
 script = ExtResource("1_8nafc")
 min_pct = 25
 max_pct = 49
-strength_rate = 70
+strength_rate = 78
 
 [sub_resource type="Resource" id="Resource_7y103"]
 script = ExtResource("1_8nafc")
 min_pct = 50
 max_pct = 74
-strength_rate = 85
+strength_rate = 90
 
 [sub_resource type="Resource" id="Resource_hqb7i"]
 script = ExtResource("1_8nafc")
@@ -28,50 +28,98 @@ min_pct = 75
 script = ExtResource("1_8nafc")
 min_pct = 101
 max_pct = 124
-strength_rate = 115
+strength_rate = 108
 
 [sub_resource type="Resource" id="Resource_spnm5"]
 script = ExtResource("1_8nafc")
 min_pct = 125
 max_pct = 149
-strength_rate = 130
+strength_rate = 115
 
 [sub_resource type="Resource" id="Resource_gynl8"]
 script = ExtResource("1_8nafc")
 min_pct = 150
 max_pct = 174
-strength_rate = 148
+strength_rate = 122
 
 [sub_resource type="Resource" id="Resource_s5yin"]
 script = ExtResource("1_8nafc")
 min_pct = 175
 max_pct = 200
-strength_rate = 165
+strength_rate = 130
 
 [sub_resource type="Resource" id="Resource_lgfm7"]
 script = ExtResource("1_8nafc")
 min_pct = 201
 max_pct = 224
-strength_rate = 180
+strength_rate = 136
 
 [sub_resource type="Resource" id="Resource_38vvu"]
 script = ExtResource("1_8nafc")
 min_pct = 225
 max_pct = 249
-strength_rate = 195
+strength_rate = 142
 
 [sub_resource type="Resource" id="Resource_40g7t"]
 script = ExtResource("1_8nafc")
 min_pct = 250
 max_pct = 274
-strength_rate = 208
+strength_rate = 148
 
 [sub_resource type="Resource" id="Resource_qalkg"]
 script = ExtResource("1_8nafc")
 min_pct = 275
 max_pct = 300
-strength_rate = 220
+strength_rate = 155
+
+[sub_resource type="Resource" id="Resource_st4a"]
+script = ExtResource("1_8nafc")
+min_pct = 301
+max_pct = 324
+strength_rate = 160
+
+[sub_resource type="Resource" id="Resource_st4b"]
+script = ExtResource("1_8nafc")
+min_pct = 325
+max_pct = 349
+strength_rate = 165
+
+[sub_resource type="Resource" id="Resource_st4c"]
+script = ExtResource("1_8nafc")
+min_pct = 350
+max_pct = 374
+strength_rate = 170
+
+[sub_resource type="Resource" id="Resource_st4d"]
+script = ExtResource("1_8nafc")
+min_pct = 375
+max_pct = 400
+strength_rate = 175
+
+[sub_resource type="Resource" id="Resource_st5a"]
+script = ExtResource("1_8nafc")
+min_pct = 401
+max_pct = 424
+strength_rate = 180
+
+[sub_resource type="Resource" id="Resource_st5b"]
+script = ExtResource("1_8nafc")
+min_pct = 425
+max_pct = 449
+strength_rate = 184
+
+[sub_resource type="Resource" id="Resource_st5c"]
+script = ExtResource("1_8nafc")
+min_pct = 450
+max_pct = 474
+strength_rate = 188
+
+[sub_resource type="Resource" id="Resource_st5d"]
+script = ExtResource("1_8nafc")
+min_pct = 475
+max_pct = 500
+strength_rate = 192
 
 [resource]
 script = ExtResource("2_gr3cv")
-bands = Array[ExtResource("1_8nafc")]([SubResource("Resource_bn4lg"), SubResource("Resource_i7hfg"), SubResource("Resource_7y103"), SubResource("Resource_hqb7i"), SubResource("Resource_gany0"), SubResource("Resource_spnm5"), SubResource("Resource_gynl8"), SubResource("Resource_s5yin"), SubResource("Resource_lgfm7"), SubResource("Resource_38vvu"), SubResource("Resource_40g7t"), SubResource("Resource_qalkg")])
+bands = Array[ExtResource("1_8nafc")]([SubResource("Resource_bn4lg"), SubResource("Resource_i7hfg"), SubResource("Resource_7y103"), SubResource("Resource_hqb7i"), SubResource("Resource_gany0"), SubResource("Resource_spnm5"), SubResource("Resource_gynl8"), SubResource("Resource_s5yin"), SubResource("Resource_lgfm7"), SubResource("Resource_38vvu"), SubResource("Resource_40g7t"), SubResource("Resource_qalkg"), SubResource("Resource_st4a"), SubResource("Resource_st4b"), SubResource("Resource_st4c"), SubResource("Resource_st4d"), SubResource("Resource_st5a"), SubResource("Resource_st5b"), SubResource("Resource_st5c"), SubResource("Resource_st5d")])

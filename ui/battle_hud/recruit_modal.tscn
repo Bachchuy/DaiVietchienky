@@ -1,0 +1,227 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://ui/battle_hud/recruit_modal.gd" id="1_rec"]
+[ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
+[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/panel_modal.tres" id="3_pmodal"]
+[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_action.tres" id="4_btna"]
+[ext_resource type="Script" path="res://ui/battle_hud/city_construction_view.gd" id="5_city"]
+
+[node name="RecruitModal" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_rec")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.04, 0.06, 0.62)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="OuterRow" type="HBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="PrevDistrictButton" type="Button" parent="Center/OuterRow"]
+visible = false
+custom_minimum_size = Vector2(46, 86)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.88, 0.32, 1)
+theme_override_font_sizes/font_size = 28
+text = "◀"
+
+[node name="Panel" type="PanelContainer" parent="Center/OuterRow"]
+custom_minimum_size = Vector2(780, 500)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("3_pmodal")
+
+[node name="VBox" type="VBoxContainer" parent="Center/OuterRow/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderBar" type="ColorRect" parent="Center/OuterRow/Panel/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+color = Color(0.55, 0.09, 0.09, 1)
+
+[node name="HBox" type="HBoxContainer" parent="Center/OuterRow/Panel/VBox/HeaderBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 10
+
+[node name="CloseButton" type="Button" parent="Center/OuterRow/Panel/VBox/HeaderBar/HBox"]
+custom_minimum_size = Vector2(54, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.35, 1)
+theme_override_font_sizes/font_size = 20
+text = "✕"
+
+[node name="TitleLabel" type="Label" parent="Center/OuterRow/Panel/VBox/HeaderBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.9, 0.55, 1)
+theme_override_font_sizes/font_size = 18
+text = "CHIÊU MỘ BINH SĨ"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Margin" type="MarginContainer" parent="Center/OuterRow/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 12
+
+[node name="InnerVBox" type="VBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="ModeRow" type="HBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RecruitTabButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
+custom_minimum_size = Vector2(150, 36)
+layout_mode = 2
+text = "⚔ TUYỂN QUÂN"
+
+[node name="BuildTabButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
+custom_minimum_size = Vector2(168, 36)
+layout_mode = 2
+text = "🏛 XÂY DỰNG"
+
+[node name="SummaryLabel" type="Label" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.89, 0.72, 1)
+theme_override_font_sizes/font_size = 12
+text = "+15🪙 +5🌾/lượt"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="UpgradeCityButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
+custom_minimum_size = Vector2(168, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "NÂNG THÀNH (100🪙)"
+
+[node name="RecruitView" type="VBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="BranchBannerRow" type="CenterContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView"]
+layout_mode = 2
+
+[node name="BranchBanner" type="PanelContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/BranchBannerRow"]
+custom_minimum_size = Vector2(320, 34)
+layout_mode = 2
+
+[node name="BranchLabel" type="Label" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/BranchBannerRow/BranchBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.90, 0.74, 1)
+theme_override_font_sizes/font_size = 16
+text = "⚔ Binh Chủng Đại Việt"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CardScroll" type="ScrollContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView"]
+custom_minimum_size = Vector2(730, 245)
+layout_mode = 2
+size_flags_vertical = 3
+vertical_scroll_mode = 0
+
+[node name="CardRow" type="HBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/CardScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="DetailBar" type="PanelContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView"]
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="HBox" type="HBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HpLabel" type="Label" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar/Margin/HBox"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.90, 0.56, 1)
+theme_override_font_sizes/font_size = 16
+text = "❤ HP: 160/160"
+vertical_alignment = 1
+
+[node name="StatsLabel" type="Label" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
+theme_override_font_sizes/font_size = 15
+text = "⚔ 30–40    🛡 12
+🥾 6        👁 2"
+vertical_alignment = 1
+
+[node name="CostLabel" type="Label" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar/Margin/HBox"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.36, 1)
+theme_override_font_sizes/font_size = 16
+text = "🪙 120
+🌾 60"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RecruitConfirmButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar/Margin/HBox"]
+custom_minimum_size = Vector2(154, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("4_btna")
+text = "Chiêu mộ"
+
+[node name="CityConstructionView" type="VBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("5_city")
+
+[node name="NextDistrictButton" type="Button" parent="Center/OuterRow"]
+visible = false
+custom_minimum_size = Vector2(46, 86)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.88, 0.32, 1)
+theme_override_font_sizes/font_size = 28
+text = "▶"

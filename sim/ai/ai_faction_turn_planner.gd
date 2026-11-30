@@ -82,10 +82,16 @@ func execute_next_step(ctrl: BattleGameController) -> Dictionary:
 		if stopped_short:
 			_pending_commands.clear()
 
+	var step_delay: float = get_delay_for_command(cmd, kind)
+	if cmd is BattleCommands.MarchCommand and not fast_ai:
+		var path_len: int = (res.get("actual_path", []) as Array).size()
+		if path_len > 1:
+			step_delay = maxf(step_delay, float(path_len - 1) * 0.16)
+
 	return {
 		"done": false,
 		"command_type": cmd.command_type,
-		"delay_sec": get_delay_for_command(cmd, kind),
+		"delay_sec": step_delay,
 		"focus_hex": focus_hex,
 		"result": res,
 	}

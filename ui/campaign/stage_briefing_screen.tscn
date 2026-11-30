@@ -1,0 +1,193 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://ui/campaign/stage_briefing_screen.gd" id="1_brief"]
+[ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://game/battle/map/battle_map.tscn" id="3_bmap"]
+[ext_resource type="Script" path="res://ui/campaign/strategic_arrow_overlay.gd" id="4_arrows"]
+[ext_resource type="Script" path="res://game/battle/battle_camera_controller.gd" id="5_cam"]
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_01.webp" id="6_port"]
+[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/panel_unit_info.tres" id="7_parch"]
+[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_action.tres" id="8_btna"]
+
+[node name="StageBriefingScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_brief")
+
+[node name="MapLayer" type="Node2D" parent="."]
+
+[node name="BattleMap" parent="MapLayer" instance=ExtResource("3_bmap")]
+
+[node name="StrategicArrows" type="Node2D" parent="MapLayer"]
+z_index = 40
+script = ExtResource("4_arrows")
+
+[node name="BriefingCamera" type="Camera2D" parent="MapLayer"]
+script = ExtResource("5_cam")
+
+[node name="HudLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="TopBanner" type="ColorRect" parent="HudLayer"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 56.0
+grow_horizontal = 2
+color = Color(0.45, 0.08, 0.08, 0.94)
+
+[node name="GoldLine" type="ColorRect" parent="HudLayer/TopBanner"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -3.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.84, 0.66, 0.25, 1)
+
+[node name="HBox" type="HBoxContainer" parent="HudLayer/TopBanner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 4.0
+offset_right = -14.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="BackButton" type="Button" parent="HudLayer/TopBanner/HBox"]
+custom_minimum_size = Vector2(92, 40)
+layout_mode = 2
+text = "◀ QUAY LẠI"
+
+[node name="StageTitleLabel" type="Label" parent="HudLayer/TopBanner/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.86, 0.44, 1)
+theme_override_font_sizes/font_size = 24
+text = "Trận Bình Lệ Nguyên 1258"
+horizontal_alignment = 1
+
+[node name="YearLabel" type="Label" parent="HudLayer"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 82.0
+offset_right = -32.0
+offset_bottom = 132.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.98, 0.96, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.04, 0.95)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 34
+text = "1258 AD"
+horizontal_alignment = 2
+
+[node name="BottomBar" type="Control" parent="HudLayer"]
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -320.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="DialogueBox" type="PanelContainer" parent="HudLayer/BottomBar"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 230.0
+offset_top = -170.0
+offset_right = -270.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = ExtResource("7_parch")
+
+[node name="Margin" type="MarginContainer" parent="HudLayer/BottomBar/DialogueBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="HudLayer/BottomBar/DialogueBox/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SpeakerLabel" type="Label" parent="HudLayer/BottomBar/DialogueBox/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.42, 1)
+theme_override_font_sizes/font_size = 18
+text = "Vua Trần Thái Tông"
+
+[node name="Scroll" type="ScrollContainer" parent="HudLayer/BottomBar/DialogueBox/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="NarrativeLabel" type="Label" parent="HudLayer/BottomBar/DialogueBox/Margin/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Thiết kỵ giặc tuy mạnh, nhưng rừng đồi Bình Lệ chính là nơi chặn bước chúng!"
+autowrap_mode = 3
+
+[node name="PortraitHero" type="TextureRect" parent="HudLayer/BottomBar"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -270.0
+offset_right = 274.0
+offset_bottom = 0.0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("6_port")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RewardBox" type="PanelContainer" parent="HudLayer"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -258.0
+offset_top = -182.0
+offset_right = -16.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="VBox" type="VBoxContainer" parent="HudLayer/RewardBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ObjectiveLabel" type="Label" parent="HudLayer/RewardBox/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 13
+text = "Nhiệm vụ: Giữ Đồn Bình Lệ & Hạ Ngột Lương Hợp Thai"
+autowrap_mode = 3
+
+[node name="DeployButton" type="Button" parent="HudLayer/RewardBox/VBox"]
+custom_minimum_size = Vector2(210, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.94, 0.72, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = ExtResource("8_btna")
+text = "⚔  XUẤT TRẬN"
