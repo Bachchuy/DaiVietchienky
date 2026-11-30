@@ -25,3 +25,9 @@ tests/artifacts/
 .DS_Store
 Thumbs.db
 
+
+# Python bytecode & map build cache
+__pycache__/
+*.pyc
+tools/_cache/
+tools/_build_vnciv_map_manifest.json

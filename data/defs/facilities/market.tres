@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FacilityDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/facilities/facility_market.tres" id="1_tgn45"]
+[ext_resource type="Script" path="res://data/defs/facility_def.gd" id="2_7o31t"]
+
+[resource]
+script = ExtResource("2_7o31t")
+facility_type = &"Market"
+display_name = "Chợ Bến Sông"
+vision_range = 1
+coin_income = 35
+icon_texture = ExtResource("1_tgn45")

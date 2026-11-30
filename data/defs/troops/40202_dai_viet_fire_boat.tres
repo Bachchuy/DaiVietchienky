@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="TroopDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_fire_burn.wav" id="1_116h3"]
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_naval_move.wav" id="2_lob8q"]
+[ext_resource type="Script" path="res://data/defs/troop_def.gd" id="3_1pieb"]
+[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/navy_galley_frames.tres" id="4_5moym"]
+
+[resource]
+script = ExtResource("3_1pieb")
+troop_id = 40202
+code = &"dai_viet_fire_boat"
+display_name = "Thuyền Hỏa Công"
+domain = 1
+command_branch = 4
+attack_mode = 6
+base_hp = 140
+min_attack = 36
+max_attack = 48
+base_def = 9
+vs_city_wall = 20
+mobility = 8
+vision_range = 3
+fond_terrain = 4
+features = PackedStringArray("fire_attack")
+cost_coin = 120
+cost_food = 60
+meal_food = 15
+sprite_frames = ExtResource("4_5moym")
+attack_sound = ExtResource("1_116h3")
+move_sound = ExtResource("2_lob8q")

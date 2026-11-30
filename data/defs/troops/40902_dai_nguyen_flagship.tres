@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="TroopDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_ship_hit.wav" id="1_ttgqa"]
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_naval_move.wav" id="2_hfflv"]
+[ext_resource type="Script" path="res://data/defs/troop_def.gd" id="3_lhxrc"]
+[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/navy_heavy_ship_frames.tres" id="4_h83bu"]
+
+[resource]
+script = ExtResource("3_lhxrc")
+troop_id = 40902
+code = &"dai_nguyen_flagship"
+display_name = "Lâu Thuyền Soái Hạm"
+domain = 1
+command_branch = 4
+attack_mode = 5
+defense_mode = 5
+base_hp = 240
+min_attack = 38
+max_attack = 50
+base_def = 18
+vs_city_wall = 15
+mobility = 5
+vision_range = 3
+fond_terrain = 5
+features = PackedStringArray()
+cost_coin = 120
+cost_food = 60
+meal_food = 20
+sprite_frames = ExtResource("4_h83bu")
+attack_sound = ExtResource("1_ttgqa")
+move_sound = ExtResource("2_hfflv")

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GeneralDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_03.webp" id="1_ex1ws"]
+[ext_resource type="Script" path="res://data/defs/general_def.gd" id="2_ulsfu"]
+
+[resource]
+script = ExtResource("2_ulsfu")
+general_id = 1009
+code = &"le_phu_tran"
+display_name = "Tướng Quân Lê Phụ Trần"
+source_ref = "[S12]"
+command_stat = 24
+luck = 70
+general_hp_pct = 5
+fond_terrain = 1
+infantry_mult = 1.08
+cavalry_mult = 1.25
+siege_mult = 0.9
+aura_deepen_pct = 5
+aura_resist_pct = 5
+unique_skill_id = &"ho_tong_dot_vay"
+unique_skill_name = "Hộ Tống Đột Vây"
+portrait = ExtResource("1_ex1ws")

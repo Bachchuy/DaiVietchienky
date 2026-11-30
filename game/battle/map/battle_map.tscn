@@ -1,0 +1,86 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/battle/map/battle_map_view.gd" id="1_view"]
+[ext_resource type="TileSet" path="res://assets_clean/daiviet/map/daiviet_terrain_tileset.tres" id="2_terrain_ts"]
+[ext_resource type="TileSet" path="res://assets_clean/daiviet/map/daiviet_overlay_tileset.tres" id="3_overlay_ts"]
+[ext_resource type="Shader" path="res://assets_clean/shaders/water_flow.gdshader" id="4_water_shader"]
+[ext_resource type="Script" path="res://game/battle/map/map_vector_layers.gd" id="5_vectors"]
+[ext_resource type="Script" path="res://game/battle/map/map_banner_layer.gd" id="6_banners"]
+[ext_resource type="Script" path="res://game/battle/map/map_prop_layer.gd" id="7_props"]
+[ext_resource type="Script" path="res://game/battle/map/map_ground_painter.gd" id="8_painter"]
+[ext_resource type="Script" path="res://game/battle/map/map_fog_painter.gd" id="9_fog"]
+[ext_resource type="Script" path="res://game/battle/map/map_edge_clouds.gd" id="10_clouds"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
+shader = ExtResource("4_water_shader")
+shader_parameter/flow_direction = Vector2(1, 0.35)
+shader_parameter/flow_speed = 0.25
+shader_parameter/shimmer_strength = 0.025
+
+[node name="BattleMap" type="Node2D"]
+script = ExtResource("1_view")
+
+[node name="GroundPainter" type="Sprite2D" parent="."]
+z_index = 0
+script = ExtResource("8_painter")
+
+[node name="GroundLayer" type="TileMapLayer" parent="."]
+visible = false
+z_index = 0
+tile_set = ExtResource("2_terrain_ts")
+
+[node name="WaterAndTideLayer" type="TileMapLayer" parent="."]
+z_index = 2
+material = SubResource("ShaderMaterial_water")
+tile_set = ExtResource("2_terrain_ts")
+
+[node name="GridHexLayer" type="TileMapLayer" parent="."]
+visible = false
+z_index = 4
+tile_set = ExtResource("3_overlay_ts")
+
+[node name="VectorLayers" type="Node2D" parent="."]
+z_index = 3
+script = ExtResource("5_vectors")
+
+[node name="PropLayer" type="Node2D" parent="."]
+z_index = 10
+y_sort_enabled = true
+script = ExtResource("7_props")
+
+[node name="ReachableAreaLayer" type="TileMapLayer" parent="."]
+z_index = 12
+tile_set = ExtResource("3_overlay_ts")
+
+[node name="AttackableAreaLayer" type="TileMapLayer" parent="."]
+z_index = 14
+tile_set = ExtResource("3_overlay_ts")
+
+[node name="SkillAreaLayer" type="TileMapLayer" parent="."]
+z_index = 16
+tile_set = ExtResource("3_overlay_ts")
+
+[node name="SelectionAndAimLayer" type="TileMapLayer" parent="."]
+z_index = 18
+tile_set = ExtResource("3_overlay_ts")
+
+[node name="BuildingAndFortLayer" type="Node2D" parent="."]
+z_index = 28
+y_sort_enabled = true
+
+[node name="FogOfWarLayer" type="TileMapLayer" parent="."]
+visible = false
+z_index = 48
+tile_set = ExtResource("3_overlay_ts")
+
+[node name="FogPainter" type="Sprite2D" parent="."]
+z_index = 48
+script = ExtResource("9_fog")
+
+[node name="EdgeClouds" type="Sprite2D" parent="."]
+z_index = 50
+script = ExtResource("10_clouds")
+
+[node name="BannerLayer" type="CanvasLayer" parent="."]
+layer = 5
+script = ExtResource("6_banners")

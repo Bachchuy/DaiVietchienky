@@ -38,6 +38,7 @@ Logic mô phỏng tính toán trên hệ trục **Pointy-topped Axial `(q, r)`**
 | `6: FORT` | **Thành trì / Công sự** | `2` / `3` / Cấm | **`25%`** | Phát vùng `CoC`; kết hợp tốt với công trình `City/Fort`. |
 | `7: ROAD_PORT` | **Đường cái / Bến thuyền** | `1` / `1` / `2` *(Bến)* | `0%` | Hành quân nhanh `1 MP`; ô Bến chuyển đổi Lục quân ↔ Thuyền vận tải (`2 MP`). |
 | `8: STAKED_WATER` | **Bãi cọc ngầm lộ diện** | Cấm / Cấm / `4` *(Địch)* · `2` *(Ta)* | `-15%` | Kích hoạt bởi `MapPhase_TideFall`: tàu địch trên/bước vào cọc mất `35% max_hp` xuyên giáp và dính `march_disabled_turns = 2`. |
+| `9: HIGH_MOUNTAIN` | **Núi cao / Vách đá hiểm trở** | Cấm / Cấm / Cấm | `0%` | Địa hình bất khả xâm phạm (`IMPASSABLE`), tạo đèo ải, hẻm núi và sườn chắn chiến thuật tự nhiên. |
 
 ---
 

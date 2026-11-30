@@ -2,19 +2,17 @@
 
 - **Dự án:** Đại Việt Chiến Kỳ (`VietNamHistoryStrategy`) — Godot 4.7.2, Thuần GDScript 2.0 (`gl_compatibility`), Gitflow 6 Pha.
 - **Tài liệu chuẩn:** **GDD v4.0** ([docs/gdd/00_index.md](docs/gdd/00_index.md)), quy chuẩn [AGENTS.md](AGENTS.md), kỹ năng `.agents/skills/project-architecture/SKILL.md`. *(Bản GDD v3.5 cũ lưu tại `docs/archive/gdd_v3.5/`)*.
-- **Trạng thái hiện tại:** **KHỞI TẠO LẠI TỪ ĐẦU (Clean Slate — `DEC-030`)**: Đã xóa sạch toàn bộ mã nguồn/scene/data/test v3.5 cũ trên nhánh `main`; giữ lại GDD v4.0, cấu hình dự án và `assets_clean/`.
-- **Bước kế tiếp ngay lập tức:**
-  1. Kiểm tra `git status` và commit trạng thái sạch hiện tại lên `main` (gắn tag `v0.0.0-gdd-v4`).
-  2. Tạo nhánh `develop` từ `main`.
-  3. Tách nhánh `feature/p0-bootstrap-tests` từ `develop` để thực hiện **`P0-T1`** và sau đó **`P0-T2`** (chuyển đổi tạm asset GC Rome sang `.tres` chuẩn Godot trong `res://assets_placeholder/gc_rome/`).
-- **Tiến độ Lộ trình Gitflow 6 Pha (`P0–P6`):** `0 / 15` task chính (Pha 0: `0/2`, Pha 1: `0/2`, Pha 2: `0/2`, Pha 3: `0/2`, Pha 4: `0/3`, Pha 5: `0/2`, Pha 6: `0/2`).
+- **Trạng thái hiện tại:** **Hoàn thành Pha 0–3 & phát hành tag `v0.1.0-sim-core` trên `main` + `develop`** — hoàn thiện toàn bộ `Sim Core` (`HexMath`, `BattleMapState`, `HexGridNavigator`, `SeededRng`, `UnitCombatState`, `BattleUnit`, `MoraleEngine`, `CombatResolver`, `BattleContext`, `BattleCommands`, `BattleGameController` 7 pha, `BattleSaveManager`, `ScenarioEventManager`, `ScenarioVictoryEvaluator`, `AIVisibleMapView`, `ScenarioDirector`, `AIUtilityScorer`, `AIFactionTurnPlanner`) và pass 100% bộ stress `--assets --stress` (`60/60`, 100 trận AI-vs-AI + Replay 50 lượt).
+- **Bước kế tiếp ngay lập tức:** Triển khai **Pha 4 (`P4-T1` `feature/p4-session-fsm`)** — dựng `BattleSession` + `BattleInputFSM` (7 trạng thái khép kín, đánh ngay 1 chạm `DEC-026`, nối `InputMap`).
+- **Tiến độ Lộ trình Gitflow 6 Pha (`P0–P6`):** `8 / 15` task chính (Pha 0: **`2/2`**, Pha 1: **`2/2`**, Pha 2: **`2/2`**, Pha 3: **`2/2`**, Pha 4: `0/3`, Pha 5: `0/2`, Pha 6: `0/2`).
 
 ---
 
 ## Tóm tắt Quyết định Nền tảng Hiện hành
-- **`DEC-021..DEC-027`:** Vertical Slice `10101` trước; 4 tầng (`<= 400 dòng/script`); Custom `Resource` `.tres` + `@tool` Map `.tscn`; bỏ `CombatPreviewBox`/`AimingTarget` (`UnitInspector` + đánh ngay 1 chạm); thang kiểm thử 3 bậc.
+- **`DEC-021..DEC-027`:** Vertical Slice `10101` trước; 4 tầng (`<= 400 dòng/script`); Custom `Resource` `.tres` + `@tool` Map `.tscn`; bỏ `CombatPreviewBox`/`AimingTarget` (`UnitInspector` + đánh ngay 1 chạm); thang kiểm thử 3 bậc (`< 2s` fast suite).
 - **`DEC-028` & `DEC-029`:** GDD v4.0 khung phẳng chuẩn ngành (`00`–`14` + `appendices/`) đồng bộ cấu trúc cơ chế *GC Rome* với bộ hằng số `Fixture` tự đặt riêng (`[min_attack, max_attack]`, Rụng cờ + `StrengthTable`, giáp bão hòa, `MoraleTable`, phản kích không giới hạn lần/vòng `75%`, EXP/6 cấp, công trình `FacilityDef` có HP, sương mù `FogDisk`, bỏ chặn LOS vật lý, `AIArchetypeDef`).
-- **`DEC-030` (Clean Rebuild + Godot-Native First + Placeholder GC Rome):** Dựng lại từ đầu qua Gitflow 6 Pha; tận dụng tối đa tính năng gốc Godot 4.7 (`TileMapLayer` + `TileSet` Custom Data Layers, `AStar2D`, `SpriteFrames`/`AnimationLibrary`, `StyleBoxTexture`, `InputMap`, `AudioStreamPolyphonic`/`Randomizer`/`Interactive`); chuyển đổi offline tạm asset GC Rome thành `.tres` trong `res://assets_placeholder/gc_rome/` cho Pha 0–4 và thay sạch bằng `res://assets_clean/daiviet/` Mẫu B (🛑 hỏi người dùng `DEC-022`) ở Pha 5–6.
+- **`DEC-030` (Clean Rebuild + Godot-Native First + Placeholder GC Rome):** Dựng lại từ đầu qua Gitflow 6 Pha; tận dụng tối đa tính năng gốc Godot 4.7; dùng tạm asset GC Rome chuẩn hóa trong `res://assets_placeholder/gc_rome/` cho Pha 0–4 và thay sạch bằng `res://assets_clean/daiviet/` Mẫu B (🛑 hỏi người dùng `DEC-022`) ở Pha 5–6.
+- **`DEC-031` (Land-First & Mini-Campaigns):** Chia Chiến dịch Thời Trần thành 3 Chương nhỏ kiểu EasyTech (`tran_1258`, `tran_1285`, `tran_1288`); triển khai `Slice-01` bằng màn lục chiến `10101` Bình Lệ Nguyên trước, mở khóa thủy chiến & Bạch Đằng `10303` ở Chương 3.
 
 ---
 

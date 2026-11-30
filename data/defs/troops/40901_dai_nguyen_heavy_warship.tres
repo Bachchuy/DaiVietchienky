@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="TroopDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_ship_hit.wav" id="1_g5ocs"]
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_naval_move.wav" id="2_qjo7v"]
+[ext_resource type="Script" path="res://data/defs/troop_def.gd" id="3_l6m6a"]
+[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/navy_galley_frames.tres" id="4_bre06"]
+
+[resource]
+script = ExtResource("3_l6m6a")
+troop_id = 40901
+code = &"dai_nguyen_heavy_warship"
+display_name = "Chiến Thuyền Đại Nguyên"
+domain = 1
+command_branch = 4
+attack_mode = 5
+defense_mode = 3
+base_hp = 185
+min_attack = 32
+max_attack = 42
+base_def = 14
+vs_city_wall = 10
+vision_range = 3
+fond_terrain = 5
+features = PackedStringArray()
+cost_coin = 120
+cost_food = 60
+meal_food = 15
+sprite_frames = ExtResource("4_bre06")
+attack_sound = ExtResource("1_g5ocs")
+move_sound = ExtResource("2_qjo7v")

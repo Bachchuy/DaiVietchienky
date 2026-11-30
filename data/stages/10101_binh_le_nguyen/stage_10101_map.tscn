@@ -1,0 +1,5 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://game/battle/map/battle_map.tscn" id="1_battle_map"]
+
+[node name="Stage10101Map" instance=ExtResource("1_battle_map")]

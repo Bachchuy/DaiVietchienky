@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="TroopDef" format=3 uid="uid://bb1t5b5iaef6s"]
+
+[ext_resource type="AudioStream" uid="uid://c0b6b4mhp8gnq" path="res://assets_placeholder/gc_rome/audio/sfx_melee_sword_rand.tres" id="1_78h7i"]
+[ext_resource type="AudioStream" uid="uid://cjha16wxhmxhe" path="res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav" id="2_j6oi8"]
+[ext_resource type="Script" uid="uid://dnc34ftaobhd2" path="res://data/defs/troop_def.gd" id="3_3wr8d"]
+[ext_resource type="SpriteFrames" uid="uid://bj4bwpgrhg8u1" path="res://assets_placeholder/gc_rome/units/cavalry_elephant_frames.tres" id="4_wxj48"]
+
+[resource]
+script = ExtResource("3_3wr8d")
+troop_id = 40104
+code = &"dai_viet_war_elephant"
+display_name = "Tượng Binh Xung Kích"
+command_branch = 2
+attack_mode = 2
+defense_mode = 4
+base_hp = 220
+min_attack = 42
+max_attack = 54
+base_def = 16
+vs_city_army = 15
+vs_city_wall = 20
+mobility = 7
+vision_range = 3
+devoid_zoc = true
+features = PackedStringArray("elephant")
+cost_coin = 120
+cost_food = 60
+meal_food = 30
+sprite_frames = ExtResource("4_wxj48")
+attack_sound = ExtResource("1_78h7i")
+move_sound = ExtResource("2_j6oi8")

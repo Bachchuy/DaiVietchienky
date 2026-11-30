@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CodexEntryDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_01.webp" id="1_jyrpe"]
+[ext_resource type="Script" path="res://data/defs/codex_entry_def.gd" id="2_tyequ"]
+
+[resource]
+script = ExtResource("2_tyequ")
+entry_id = &"bach_dang_1288"
+title = "Đại Chiến Bạch Đằng 1288"
+year_label = "1288"
+summary = "Trần Quốc Tuấn bày trận địa cọc ngầm đón thủy triều rút, bắt sống Ô Mã Nhi và Phàn Tiếp."
+source_refs = PackedStringArray("[S12][S13][S15]")
+portrait = ExtResource("1_jyrpe")

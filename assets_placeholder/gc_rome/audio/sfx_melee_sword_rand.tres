@@ -1,0 +1,12 @@
+[gd_resource type="AudioStreamRandomizer" format=3 uid="uid://c0b6b4mhp8gnq"]
+
+[ext_resource type="AudioStream" uid="uid://duuiqin6xoncv" path="res://assets_placeholder/gc_rome/audio/sfx_sword_1.wav" id="1_57tit"]
+[ext_resource type="AudioStream" uid="uid://d1tm3n3x12x3r" path="res://assets_placeholder/gc_rome/audio/sfx_sword_2.wav" id="2_stelg"]
+[ext_resource type="AudioStream" uid="uid://dgi6fb6i6igwt" path="res://assets_placeholder/gc_rome/audio/sfx_sword_3.wav" id="3_uyubl"]
+
+[resource]
+random_pitch = 1.08
+streams_count = 3
+stream_0/stream = ExtResource("1_57tit")
+stream_1/stream = ExtResource("2_stelg")
+stream_2/stream = ExtResource("3_uyubl")

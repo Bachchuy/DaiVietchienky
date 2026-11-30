@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="TacticDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_horn.wav" id="1_i3jw6"]
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/ui/tactic_01.tres" id="2_yisir"]
+[ext_resource type="Script" path="res://data/defs/tactic_def.gd" id="3_ry1dh"]
+
+[resource]
+script = ExtResource("3_ry1dh")
+tactic_id = 10001
+code = &"hich_tuong_si"
+display_name = "Hịch Tướng Sĩ"
+description = "Tăng +1 bậc Sĩ khí cho toàn quân Đại Việt trong lượt."
+mana_cost = 2
+cooldown_rounds = 3
+atk_bonus_pct = 10
+icon_texture = ExtResource("2_yisir")
+cast_sound = ExtResource("1_i3jw6")

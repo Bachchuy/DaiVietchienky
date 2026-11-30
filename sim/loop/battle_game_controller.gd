@@ -1,0 +1,186 @@
+class_name BattleGameController
+extends RefCounted
+## Orchestrates the 7-phase Battle Loop, Command validation/execution, Replay, and Victory/Round limits (GDD v4.0 §2.2).
+
+var ctx: BattleContext = BattleContext.new()
+var _last_march_cmd: BattleCommands.MarchCommand = null
+var on_event_callback: Callable = Callable()
+
+
+func start_battle(stage: StageDef, registry: DataRegistry, seed_val: int = 1258) -> void:
+	_last_march_cmd = null
+	ctx.init_from_stage(stage, registry, seed_val)
+	_begin_round()
+	_begin_faction_turn()
+
+
+func _emit_loop_event(event_name: StringName, payload: Dictionary = {}) -> void:
+	if on_event_callback.is_valid():
+		on_event_callback.call(event_name, payload)
+
+
+func _begin_round() -> void:
+	_run_scenario_phase(&"RoundStart")
+	_evaluate_victory(false)
+	_emit_loop_event(&"round_started", {"round": ctx.current_round})
+
+
+func _begin_faction_turn() -> void:
+	var active_fid: int = ctx.get_active_faction_id()
+	var morale_tbl: MoraleTableDef = ctx.registry.morale_table if ctx.registry != null else null
+	for u: BattleUnit in ctx.get_faction_units(active_fid, true):
+		u.begin_turn(morale_tbl)
+		ctx.sync_unit_presence(u)
+
+	for fac: BattleMapState.FacilityInstance in ctx.map_state.get_all_facilities():
+		if fac.owner_faction_id == active_fid and fac.is_military and fac.city_recovery > 0:
+			fac.recover_building_hp()
+
+	_recompute_active_and_player_fog(active_fid)
+	_run_scenario_phase(&"TurnStart")
+	_evaluate_victory(false)
+	_emit_loop_event(&"faction_turn_started", {"round": ctx.current_round, "faction_id": active_fid})
+
+
+func _recompute_active_and_player_fog(active_fid: int) -> void:
+	ctx.map_state.recompute_fog(active_fid, ctx.get_allied_factions(active_fid))
+	if ctx.stage_def != null:
+		var pfid: int = ctx.stage_def.player_faction_id
+		if pfid != active_fid:
+			ctx.map_state.recompute_fog(pfid, ctx.get_allied_factions(pfid))
+
+
+func submit_command(cmd: BattleCommand) -> Dictionary:
+	if cmd == null:
+		return {"ok": false, "reason": "Null command"}
+	if ctx.is_battle_over:
+		return {"ok": false, "reason": "Battle is already over"}
+
+	var check: Dictionary = cmd.validate(ctx)
+	if not bool(check.get("ok", false)):
+		return check
+
+	ctx.command_history.append(cmd.to_dict())
+
+	if cmd is BattleCommands.EndTurnCommand:
+		_last_march_cmd = null
+		_advance_turn()
+		return {"ok": true, "round": ctx.current_round, "active_faction_id": ctx.get_active_faction_id(), "is_battle_over": ctx.is_battle_over}
+
+	var res: Dictionary = cmd.execute(ctx)
+	if not bool(res.get("ok", false)):
+		return res
+
+	if cmd is BattleCommands.MarchCommand and cmd.can_undo():
+		_last_march_cmd = cmd as BattleCommands.MarchCommand
+	else:
+		_last_march_cmd = null
+
+	_run_scenario_phase(&"AfterAction")
+	_evaluate_victory(false)
+	_emit_loop_event(&"command_executed", {"type": str(cmd.command_type), "result": res})
+	return res
+
+
+func can_undo_last_march() -> bool:
+	return (
+		not ctx.is_battle_over
+		and _last_march_cmd != null
+		and _last_march_cmd.can_undo()
+		and _last_march_cmd.actor_faction_id == ctx.get_active_faction_id()
+	)
+
+
+func undo_last_march() -> Dictionary:
+	if not can_undo_last_march():
+		return {"ok": false, "reason": "No undoable march"}
+	var res: Dictionary = _last_march_cmd.undo(ctx)
+	if bool(res.get("ok", false)):
+		ctx.command_history.append({"type": "undo_march", "faction_id": ctx.get_active_faction_id()})
+		_last_march_cmd = null
+		_emit_loop_event(&"march_undone", res)
+	return res
+
+
+func _advance_turn() -> void:
+	_end_faction_turn()
+	ctx.active_faction_index += 1
+	var started_new_round: bool = false
+	if ctx.active_faction_index >= ctx.turn_order.size():
+		ctx.active_faction_index = 0
+		_end_round()
+		started_new_round = true
+
+	if not ctx.is_battle_over:
+		if started_new_round:
+			_begin_round()
+		_begin_faction_turn()
+
+
+func _end_faction_turn() -> void:
+	var active_fid: int = ctx.get_active_faction_id()
+	var starving: bool = ctx.is_faction_starving(active_fid)
+	var allies: Array[int] = ctx.get_allied_factions(active_fid)
+	var all_units: Array[BattleUnit] = ctx.get_all_units()
+
+	for u: BattleUnit in ctx.get_faction_units(active_fid, true):
+		if not starving:
+			var fac: BattleMapState.FacilityInstance = ctx.map_state.get_facility_at(u.hex)
+			if fac != null and fac.owner_faction_id == active_fid and fac.has_active_wall():
+				u.apply_army_recovery(fac.army_recovery)
+		var tl: int = MoraleEngine.evaluate_trapped_level(u, ctx.map_state, all_units, allies)
+		MoraleEngine.apply_trapped_effect(u, tl, true)
+		u.combat_state.tick_turn_end()
+		ctx.sync_unit_presence(u)
+
+	_emit_loop_event(&"faction_turn_ended", {"round": ctx.current_round, "faction_id": active_fid})
+
+
+func _end_round() -> void:
+	_run_scenario_phase(&"RoundEnd")
+	_evaluate_victory(false)
+	if ctx.is_battle_over:
+		return
+	ctx.current_round += 1
+	if ctx.current_round > ctx.max_rounds:
+		_evaluate_victory(true)
+
+
+func _run_scenario_phase(phase: StringName) -> void:
+	ScenarioEventManager.evaluate_phase(ctx, phase, func(act_out: Dictionary) -> void:
+		_emit_loop_event(&"scenario_action", act_out)
+	)
+
+
+func _evaluate_victory(is_round_limit_reached: bool = false) -> void:
+	if ctx.stage_def == null or ctx.is_battle_over:
+		return
+	var ev: Dictionary = ScenarioVictoryEvaluator.evaluate(ctx, is_round_limit_reached)
+	if bool(ev.get("is_over", false)):
+		ctx.is_battle_over = true
+		ctx.winner_faction_id = int(ev.get("winner_faction_id", 0))
+		ctx.result_reason = str(ev.get("reason", ""))
+		ctx.achieved_stars = int(ev.get("stars", 0))
+		_emit_loop_event(&"battle_ended", {
+			"winner": ctx.winner_faction_id,
+			"reason": ctx.result_reason,
+			"stars": ctx.achieved_stars,
+		})
+
+
+static func replay_from_history(
+		stage: StageDef,
+		registry: DataRegistry,
+		seed_val: int,
+		history: Array[Dictionary]
+) -> BattleGameController:
+	var ctrl := BattleGameController.new()
+	ctrl.start_battle(stage, registry, seed_val)
+	for entry: Dictionary in history:
+		if str(entry.get("type", "")) == "undo_march":
+			ctrl.undo_last_march()
+		else:
+			var cmd: BattleCommand = BattleCommands.from_dict(entry)
+			if cmd != null:
+				ctrl.submit_command(cmd)
+	return ctrl

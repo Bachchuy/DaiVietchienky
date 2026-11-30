@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="TroopDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_siege_fire.wav" id="1_try8y"]
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav" id="2_e650c"]
+[ext_resource type="Script" path="res://data/defs/troop_def.gd" id="3_i3qxj"]
+[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/siege_catapult_frames.tres" id="4_sbn8p"]
+
+[resource]
+script = ExtResource("3_i3qxj")
+troop_id = 40601
+code = &"siege_trebuchet"
+display_name = "Hồi Hồi Pháo / Máy Bắn Đá"
+command_branch = 3
+attack_mode = 4
+defense_mode = 5
+base_hp = 130
+min_attack = 35
+max_attack = 46
+base_def = 9
+vs_city_wall = 30
+mobility = 4
+min_range = 2
+max_range = 3
+features = PackedStringArray()
+cost_coin = 120
+cost_food = 60
+meal_food = 20
+sprite_frames = ExtResource("4_sbn8p")
+attack_sound = ExtResource("1_try8y")
+move_sound = ExtResource("2_e650c")

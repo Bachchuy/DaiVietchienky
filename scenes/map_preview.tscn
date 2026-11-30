@@ -1,0 +1,74 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/map_preview.gd" id="1_prev"]
+[ext_resource type="PackedScene" path="res://game/battle/map/battle_map.tscn" id="2_map"]
+[ext_resource type="Script" path="res://game/battle/battle_camera_controller.gd" id="3_cam"]
+
+[node name="MapPreview" type="Node2D"]
+script = ExtResource("1_prev")
+
+[node name="BattleMap" parent="." instance=ExtResource("2_map")]
+
+[node name="BattleCamera" type="Camera2D" parent="."]
+script = ExtResource("3_cam")
+
+[node name="PreviewHud" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="TopBar" type="PanelContainer" parent="PreviewHud"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 44.0
+grow_horizontal = 2
+
+[node name="Row" type="HBoxContainer" parent="PreviewHud/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnStage10101" type="Button" parent="PreviewHud/TopBar/Row"]
+layout_mode = 2
+text = "Trận 10101: Bình Lệ Nguyên"
+
+[node name="BtnMasterVietnam" type="Button" parent="PreviewHud/TopBar/Row"]
+layout_mode = 2
+text = "Đại bản đồ Việt Nam (171×247)"
+
+[node name="ChkFog" type="CheckButton" parent="PreviewHud/TopBar/Row"]
+layout_mode = 2
+button_pressed = true
+text = "Sương mù"
+
+[node name="ChkRivers" type="CheckButton" parent="PreviewHud/TopBar/Row"]
+layout_mode = 2
+button_pressed = true
+text = "Sông & Bờ mượt"
+
+[node name="ChkBorders" type="CheckButton" parent="PreviewHud/TopBar/Row"]
+layout_mode = 2
+button_pressed = true
+text = "Ranh giới"
+
+[node name="ChkGrid" type="CheckButton" parent="PreviewHud/TopBar/Row"]
+layout_mode = 2
+text = "Lưới Hex"
+
+[node name="ChkHighlights" type="CheckButton" parent="PreviewHud/TopBar/Row"]
+layout_mode = 2
+text = "Vùng mẫu"
+
+[node name="BtnFit" type="Button" parent="PreviewHud/TopBar/Row"]
+layout_mode = 2
+text = "Khớp khung"
+
+[node name="BottomBar" type="PanelContainer" parent="PreviewHud"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="StatusLabel" type="Label" parent="PreviewHud/BottomBar"]
+layout_mode = 2
+text = "Đang tải bản đồ..."

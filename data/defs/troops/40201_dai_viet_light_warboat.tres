@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="TroopDef" format=3]
+
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_ship_hit.wav" id="1_lnq6t"]
+[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_naval_move.wav" id="2_evmtb"]
+[ext_resource type="Script" path="res://data/defs/troop_def.gd" id="3_74bwx"]
+[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/navy_light_boat_frames.tres" id="4_so7bx"]
+
+[resource]
+script = ExtResource("3_74bwx")
+troop_id = 40201
+code = &"dai_viet_light_warboat"
+display_name = "Mông Đồng Khinh Chu"
+domain = 1
+command_branch = 4
+attack_mode = 5
+base_hp = 165
+min_attack = 30
+max_attack = 40
+base_def = 11
+mobility = 8
+vision_range = 3
+fond_terrain = 5
+features = PackedStringArray()
+cost_coin = 120
+cost_food = 60
+meal_food = 15
+sprite_frames = ExtResource("4_so7bx")
+attack_sound = ExtResource("1_lnq6t")
+move_sound = ExtResource("2_evmtb")
