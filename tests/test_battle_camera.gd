@@ -43,5 +43,18 @@ func test_camera_lod_tiers_and_strategic_zoom_signal() -> void:
 	assert_lt(cam.position.x, 1600.0, "Locked viewport pan must clamp inside right map edge")
 	assert_gt(cam.position.y, 0.0, "Locked viewport pan must clamp inside top map edge")
 
+	# camera_locked blocks manual wheel zoom and mouse drag while AI/cutscene is running
+	var pos_before_lock: Vector2 = cam.position
+	var zoom_before_lock: float = cam.zoom.x
+	cam.set_camera_locked(true)
+	var wheel_ev := InputEventMouseButton.new()
+	wheel_ev.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel_ev.pressed = true
+	wheel_ev.position = Vector2(200.0, 200.0)
+	cam._unhandled_input(wheel_ev)
+	cam._process(0.1)
+	assert_true(is_equal_approx(cam.zoom.x, zoom_before_lock), "camera_locked must ignore manual zoom")
+	assert_eq(cam.position, pos_before_lock, "camera_locked must keep position stable")
+
 	root.remove_child(cam)
 	cam.queue_free()
