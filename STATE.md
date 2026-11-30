@@ -2,9 +2,9 @@
 
 - **Dự án:** Đại Việt Chiến Kỳ (`VietNamHistoryStrategy`) — Godot 4.7.2, Thuần GDScript 2.0 (`gl_compatibility`), Gitflow 6 Pha.
 - **Tài liệu chuẩn:** **GDD v4.0** ([docs/gdd/00_index.md](docs/gdd/00_index.md)), quy chuẩn [AGENTS.md](AGENTS.md), kỹ năng `.agents/skills/project-architecture/SKILL.md`. *(Bản GDD v3.5 cũ lưu tại `docs/archive/gdd_v3.5/`)*.
-- **Trạng thái hiện tại:** **Hoàn thành Pha 0–1 trên `develop` & xong Pha 2 (`P2-T1`, `P2-T2`)** — đã hoàn thiện toàn bộ `Sim Core` (`HexMath`, `BattleMapState`, `HexGridNavigator`, `SeededRng`, `UnitCombatState`, `BattleUnit`, `MoraleEngine`, `CombatResolver`, `BattleContext`, `BattleCommands`, `BattleGameController` 7 pha, `BattleSaveManager` JSON 2 tầng + `.bak`).
-- **Bước kế tiếp ngay lập tức:** Chốt merge `feature/p2-turn-loop-commands-save` vào `develop`, sau đó triển khai **Pha 3 (`P3-T1` `feature/p3-scenario-10101`)** — `ScenarioEventManager`, `ScenarioVictoryEvaluator` và hoàn thiện kịch bản lục chiến `10101` Bình Lệ Nguyên.
-- **Tiến độ Lộ trình Gitflow 6 Pha (`P0–P6`):** `6 / 15` task chính (Pha 0: **`2/2`**, Pha 1: **`2/2`**, Pha 2: **`2/2`**, Pha 3: `0/2`, Pha 4: `0/3`, Pha 5: `0/2`, Pha 6: `0/2`).
+- **Trạng thái hiện tại:** **Hoàn thành Pha 0–3 & phát hành tag `v0.1.0-sim-core` trên `main` + `develop`** — hoàn thiện toàn bộ `Sim Core` (`HexMath`, `BattleMapState`, `HexGridNavigator`, `SeededRng`, `UnitCombatState`, `BattleUnit`, `MoraleEngine`, `CombatResolver`, `BattleContext`, `BattleCommands`, `BattleGameController` 7 pha, `BattleSaveManager`, `ScenarioEventManager`, `ScenarioVictoryEvaluator`, `AIVisibleMapView`, `ScenarioDirector`, `AIUtilityScorer`, `AIFactionTurnPlanner`) và pass 100% bộ stress `--assets --stress` (`60/60`, 100 trận AI-vs-AI + Replay 50 lượt).
+- **Bước kế tiếp ngay lập tức:** Triển khai **Pha 4 (`P4-T1` `feature/p4-session-fsm`)** — dựng `BattleSession` + `BattleInputFSM` (7 trạng thái khép kín, đánh ngay 1 chạm `DEC-026`, nối `InputMap`).
+- **Tiến độ Lộ trình Gitflow 6 Pha (`P0–P6`):** `8 / 15` task chính (Pha 0: **`2/2`**, Pha 1: **`2/2`**, Pha 2: **`2/2`**, Pha 3: **`2/2`**, Pha 4: `0/3`, Pha 5: `0/2`, Pha 6: `0/2`).
 
 ---
 

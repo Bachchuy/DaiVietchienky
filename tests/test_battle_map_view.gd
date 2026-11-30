@@ -133,25 +133,40 @@ func test_battle_map_view_binds_stage_and_master_map() -> void:
 	if gmat != null:
 		assert_not_null(gmat.get_shader_parameter(&"relief_tex"), "Ground painter must bind relief_tex for DEM Hillshade")
 	assert_false(view.grid_layer.visible, "Hex grid should stay hidden by default on painted ground")
-	assert_gt(view.prop_layer.get_child_count(), 0, "Master map must batch props into MultiMeshInstance2D nodes")
+	var chunk_count: int = view.prop_layer.get_child_count()
+	assert_gt(chunk_count, 0, "Master map must batch props into chunked MeshInstance2D nodes")
+	assert_lt(chunk_count, 64, "Chunked ArrayMesh batches must stay below 64 draw chunks")
 	var mountain_cell_count: int = 0
 	for b: int in wm.terrain_cells:
 		if b == BattleMapState.TerrainType.HILLS or b == BattleMapState.TerrainType.HIGH_MOUNTAIN:
 			mountain_cell_count += 1
-	assert_lt(view.prop_layer.get_relief_prop_count(), mountain_cell_count, "Region composer must leave valleys/plateaus/passes open instead of 1 prop per hex")
-	var first_mmi: MultiMeshInstance2D = view.prop_layer.get_child(0) as MultiMeshInstance2D
-	assert_not_null(first_mmi, "Large map prop child must be MultiMeshInstance2D")
-	if first_mmi != null and first_mmi.texture != null:
-		assert_lt(first_mmi.texture.get_width(), 300, "Cropped prop texture must not be raw 1500px atlas")
-		assert_null(first_mmi.material, "Cropped MultiMesh prop must not require UV shader")
-		assert_true(first_mmi.multimesh.use_colors, "MultiMesh must enable per-instance color tinting")
-	var found_batched_mmi: bool = false
-	for ch: Node in view.prop_layer.get_children():
-		var mmi: MultiMeshInstance2D = ch as MultiMeshInstance2D
-		if mmi != null and mmi.multimesh != null and mmi.multimesh.instance_count >= 2:
-			found_batched_mmi = true
-			break
-	assert_true(found_batched_mmi, "MultiMesh must batch multiple instances per MultiMeshInstance2D")
+	assert_lt(view.prop_layer.get_relief_prop_count(), mountain_cell_count, "Region composer must leave valleys/plateaus/slopes open instead of 1 prop per hex")
+	var first_mi: MeshInstance2D = view.prop_layer.get_child(0) as MeshInstance2D
+	assert_not_null(first_mi, "Large map prop child must be MeshInstance2D")
+	if first_mi != null:
+		assert_not_null(first_mi.texture, "Chunked MeshInstance2D must bind padded atlas texture")
+		assert_null(first_mi.material, "Chunked MeshInstance2D must not require custom shader")
+		assert_eq(first_mi.texture_repeat, CanvasItem.TEXTURE_REPEAT_DISABLED, "Padded atlas must disable texture repeat")
+		var am: ArrayMesh = first_mi.mesh as ArrayMesh
+		assert_not_null(am, "Chunk mesh must be ArrayMesh")
+		if am != null:
+			assert_gt(am.get_surface_count(), 0)
+			var surf: Array = am.surface_get_arrays(0)
+			var cols_arr: PackedColorArray = surf[Mesh.ARRAY_COLOR] as PackedColorArray
+			assert_gt(cols_arr.size(), 0, "ArrayMesh must include per-vertex ARRAY_COLOR tinting")
+
+	# Verify PROP_KINDS uses only clean Biome 1 & 2 olive/moss assets (no desert/ash/snow/stone)
+	var forbidden_tokens: PackedStringArray = [
+		"karst_range", "karst_peak", "karst_outcrop", "mountain_lush",
+		"escarpment_2", "escarpment_3", "plateau_stone", "forest_tropical",
+		"forest_belt_pine", "forest_belt_tropical", "forest_3", "grove_2", "grove_pine", "tuft_tropical"
+	]
+	for kind_var: Variant in MapPropLayer.PROP_KINDS.keys():
+		var info: Dictionary = MapPropLayer.PROP_KINDS[kind_var] as Dictionary
+		for f_var: Variant in (info["files"] as Array):
+			var fname: String = str(f_var)
+			for bad: String in forbidden_tokens:
+				assert_false(fname.contains(bad), "Forbidden desert/ash/snow prop found in PROP_KINDS: %s" % fname)
 
 	# Verify MapTerrainComposer varies scales and keeps flip_h = false for directional NW lighting on relief
 	var composed: Array[Dictionary] = MapTerrainComposer.compose_props(
@@ -162,6 +177,9 @@ func test_battle_map_view_binds_stage_and_master_map() -> void:
 	)
 	var first_relief_scale: float = -1.0
 	var varied_relief_scale: bool = false
+	var foliage_kinds: Dictionary = {}
+	var first_foliage_scale: float = -1.0
+	var varied_foliage_scale: bool = false
 	for e: Dictionary in composed:
 		if e.get("category", &"") == &"relief":
 			assert_false(bool(e.get("flip_h", false)), "Relief props must never flip_h to preserve NW lighting")
@@ -170,7 +188,28 @@ func test_battle_map_view_binds_stage_and_master_map() -> void:
 				first_relief_scale = sc
 			elif not is_equal_approx(first_relief_scale, sc):
 				varied_relief_scale = true
+		elif e.get("category", &"") == &"foliage":
+			foliage_kinds[e.get("kind", &"")] = true
+			var fsc: float = float(e.get("scale", 1.0))
+			if first_foliage_scale < 0.0:
+				first_foliage_scale = fsc
+			elif not is_equal_approx(first_foliage_scale, fsc):
+				varied_foliage_scale = true
 	assert_true(varied_relief_scale, "Composed relief props must vary scale across instances")
+	assert_ge((MapPropLayer.PROP_KINDS[&"forest_core"] as Dictionary)["files"].size(), 6, "forest_core must include >= 6 distinct canopy shapes")
+	assert_ge(foliage_kinds.size(), 3, "Composed foliage must mix >= 3 distinct kinds (forest_core, grove, tuft, etc.)")
+	assert_true(varied_foliage_scale, "Composed foliage props must vary scale across instances")
+
+	# Verify PLATEAU_TOP and VALLEY_CORRIDOR stay clean of mountain/hill peaks
+	var syn_t := PackedByteArray([2, 2, 0, 2])
+	var syn_lf := PackedByteArray([WorldMapDef.Landform.PLATEAU_TOP, WorldMapDef.Landform.VALLEY_CORRIDOR, WorldMapDef.Landform.PLATEAU_TOP, WorldMapDef.Landform.VALLEY_CORRIDOR])
+	var syn_empty := PackedByteArray([0, 0, 0, 0])
+	var syn_props: Array[Dictionary] = MapTerrainComposer.compose_props(
+		2, 2, syn_t, syn_empty, syn_empty, syn_lf, PackedByteArray([140, 80, 140, 80]), syn_empty, {},
+		func(c: int, r: int) -> Vector2: return Vector2(c * 128.0, r * 111.0),
+		false
+	)
+	assert_eq(syn_props.size(), 0, "PLATEAU_TOP and VALLEY_CORRIDOR must produce zero mountain peaks")
 
 	root.remove_child(view)
 	view.queue_free()
