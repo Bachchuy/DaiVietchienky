@@ -1,11 +1,10 @@
 # HANDOFF — Đại Việt Chiến Kỳ
 - **Status:** READY_FOR_CODEX_REVIEW
-- **Branch:** `feature/p3-scenario-10101` (merged `feature/p2-turn-loop-commands-save` `abd7de7` -> `develop`, uncommitted for P3-T1 review)
-- **Completed:** `P3-T1` — `ScenarioEventManager` + `ScenarioVictoryEvaluator` + loop/save integration + unit tests.
+- **Branch:** `feature/p3-utility-ai` (merged `feature/p3-scenario-10101` `79fc66e` -> `develop`, uncommitted for P3-T2 review)
+- **Completed:** `P3-T2` — Utility AI (`AIVisibleMapView`, `ScenarioDirector`, `AIUtilityScorer`, `AIFactionTurnPlanner`) + `ai,slice01` tests.
 - **Files:**
-  - `sim/scenario/scenario_event_manager.gd` (286 lines): `AND/OR` conditions, `triggered_event_ids`, 5 actions, BFS ring `0..6` spawn.
-  - `sim/scenario/scenario_victory_evaluator.gd` (147 lines): 2 victory branches + `hold_and_kill_ratio`, 4 defeat causes, 3-star scoring.
-  - `sim/loop/battle_context.gd` (213 lines), `sim/loop/battle_game_controller.gd` (186 lines), `sim/save/battle_save_manager.gd` (249 lines).
-  - `tests/test_scenario_events_and_victory.gd` (210 lines), `tests/test_battle_game_controller.gd` (85 lines), `TASKS.md`.
-- **Verification:** `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `40 passed, 0 failed, 11 suites` (exit `0`).
-- **Next:** Commit & merge `feature/p3-scenario-10101` to `develop`, then start `P3-T2` (`AiVisibleMapView`, `AiUtilityScorer`, `ScenarioDirector`).
+  - `sim/ai/ai_visible_map_view.gd` (153L), `sim/ai/scenario_director.gd` (105L)
+  - `sim/ai/ai_utility_scorer.gd` (333L), `sim/ai/ai_faction_turn_planner.gd` (129L)
+  - `tests/test_ai_decision_matrix.gd` (151L), `tests/test_slice01_binh_le_nguyen_and_ai.gd` (57L), `TASKS.md`
+- **Verification:** `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `51 passed, 0 failed, 15 suites` (exit `0`).
+- **Next:** Commit & merge `feature/p3-utility-ai` -> `develop`, then start `P3-REL` (`release/v0.1.0-sim-core` + `--stress`).

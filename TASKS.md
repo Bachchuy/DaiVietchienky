@@ -68,7 +68,7 @@
   - `Godot Native:` Sub-Resource `ScenarioEventDef` / `VictoryConditionDef`
   - `Test:` `--suite=scenario,slice01` $\to$ fast suite
 
-- [ ] **P3-T2 (`feature/p3-utility-ai`):** Xây dựng `AIVisibleMapView` (Zero Map-Hack tuân thủ `FogDisk` & bãi cọc/phục kích chưa lộ), `Generators` + `5 Evaluators` + `AIArchetypeDef` + quán tính `_last_unit_behavior`, nhiễu cộng tính RNG riêng, và hàng đợi hành động theo phe (`0.22s` / `0.12s` / `fast_ai`).
+- [x] **P3-T2 (`feature/p3-utility-ai`):** Xây dựng `AIVisibleMapView` (Zero Map-Hack tuân thủ `FogDisk` & bãi cọc/phục kích chưa lộ), `Generators` + `5 Evaluators` + `AIArchetypeDef` + quán tính `_last_unit_behavior`, nhiễu cộng tính RNG riêng, và hàng đợi hành động theo phe (`0.22s` / `0.12s` / `fast_ai`).
   - `Nhánh:` `feature/p3-utility-ai`
   - `Đọc:` `docs/gdd/06_ai.md`
   - `Sửa:` `sim/ai/*.gd`, `tests/test_ai_decision_matrix.gd`, `tests/test_slice01_binh_le_nguyen_and_ai.gd`

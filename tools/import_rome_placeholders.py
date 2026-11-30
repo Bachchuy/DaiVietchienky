@@ -109,6 +109,18 @@ TERRAIN_EXPORTS: List[Tuple[str, str]] = [
     ("forest_canopy_1", "树1_11.png"),
     ("forest_canopy_2", "树2_11.png"),
     ("grove_green_1", "树2_6.png"),
+    ("tree_single_1", "树1_1.png"),
+    ("tree_single_2", "树1_2.png"),
+    ("tree_single_3", "树1_3.png"),
+    ("tuft_2", "树1_5.png"),
+    ("tuft_3", "树2_4.png"),
+    ("tuft_4", "树2_5.png"),
+    ("grove_3", "树1_7.png"),
+    ("grove_4", "树1_8.png"),
+    ("grove_5", "树2_7.png"),
+    ("grove_6", "树2_8.png"),
+    ("forest_tall_1", "树1_9.png"),
+    ("forest_tall_2", "树2_9.png"),
 ]
 
 STYLEBOX_SPECS: List[Tuple[str, str, str, int]] = [

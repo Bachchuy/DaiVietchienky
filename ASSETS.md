@@ -191,7 +191,7 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 
 | Đường dẫn `res://assets_placeholder/gc_rome/` | Loại Godot Native | Nguồn gốc / Công cụ | Nhãn IP | Mục đích sử dụng tạm |
 |---|---|---|---|---|
-| `terrain/` (`terrain_atlas.webp`, `fog_overlay.webp`, 57 `AtlasTexture` `.tres`) | `Texture2D` / `AtlasTexture` | Chuyển đổi offline từ `terrain_hd` & `fog.webp` | `DEV_PLACEHOLDER` | Địa hình đồi, sống núi, cao nguyên, karst, rừng, đầm lầy, đá ngầm, xoáy nước & lớp sương mù. |
+| `terrain/` (`terrain_atlas.webp`, `fog_overlay.webp`, 69 `AtlasTexture` `.tres`) | `Texture2D` / `AtlasTexture` | Chuyển đổi offline từ `terrain_hd` & `fog.webp` | `DEV_PLACEHOLDER` | Địa hình đồi, sống núi, cao nguyên, karst, rừng, đầm lầy, đá ngầm, xoáy nước & lớp sương mù. |
 | `facilities/` (`cities/forts/buildings_atlas.webp`, 15 `AtlasTexture` `.tres`) | `Texture2D` / `AtlasTexture` | Chuyển đổi offline từ `image_cities_hd`, `image_facilities_hd`, `buildings_hd` | `DEV_PLACEHOLDER` | Thành trì, đồn lũy, bến thuyền, trại Á Đông/Du mục & công trình kinh tế. |
 | `units/` (14 `*_sheet.webp` + `*_frames.tres`, `unit_common_anims.tres`) | `SpriteFrames` / `AnimationLibrary` | Render offline BILE $\to$ sprite sheet + `.tres` | `DEV_PLACEHOLDER` | 14 binh chủng đủ 5 trạng thái (`idle/move/attack/hurt/die`) trên 5 nhánh quân. |
 | `portraits/` (`portrait_01.webp` .. `portrait_12.webp`) | `Texture2D` (`.webp`) | Sao chép & chuẩn hóa tên từ `portraits/` | `DEV_PLACEHOLDER` | 12 chân dung tướng mẫu cho `GeneralDef` & HUD giai đoạn dev. |

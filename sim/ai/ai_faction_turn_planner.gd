@@ -1,0 +1,129 @@
+class_name AIFactionTurnPlanner
+extends RefCounted
+## Sequential Faction Action Queue coordinator with pacing (0.22s / 0.12s / 0.14s / fast_ai) (GDD v4.0 §6.4).
+
+const DELAY_COMBAT_OR_CAPTURE: float = 0.22
+const DELAY_MARCH: float = 0.12
+const DELAY_END_TURN: float = 0.14
+
+var difficulty: StringName = &"normal"
+var fast_ai: bool = false
+var archetype_override: AIArchetypeDef = null
+
+var _faction_id: int = 0
+var _ready_unit_ids: Array[int] = []
+var _pending_commands: Array[Dictionary] = []
+var _turn_finished: bool = true
+
+
+func begin_faction_turn(ctx: BattleContext, faction_id: int) -> void:
+	_faction_id = faction_id
+	_ready_unit_ids.clear()
+	_pending_commands.clear()
+	_turn_finished = false
+	if ctx == null:
+		_turn_finished = true
+		return
+	for u: BattleUnit in ctx.get_faction_units(faction_id, true):
+		if not u.has_acted:
+			_ready_unit_ids.append(u.unit_id)
+	_ready_unit_ids.sort()
+
+
+func has_pending_steps() -> bool:
+	return not _turn_finished
+
+
+func get_delay_for_command(cmd: BattleCommand, action_kind: StringName) -> float:
+	if fast_ai or cmd == null:
+		return 0.0
+	if cmd is BattleCommands.EndTurnCommand:
+		return DELAY_END_TURN
+	if cmd is BattleCommands.AttackCommand or cmd is BattleCommands.CastSkillCommand or action_kind == &"capture":
+		return DELAY_COMBAT_OR_CAPTURE
+	if cmd is BattleCommands.MarchCommand:
+		return DELAY_MARCH
+	return 0.0
+
+
+func execute_next_step(ctrl: BattleGameController) -> Dictionary:
+	if ctrl == null or ctrl.ctx == null or ctrl.ctx.is_battle_over or ctrl.ctx.get_active_faction_id() != _faction_id:
+		_turn_finished = true
+		_pending_commands.clear()
+		return {"done": true, "command_type": &"", "delay_sec": 0.0, "focus_hex": Vector2i.ZERO, "result": {}}
+
+	if _pending_commands.is_empty():
+		_enqueue_next_unit_plan(ctrl.ctx)
+
+	if _pending_commands.is_empty():
+		var end_cmd := BattleCommands.EndTurnCommand.new(_faction_id)
+		var end_res: Dictionary = ctrl.submit_command(end_cmd)
+		_turn_finished = true
+		return {
+			"done": true,
+			"command_type": end_cmd.command_type,
+			"delay_sec": get_delay_for_command(end_cmd, &"end_turn"),
+			"focus_hex": Vector2i.ZERO,
+			"result": end_res,
+		}
+
+	var item: Dictionary = _pending_commands.pop_front() as Dictionary
+	var cmd: BattleCommand = item["cmd"] as BattleCommand
+	var kind: StringName = item["action_kind"] as StringName
+	var focus_hex: Vector2i = item["focus_hex"] as Vector2i
+	var res: Dictionary = ctrl.submit_command(cmd)
+
+	# If a march was intercepted by ambush or stopped early, drop any queued follow-up attack for that unit.
+	if cmd is BattleCommands.MarchCommand:
+		var march_cmd := cmd as BattleCommands.MarchCommand
+		var stopped_short: bool = bool(res.get("ambushed", false)) or (not bool(res.get("ok", false)))
+		if bool(res.get("ok", false)) and (res.get("final_hex", march_cmd.dest_hex) as Vector2i) != march_cmd.dest_hex:
+			stopped_short = true
+		if stopped_short:
+			_pending_commands.clear()
+
+	return {
+		"done": false,
+		"command_type": cmd.command_type,
+		"delay_sec": get_delay_for_command(cmd, kind),
+		"focus_hex": focus_hex,
+		"result": res,
+	}
+
+
+func run_full_faction_turn(ctrl: BattleGameController) -> Array[Dictionary]:
+	var log: Array[Dictionary] = []
+	if ctrl == null or ctrl.ctx == null:
+		return log
+	begin_faction_turn(ctrl.ctx, ctrl.ctx.get_active_faction_id())
+	var safety: int = 0
+	while not _turn_finished and not ctrl.ctx.is_battle_over and safety < 256:
+		var step: Dictionary = execute_next_step(ctrl)
+		log.append(step)
+		safety += 1
+		if bool(step.get("done", false)):
+			break
+	return log
+
+
+func _enqueue_next_unit_plan(ctx: BattleContext) -> void:
+	while not _ready_unit_ids.is_empty():
+		var uid: int = _ready_unit_ids.pop_front()
+		var u: BattleUnit = ctx.get_unit(uid)
+		if u == null or not u.is_alive() or u.has_acted or u.faction_id != _faction_id:
+			continue
+		var view: AIVisibleMapView = AIVisibleMapView.build(ctx, _faction_id)
+		var director: ScenarioDirector = ScenarioDirector.build(ctx, view)
+		var plan: Dictionary = AIUtilityScorer.choose_best_plan_for_unit(
+			u, ctx, view, director, difficulty, archetype_override
+		)
+		u.last_ai_behavior = plan["behavior"] as StringName
+		var cmds: Array = plan.get("commands", []) as Array
+		var focus: Vector2i = plan.get("focus_hex", u.hex) as Vector2i
+		var kind: StringName = plan.get("action_kind", &"wait") as StringName
+		for c: Variant in cmds:
+			var cmd: BattleCommand = c as BattleCommand
+			if cmd != null:
+				_pending_commands.append({"cmd": cmd, "action_kind": kind, "focus_hex": focus})
+		if not _pending_commands.is_empty():
+			return
