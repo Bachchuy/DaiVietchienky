@@ -35,6 +35,7 @@ var _landform_grid: PackedByteArray = PackedByteArray()
 var _hover_axial: Vector2i = Vector2i(-999, -999)
 var _selected_axial: Vector2i = Vector2i(-999, -999)
 var _facility_names: Dictionary = {}
+var _dock_cells: Dictionary = {}
 var _show_grid: bool = false
 
 
@@ -87,6 +88,7 @@ func _clear_all_layers() -> void:
 	vector_layers.clear_all()
 	banner_layer.clear_banners()
 	_facility_names.clear()
+	_dock_cells.clear()
 	for ch: Node in building_layer.get_children():
 		ch.queue_free()
 
@@ -123,6 +125,12 @@ func _choose_visual_row(terrain: int, water_cls: int, relief_cls: int, cover_cls
 			return 0
 
 
+func _is_water_cell(t: int) -> bool:
+	return BattleMapState.is_water_terrain(t)
+
+func _is_cell_visual_water(c: int, r: int, t: int) -> bool:
+	return _is_water_cell(t) or _dock_cells.has(Vector2i(c, r))
+
 func _paint_terrain_cells() -> void:
 	var visual_rows := PackedByteArray()
 	visual_rows.resize(_cols * _rows)
@@ -130,10 +138,7 @@ func _paint_terrain_cells() -> void:
 		for c: int in range(_cols):
 			var idx: int = r * _cols + c
 			var t: int = int(_terrain_grid[idx])
-			var w_cls: int = int(_water_grid[idx]) if idx < _water_grid.size() else 0
-			var rel_cls: int = int(_relief_grid[idx]) if idx < _relief_grid.size() else 0
-			var cov_cls: int = int(_cover_grid[idx]) if idx < _cover_grid.size() else 0
-			var row_tile: int = _choose_visual_row(t, w_cls, rel_cls, cov_cls)
+			var row_tile: int = 4 if _dock_cells.has(Vector2i(c, r)) else _choose_visual_row(t, int(_water_grid[idx]) if idx < _water_grid.size() else 0, int(_relief_grid[idx]) if idx < _relief_grid.size() else 0, int(_cover_grid[idx]) if idx < _cover_grid.size() else 0)
 			visual_rows[idx] = row_tile
 			if t == BattleMapState.TerrainType.STAKED_WATER:
 				water_layer.set_cell(Vector2i(c, r), 0, Vector2i(_hash_variant(c, r), 8))
@@ -142,23 +147,16 @@ func _paint_terrain_cells() -> void:
 		_elevation_grid, _landform_grid, _region_grid
 	)
 
-
 func _rebuild_vectors(rivers: Array[Dictionary], include_borders: bool, river_scale: float) -> void:
 	var ts: Vector2 = get_tile_size()
-	var center_fn := func(c: int, r: int) -> Vector2:
-		return odd_r_to_pixel(Vector2i(c, r))
+	var center_fn := func(c: int, r: int) -> Vector2: return odd_r_to_pixel(Vector2i(c, r))
 	var is_water_fn := func(c: int, r: int) -> bool:
-		var idx: int = r * _cols + c
-		var t: int = int(_terrain_grid[idx])
-		return t == BattleMapState.TerrainType.SHALLOW_RIVER or t == BattleMapState.TerrainType.DEEP_WATER or t == BattleMapState.TerrainType.STAKED_WATER
-
+		return _is_cell_visual_water(c, r, int(_terrain_grid[r * _cols + c]))
 	vector_layers.rebuild_shorelines(HexGeometryBuilder.build_chaikin_shorelines(_cols, _rows, is_water_fn, center_fn, ts, 2))
-	var px_rivers: Array[Dictionary] = HexGeometryBuilder.transform_rivers(rivers, ts, odd_r_to_pixel(Vector2i.ZERO))
-	vector_layers.rebuild_rivers(px_rivers, river_scale)
+	vector_layers.rebuild_crossings([])
+	vector_layers.rebuild_rivers(HexGeometryBuilder.transform_rivers(rivers, ts, odd_r_to_pixel(Vector2i.ZERO)), river_scale)
 	if include_borders and _region_grid.size() == _cols * _rows:
-		var reg_fn := func(c: int, r: int) -> int:
-			return int(_region_grid[r * _cols + c])
-		vector_layers.rebuild_borders(HexGeometryBuilder.build_territory_borders(_cols, _rows, reg_fn, center_fn, ts, 1))
+		vector_layers.rebuild_borders(HexGeometryBuilder.build_territory_borders(_cols, _rows, func(c: int, r: int) -> int: return int(_region_grid[r * _cols + c]), center_fn, ts, 1))
 	else:
 		vector_layers.rebuild_borders([])
 
@@ -263,11 +261,15 @@ func bind_battle_map(map_state: BattleMapState, stage: StageDef = null, master_m
 			var ax: Vector2i = HexMath.odd_r_to_axial(Vector2i(c, r))
 			_terrain_grid[r * _cols + c] = map_state.get_terrain(ax)
 
-	_paint_terrain_cells()
-	_rebuild_vectors(crop_rivers, false, 1.35)
 	var fac_cells: Dictionary = {}
 	for fac: BattleMapState.FacilityInstance in map_state.get_all_facilities():
-		fac_cells[HexMath.axial_to_odd_r(fac.hex)] = true
+		var odd_f: Vector2i = HexMath.axial_to_odd_r(fac.hex)
+		fac_cells[odd_f] = true
+		if fac.facility_type == &"Dock":
+			_dock_cells[odd_f] = true
+
+	_paint_terrain_cells()
+	_rebuild_vectors([], false, 1.35)
 	_rebuild_props(fac_cells, true)
 	_paint_grid()
 	edge_clouds.build(get_map_world_rect(), 115.0)

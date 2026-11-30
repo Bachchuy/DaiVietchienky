@@ -1,0 +1,113 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/battle_hud/command_dock.gd" id="1_dock"]
+[ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
+[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_action.tres" id="3_btna"]
+
+[node name="CommandDock" type="Control"]
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -84.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_dock")
+
+[node name="BriefingButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -72.0
+offset_right = 78.0
+offset_bottom = -12.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 22
+tooltip_text = "Nhiệm vụ & Cốt truyện"
+text = "📜"
+
+[node name="CenterRow" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -335.0
+offset_top = -72.0
+offset_right = 335.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="CityButton" type="Button" parent="CenterRow"]
+visible = false
+custom_minimum_size = Vector2(78, 60)
+layout_mode = 2
+tooltip_text = "Quản lý thành đang đứng"
+text = "🏛 THÀNH"
+
+[node name="ReinforceButton" type="Button" parent="CenterRow"]
+visible = false
+custom_minimum_size = Vector2(88, 60)
+layout_mode = 2
+tooltip_text = "Tuyển thêm +1 chồng quân cho đơn vị này"
+text = "+1 ĐỘI"
+
+[node name="InspectButton" type="Button" parent="CenterRow"]
+custom_minimum_size = Vector2(64, 60)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.45, 1)
+theme_override_font_sizes/font_size = 24
+tooltip_text = "Xem chi tiết đơn vị (!)"
+text = "!"
+
+[node name="SkillButton" type="Button" parent="CenterRow"]
+custom_minimum_size = Vector2(88, 60)
+layout_mode = 2
+tooltip_text = "Mưu lược tướng"
+text = "MƯU LƯỢC"
+
+[node name="UndoButton" type="Button" parent="CenterRow"]
+custom_minimum_size = Vector2(88, 60)
+layout_mode = 2
+tooltip_text = "Hoàn tác bước đi"
+text = "HOÀN TÁC"
+
+[node name="WaitButton" type="Button" parent="CenterRow"]
+custom_minimum_size = Vector2(72, 60)
+layout_mode = 2
+tooltip_text = "Đợi"
+text = "ĐỢI"
+
+[node name="NextUnitButton" type="Button" parent="CenterRow"]
+custom_minimum_size = Vector2(82, 60)
+layout_mode = 2
+tooltip_text = "Chọn quân chưa đi"
+text = "QUÂN KẾ"
+
+[node name="EndTurnButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -94.0
+offset_top = -74.0
+offset_right = -14.0
+offset_bottom = -12.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = ExtResource("3_btna")
+tooltip_text = "Kết thúc lượt"
+text = "⌛
+XONG"

@@ -74,6 +74,7 @@ func init_from_stage(p_stage: StageDef, p_reg: DataRegistry, seed_val: int = 125
 			"ai_archetype_id": sf.ai_archetype_id,
 			"coin": sf.start_coin,
 			"food": sf.start_food,
+			"tech": sf.start_tech,
 			"mana": sf.start_mana,
 			"allies": [],
 		}
@@ -148,6 +149,14 @@ func get_unit(unit_id: int) -> BattleUnit:
 	return units_by_id.get(unit_id, null) as BattleUnit
 
 
+func get_next_unit_id() -> int:
+	var max_id: int = 999
+	for uid: int in units_order:
+		if uid > max_id:
+			max_id = uid
+	return max_id + 1
+
+
 func get_unit_at(hex: Vector2i) -> BattleUnit:
 	for uid: int in units_order:
 		var u: BattleUnit = units_by_id[uid] as BattleUnit
@@ -209,5 +218,11 @@ func compute_state_fingerprint() -> String:
 		return str(a.facility_instance_id) < str(b.facility_instance_id)
 	)
 	for fac: BattleMapState.FacilityInstance in facs:
-		parts.append("fac:%s=%d:%d" % [str(fac.facility_instance_id), fac.owner_faction_id, fac.building_hp])
+		parts.append("fac:%s=%d:%d:L%d" % [str(fac.facility_instance_id), fac.owner_faction_id, fac.building_hp, fac.city_level])
+	if enable_economy:
+		var sorted_fids: Array = factions.keys()
+		sorted_fids.sort()
+		for fid_v: Variant in sorted_fids:
+			var fd: Dictionary = factions[fid_v] as Dictionary
+			parts.append("eco%d=%d:%d:%d" % [int(fid_v), int(fd.get("coin", 0)), int(fd.get("food", 0)), int(fd.get("tech", 0))])
 	return "|".join(parts)

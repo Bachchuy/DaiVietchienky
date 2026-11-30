@@ -1,0 +1,107 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/battle/units/unit_view.gd" id="1_uview"]
+[ext_resource type="Shader" path="res://assets_clean/shaders/faction_tint.gdshader" id="2_ftint"]
+[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/infantry_spearman_frames.tres" id="3_defframes"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_faction"]
+shader = ExtResource("2_ftint")
+shader_parameter/faction_color = Color(0.92, 0.28, 0.22, 1)
+shader_parameter/tint_strength = 0.22
+shader_parameter/acted_dim = 0.0
+shader_parameter/sharpen_amount = 0.85
+shader_parameter/flash_modifier = 0.0
+shader_parameter/flash_color = Color(1, 1, 1, 1)
+
+[node name="UnitView" type="Node2D"]
+z_index = 36
+script = ExtResource("1_uview")
+
+[node name="VisualPivot" type="Node2D" parent="."]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="VisualPivot"]
+material = SubResource("ShaderMaterial_faction")
+position = Vector2(0, 8)
+sprite_frames = ExtResource("3_defframes")
+animation = &"idle"
+
+[node name="AnimPlayer" type="AnimationPlayer" parent="VisualPivot"]
+
+[node name="StrategicToken" type="Node2D" parent="."]
+visible = false
+z_index = 38
+
+[node name="TokenBg" type="ColorRect" parent="StrategicToken"]
+offset_left = -24.0
+offset_top = -16.0
+offset_right = 24.0
+offset_bottom = 16.0
+color = Color(0.92, 0.28, 0.22, 1)
+
+[node name="TokenLabel" type="Label" parent="StrategicToken"]
+offset_left = -24.0
+offset_top = -13.0
+offset_right = 24.0
+offset_bottom = 13.0
+text = "BBx3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WorldHud" type="Node2D" parent="."]
+z_index = 55
+
+[node name="HpBack" type="ColorRect" parent="WorldHud"]
+offset_left = -30.0
+offset_top = 22.0
+offset_right = 30.0
+offset_bottom = 30.0
+color = Color(0.08, 0.08, 0.1, 0.9)
+
+[node name="HpSegments" type="HBoxContainer" parent="WorldHud"]
+offset_left = -28.0
+offset_top = 23.5
+offset_right = 28.0
+offset_bottom = 28.5
+theme_override_constants/separation = 2
+
+[node name="Seg1" type="ColorRect" parent="WorldHud/HpSegments"]
+layout_mode = 2
+size_flags_horizontal = 3
+color = Color(0.92, 0.28, 0.22, 1)
+
+[node name="Seg2" type="ColorRect" parent="WorldHud/HpSegments"]
+layout_mode = 2
+size_flags_horizontal = 3
+color = Color(0.92, 0.28, 0.22, 1)
+
+[node name="Seg3" type="ColorRect" parent="WorldHud/HpSegments"]
+layout_mode = 2
+size_flags_horizontal = 3
+color = Color(0.92, 0.28, 0.22, 1)
+
+[node name="LevelBadge" type="Label" parent="WorldHud"]
+offset_left = -64.0
+offset_top = -88.0
+offset_right = -28.0
+offset_bottom = -66.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "Lv1"
+
+[node name="StatusRow" type="HBoxContainer" parent="WorldHud"]
+offset_left = 28.0
+offset_top = -88.0
+offset_right = 72.0
+offset_bottom = -68.0
+theme_override_constants/separation = 2
+
+[node name="MoraleIcon" type="TextureRect" parent="WorldHud/StatusRow"]
+visible = false
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatusTag" type="Label" parent="WorldHud/StatusRow"]
+layout_mode = 2

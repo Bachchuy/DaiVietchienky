@@ -43,24 +43,24 @@
 
 ### Thẩm định Sử học Slice-01 (`10101` Bình Lệ Nguyên 1258 — `[S12]`)
 * **Bối cảnh (`historical_claim` — Grade A):** Ngày 17/1/1258, Vua **Trần Thái Tông (`1008`)** cùng tướng quân **Lê Phụ Trần (`1009`)** trực tiếp chỉ huy quân Đại Việt (gồm cả Tượng binh) chặn bước tiến thiết kỵ Mông Cổ do **Ngột Lương Hợp Thai (`9004`)** và **A Truật (`9005`)** dẫn đầu tại Bình Lệ Nguyên trước khi rút lui chiến lược bảo toàn lực lượng về Phù Lỗ / Bạch Hạc.
-* **Môi trường Lục chiến thuần (`theater = "land"`):** Sa bàn `12×10` hex **100% đất liền** (`Plain`, `Forest`, `Hill` — chưa dùng `DEEP_WATER` hay `StakedWater`), tập trung kiểm chứng sạch Hex/ZoC, Đồn/Trại có HP, Sĩ khí, `FogDisk` và AI thiết kỵ.
+* **Môi trường Thủy–Bộ Sông Cà Lồ (`theater = "hybrid"`):** Sa bàn **`16×12` hex** theo trục **Bắc → Nam** (Hướng từ Bạch Hạc xuống qua Sông Cà Lồ về Thăng Long): giữa bản đồ là Sông Cà Lồ (`SHALLOW_RIVER`, không có cầu — quân vượt sông phải lội xuống nước hóa thuyền thường rồi lượt sau mới lên bờ) và **Bến Sông Cà Lồ (`Dock`)** ở `(14,5)` gắn sát mép bờ Nam.
 
-### Cấu hình Biên tập 2 Chiều (`stage_10101_map.tscn` + `stage_10101.tres`)
+### Cấu hình Biên tập (`stage_10101.tres`)
 ```gdscript
 stage_id = 10101
 campaign_id = &"tran_1258"
 campaign_name = "Kháng Nguyên Lần I (1258)"
 stage_order = 1
-theater = "land"
+theater = "hybrid"
 code = "binh_le_nguyen_1258"
 stage_name = "Trận Bình Lệ Nguyên 1258"
 historical_era = "Tran_Nguyen"
 modeling_type = "fixture"
 coordinate_space = "odd_r"
-map_width = 12
-map_height = 10
+map_width = 16
+map_height = 12
 max_rounds = 10
-enable_economy = false
+enable_economy = true
 enable_fog = true           # Bật sương mù chiến tranh (FogDisk)
 player_faction_id = 1
 ai_difficulty = "normal"
@@ -69,10 +69,11 @@ ai_difficulty = "normal"
 # - 1: Đại Việt (Player)
 # - 2: Quân Mông Cổ (AI — gắn AIArchetypeDef: "AggressiveCavalry")
 # Facilities (`StageFacilityDef` có HP quân sự):
-# - "fort_binh_le": facility_type = "Fort" (max_hp = 220), owner = 1, hex = (2, 5) [Mục tiêu]
-# - "camp_bach_hac": facility_type = "Camp" (max_hp = 150), owner = 1, hex = (3, 7)
-# - "camp_mong_co": facility_type = "Camp" (max_hp = 150), owner = 2, hex = (9, 4)
-# NamedAreas: "fort_binh_le" [(2, 5)], "area_rung_binh_le" [(5, 2), (5, 3), (6, 2), (6, 3)]
+# - "fort_binh_le": facility_type = "Fort" (max_hp = 220), owner = 1, hex = (7, 10) [Mục tiêu — Trần Thái Tông 1008 giữ thành]
+# - "camp_bach_hac": facility_type = "Camp" (max_hp = 150), owner = 1, hex = (3, 10) [Trại Phù Lỗ]
+# - "dock_ca_lo": facility_type = "Dock" (max_hp = 160), owner = 1, hex = (14, 5) [Bến Sông Cà Lồ sát bờ Nam]
+# - "camp_mong_co": facility_type = "Camp" (max_hp = 150), owner = 2, hex = (7, 0) [Tiền Đồn Mông Cổ]
+# NamedAreas: "fort_binh_le" [(7, 10)], "area_rung_binh_le" [(12, 7)..(13, 8)]
 # Victory: (1) Hạ Ngột Lương Hợp Thai (9004) khi giữ "fort_binh_le";
 #          (2) Giữ "fort_binh_le" hết Vòng 10 & diệt >= 75% quân địch.
 # Defeat: Mất "fort_binh_le", hạ Trần Thái Tông (1008), sạch quân ta, hoặc quá 10 vòng.
@@ -80,11 +81,11 @@ ai_difficulty = "normal"
 ```
 
 ### Nhịp 3 Hồi & Hệ thống Sự kiện (`ScenarioEventManager`)
-* **Hồi 1 (Vòng 1–3):** Tiên phong thiết kỵ & cung kỵ Mông Cổ tràn qua màn sương mù tấn công tiền tuyến Đại Việt; quân ta dựa vào địa hình đồi rừng và Tượng binh cản bước tiến của A Truật.
+* **Hồi 1 (Vòng 1–3):** Tiên phong thiết kỵ & cung kỵ Mông Cổ (Ngột Lương Hợp Thai, A Truật) tràn từ Bạch Hạc xuống bờ Bắc Sông Cà Lồ; phòng tuyến Đại Việt (bộ/nỏ + 3 Tượng binh + Mông Đồng Khinh Chu) giữ bờ Nam chặn địch vượt sông. *(Lê Phụ Trần `1009` chưa xuất hiện ở đầu trận.)*
 * **Hồi 2 — Đầu Vòng 4 (`evt_10101_forest_ambush` — `RoundStart`):**
-  1. `CameraFocus((5, 2), 1.0s)` + `PlayDialogue("talk_phuc_binh")`.
-  2. `ApplyAreaEffect("area_rung_binh_le", faction=2, morale_delta=-1)` (gây chấn động sĩ khí kỵ binh địch lọt vào sườn rừng).
-  3. `SpawnReinforcements(policy="find_nearest_free_hex", unit_id=106, troop_id=40502, faction=1, hex=(5, 2))` (phục binh Đại Việt xuất kích bằng BFS vòng lục giác tìm ô trống an toàn).
+  1. `CameraFocus((13, 7), 1.0s)` + `ApplyAreaEffect("area_rung_binh_le", faction=2, morale_delta=-1)`.
+  2. `SpawnReinforcements(unit_id=106, troop_id=40502, general_id=1009, initial_morale=3, num_stacks=4, hex=(13, 7))` (**Lê Phụ Trần** xuất kích từ Rừng Đông với sĩ khí `HIGH` + nâng sĩ khí cánh Đông Đại Việt lên `HIGH`).
+  3. `PlayDialogue("talk_phuc_binh")` nối tiếp `PlayDialogue("talk_dich_hoang")` (xếp hàng đợi kèm chân dung tướng).
 * **Hồi 3 (Vòng 5–10):** Phản kích kẹp gọng kìm (`Flank` / `Trapped`), giữ vững Đồn Bình Lệ và đánh bại đạo quân chủ lực của Ngột Lương Hợp Thai.
 
 > Hệ thống `ScenarioEventManager` hỗ trợ điều kiện tổ hợp **`AND` / `OR`** và lưu danh sách `triggered_event_ids` vào file Save để chống kích hoạt lặp sau Save/Resume. Ở Chương 3 (`10303` Đại Chiến Bạch Đằng 1288), cùng cơ chế sự kiện này sẽ điều khiển `MapPhase_TideFall` (`AlterTerrain` sang `StakedWater`).

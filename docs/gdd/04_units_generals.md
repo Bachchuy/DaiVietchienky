@@ -6,7 +6,7 @@
 
 ## 4.1. Đơn vị Tác chiến (`TroopDef`) & Năm Nhánh Binh chủng
 
-Mỗi đạo quân trên một ô Hex là một đơn vị tác chiến gộp cờ (`num_stacks` $\in \{1, 2, 3\}$). Cơ chế Rụng cờ thu hẹp `total_max_hp` và tra bảng `StrengthTable` được đặc tả chi tiết tại [03_combat_rules.md](03_combat_rules.md).
+Mỗi đạo quân trên một ô Hex là một đơn vị tác chiến gộp cờ (`num_stacks` $\in \{1..3\}$ với quân thường; tối đa **`5` cờ** khi có **Tướng chỉ huy**). HP tăng phi tuyến theo cờ (`100% / 180% / 250% / 310% / 360%` của `single_max_hp`), rụng cờ thu hẹp `total_max_hp`, thưởng phòng thủ nhẹ (`+5%/cờ thêm`) và bảng `StrengthTable 1..500%` được đặc tả chi tiết tại [03_combat_rules.md](03_combat_rules.md).
 
 ### Chuẩn Schema `TroopDef` (v4.0)
 * Thay cặp `damage_roll_min/max (80..100%)` cũ bằng cặp biên độ công thực tế **`min_attack`** và **`max_attack`** (hiển thị nguyên văn trên `UnitInspector`).
@@ -18,10 +18,10 @@ Mỗi đạo quân trên một ô Hex là một đơn vị tác chiến gộp c�
 | Nhánh (`CommandBranch`) | `AttackMode` | `DefenseMode` | Tầm nhìn chuẩn (`vision_range`) | Lương (`MealRate`, P3) | Vai trò Chiến thuật |
 |---|---|---|:---:|:---:|---|
 | **`INFANTRY`** *(Bộ binh)* | `1` *(Đao thương)* | `1` *(Vải)*, `2` *(Da)*, `3` *(Sắt)* | `2` | **`10`** / cờ | Giữ tuyến, phát `ZoC`, chiếm cứ điểm `City/Fort/Camp`. |
-| **`ARCHERY`** *(Cung / Nỏ)* | `3` *(Cung/Nỏ)*, `6` *(Hỏa tiễn)* | `1` *(Vải)*, `2` *(Da)* | `2` | **`12`** / cờ | Hỏa lực tầm `[2, 2]`–`[2, 3]`, chế áp từ cao điểm `HILLS`. |
+| **`ARCHERY`** *(Cung / Nỏ)* | `3` *(Cung/Nỏ)*, `6` *(Hỏa tiễn)* | `1` *(Vải)*, `2` *(Da)* | `2` | **`12`** / cờ | Tầm `[1, 2]` (`110%` ở cự ly `1` ô, `100%` ở `2` ô), chế áp từ cao điểm `HILLS`. |
 | **`CAVALRY`** *(Kỵ / Tượng)* | `2` *(Xung kích)* | Kỵ: `2` *(Da)*, `3` *(Sắt)*<br/>Tượng: `4` *(Voi)* | `3` | Kỵ **`20`** / Tượng **`30`** | Trinh sát mở sương mù, bọc sườn `Flank`, Tượng phá `ZoC` (`devoid_zoc`). |
 | **`SIEGE`** *(Công thành)* | `4` *(Pháo)*, `6` *(Hỏa hổ)* | `2` *(Da)*, `5` *(Công sự)* | `2` | **`20`** / cờ | Phá tường thành (`150%` vào `FORT`), tầm xa bào `building_hp`. |
-| **`NAVAL`** *(Thủy quân)* | `5` *(Thủy chiến)*, `6` *(Bè lửa)* | `2` *(Nhẹ)*, `3` *(Mông đồng)*, `5` *(Lâu thuyền)* | `3` | **`15`** / cờ | Làm chủ sông biển, trinh sát mặt nước, khóa bến & công phá Thủy trại. |
+| **`NAVAL`** *(Thủy quân)* | `5` *(Thủy chiến)*, `6` *(Bè lửa)* | `2` *(Nhẹ)*, `3` *(Mông đồng)*, `5` *(Lâu thuyền)* | `3` | **`15`** / cờ | Thuyền chiến trung đại tầm `[1, 1]`, làm chủ sông biển, đánh chìm thuyền chở quân (`×1.35`) và khóa bến. |
 
 ---
 
@@ -46,7 +46,7 @@ Khi `exp >= NeedExp[next_level]`, đơn vị lập tức thăng cấp (tối đa
 | **5** | `+8` | `+4` | `+16` | `240` | `260` |
 | **6** | `+10` | `+5` | `+20` | `325` | `350` |
 
-* **Quy tắc cộng HP khi lên cấp:** Lượng HP tăng thêm ở bậc cấp mới $\Delta \text{AddHP} \times \text{num\_stacks}$ được cộng đồng thời vào **`single_max_hp` / `total_max_hp`** lẫn **`cur_hp`** của đơn vị.
+* **Quy tắc cộng HP khi lên cấp:** Tính lại `single_max_hp` và `total_max_hp` (phi tuyến theo số cờ hiện tại); phần chênh lệch `total_max_hp - old_total` được cộng đồng thời vào **`cur_hp`** của đơn vị.
 * **Phạm vi vòng đời EXP:** Trong **Slice-01 (`10101`)** và các màn đầu, EXP/cấp chỉ tồn tại trong phạm vi một trận đấu. Cơ chế giữ lại **Quân đoàn Cựu binh (`Veteran Corps`)** mang EXP qua các màn chiến dịch sẽ mở ở giai đoạn **P3** ([07_economy_progression.md](07_economy_progression.md)).
 
 ---

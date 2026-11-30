@@ -99,6 +99,7 @@ func is_in_enemy_coc(
 
 func _compute_step_cost(
 		map: BattleMapState,
+		cur_hex: Vector2i,
 		next_hex: Vector2i,
 		unit: BattleMapState.MapUnitPresence,
 		remaining_mp: int,
@@ -110,6 +111,14 @@ func _compute_step_cost(
 	var base: int = map.get_terrain_move_cost(next_hex, unit, friendly_stakes)
 	if base == BattleMapState.IMPASSABLE:
 		return {"valid": false}
+	var river_stop: bool = false
+	if unit.troop_def.domain != TroopDef.Domain.NAVAL:
+		var cur_water: bool = BattleMapState.is_water_terrain(map.get_terrain(cur_hex))
+		var next_water: bool = BattleMapState.is_water_terrain(map.get_terrain(next_hex))
+		if not cur_water and next_water:
+			river_stop = true
+		elif cur_water and not next_water:
+			base += 2
 	var coc_mult: int = 2 if (is_in_enemy_coc(map, next_hex, unit, allied_factions) and not unit.troop_def.ignore_coc) else 1
 	var cost: int = base * coc_mult
 	if cost > remaining_mp:
@@ -117,8 +126,8 @@ func _compute_step_cost(
 
 	var enters_zoc: bool = (not unit.troop_def.ignore_zoc) and is_in_enemy_zoc(map, next_hex, unit, allied_factions, true)
 	var stop_here: bool = false
-	if enters_zoc:
-		# Start-in-ZoC Withdrawal allows stepping onto a non-ZoC hex at normal cost; stepping onto another ZoC pins immediately.
+	if enters_zoc or river_stop:
+		# Stepping into enemy ZoC or wading into a river stops movement immediately at that hex for this turn.
 		cost = maxi(cost, remaining_mp)
 		stop_here = true
 	elif from_start and started_in_zoc:
@@ -181,7 +190,7 @@ func compute_reachable_hexes(
 					continue
 
 			var step: Dictionary = _compute_step_cost(
-				map, nb, unit, remaining, started_in_zoc, cur == start_hex, allied_factions, friendly_stakes
+				map, cur, nb, unit, remaining, started_in_zoc, cur == start_hex, allied_factions, friendly_stakes
 			)
 			if not bool(step.get("valid", false)):
 				continue
@@ -277,20 +286,29 @@ func resolve_march_path(
 					"undo_locked": true,
 				}
 		var base: int = map.get_terrain_move_cost(step_hex, unit, friendly_stakes)
+		var river_stop: bool = false
+		if unit.troop_def.domain != TroopDef.Domain.NAVAL:
+			var from_water: bool = BattleMapState.is_water_terrain(map.get_terrain(prev_hex))
+			var to_water: bool = BattleMapState.is_water_terrain(map.get_terrain(step_hex))
+			if not from_water and to_water:
+				river_stop = true
+			elif from_water and not to_water:
+				base += 2
 		var coc_mult: int = 2 if (is_in_enemy_coc(map, step_hex, unit, allied_factions) and not unit.troop_def.ignore_coc) else 1
 		var step_cost: int = base * coc_mult
 		var in_zoc: bool = (not unit.troop_def.ignore_zoc) and is_in_enemy_zoc(map, step_hex, unit, allied_factions, true)
-		if in_zoc:
+		if in_zoc or river_stop:
 			rem_mp = 0
-			entered_zoc = true
+			if in_zoc:
+				entered_zoc = true
 			return {
 				"final_hex": step_hex,
 				"actual_path": planned_path.slice(0, i + 1),
 				"ambushed": false,
 				"ambusher_unit_id": 0,
 				"remaining_mp": 0,
-				"entered_zoc": true,
-				"undo_locked": true,
+				"entered_zoc": entered_zoc,
+				"undo_locked": entered_zoc,
 			}
 		rem_mp = maxi(0, rem_mp - step_cost)
 

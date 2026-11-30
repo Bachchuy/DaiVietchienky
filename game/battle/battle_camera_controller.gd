@@ -17,6 +17,7 @@ const HEX_PIXEL_RADIUS: float = 74.0
 @export var max_shake_offset: float = 18.0
 @export var clamp_viewport_to_bounds: bool = false
 @export var edge_margin_px: float = 56.0
+@export var camera_locked: bool = false
 
 var _target_zoom: float = 1.0
 var _fit_min_zoom: float = -1.0
@@ -108,6 +109,13 @@ func is_strategic_zoom() -> bool:
 	return _is_strategic
 
 
+func set_camera_locked(locked: bool) -> void:
+	camera_locked = locked
+	if camera_locked:
+		_is_dragging = false
+		_drag_button = -1
+
+
 func add_trauma(amount: float) -> void:
 	_trauma = clampf(_trauma + maxf(0.0, amount), 0.0, 1.0)
 
@@ -128,19 +136,27 @@ static func compute_lod_for_zoom(zoom_val: float) -> StringName:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if camera_locked:
+		return
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
 			_zoom_at_cursor(_target_zoom * zoom_step, mb.position)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
 			_zoom_at_cursor(_target_zoom / zoom_step, mb.position)
-		elif mb.button_index == MOUSE_BUTTON_MIDDLE or mb.button_index == MOUSE_BUTTON_RIGHT:
+		elif mb.button_index == MOUSE_BUTTON_RIGHT:
 			_is_dragging = mb.pressed
-			_drag_button = mb.button_index if mb.pressed else -1
+			_drag_button = MOUSE_BUTTON_RIGHT if mb.pressed else -1
+			var vp: Viewport = get_viewport()
+			if vp != null:
+				vp.set_input_as_handled()
 	elif event is InputEventMouseMotion and _is_dragging:
 		var mm: InputEventMouseMotion = event as InputEventMouseMotion
 		_base_position -= mm.relative / maxf(zoom.x, 0.01)
 		_clamp_base_position()
+		var vp_m: Viewport = get_viewport()
+		if vp_m != null:
+			vp_m.set_input_as_handled()
 
 
 func _zoom_at_cursor(new_zoom: float, screen_pos: Vector2) -> void:
@@ -160,23 +176,24 @@ func _zoom_at_cursor(new_zoom: float, screen_pos: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
-	var pan := Vector2.ZERO
-	if InputMap.has_action(&"camera_pan_left") and Input.is_action_pressed(&"camera_pan_left"):
-		pan.x -= 1.0
-	if InputMap.has_action(&"camera_pan_right") and Input.is_action_pressed(&"camera_pan_right"):
-		pan.x += 1.0
-	if InputMap.has_action(&"camera_pan_up") and Input.is_action_pressed(&"camera_pan_up"):
-		pan.y -= 1.0
-	if InputMap.has_action(&"camera_pan_down") and Input.is_action_pressed(&"camera_pan_down"):
-		pan.y += 1.0
-	if pan != Vector2.ZERO:
-		_base_position += pan.normalized() * (pan_speed_px / maxf(zoom.x, 0.05)) * delta
-		_clamp_base_position()
+	if not camera_locked:
+		var pan := Vector2.ZERO
+		if InputMap.has_action(&"camera_pan_left") and Input.is_action_pressed(&"camera_pan_left"):
+			pan.x -= 1.0
+		if InputMap.has_action(&"camera_pan_right") and Input.is_action_pressed(&"camera_pan_right"):
+			pan.x += 1.0
+		if InputMap.has_action(&"camera_pan_up") and Input.is_action_pressed(&"camera_pan_up"):
+			pan.y -= 1.0
+		if InputMap.has_action(&"camera_pan_down") and Input.is_action_pressed(&"camera_pan_down"):
+			pan.y += 1.0
+		if pan != Vector2.ZERO:
+			_base_position += pan.normalized() * (pan_speed_px / maxf(zoom.x, 0.05)) * delta
+			_clamp_base_position()
 
-	if InputMap.has_action(&"camera_zoom_in") and Input.is_action_just_pressed(&"camera_zoom_in"):
-		_target_zoom = clampf(_target_zoom * zoom_step, _get_min_zoom(), max_zoom)
-	if InputMap.has_action(&"camera_zoom_out") and Input.is_action_just_pressed(&"camera_zoom_out"):
-		_target_zoom = clampf(_target_zoom / zoom_step, _get_min_zoom(), max_zoom)
+		if InputMap.has_action(&"camera_zoom_in") and Input.is_action_just_pressed(&"camera_zoom_in"):
+			_target_zoom = clampf(_target_zoom * zoom_step, _get_min_zoom(), max_zoom)
+		if InputMap.has_action(&"camera_zoom_out") and Input.is_action_just_pressed(&"camera_zoom_out"):
+			_target_zoom = clampf(_target_zoom / zoom_step, _get_min_zoom(), max_zoom)
 
 	var cur_z: float = lerpf(zoom.x, _target_zoom, clampf(zoom_smoothing * delta, 0.0, 1.0))
 	if absf(cur_z - _target_zoom) < 0.0005:

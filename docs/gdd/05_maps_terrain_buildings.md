@@ -26,6 +26,7 @@ Logic mô phỏng tính toán trên hệ trục **Pointy-topped Axial `(q, r)`**
 ### Phân tách 2 lớp Hiệu ứng Địa hình
 1. **Hiệu ứng Nội tại Địa hình (mọi đơn vị):** Quy định `terrain_cost`, mức giảm sát thương môi trường `terrain_red_pct` khi phòng thủ (đưa vào `env_red`) và điều chỉnh công nội tại `m_terrain_atk` (`+0.10` cho tầm xa trên `HILLS`, `-0.15` cho Kỵ/Pháo trên `SWAMP`, `transport_atk_mult = 0.80` cho lục quân trên `DEEP_WATER`).
 2. **Thưởng Địa hình Sở trường (`fond_terrain`):** Khi `unit.fond_terrain == terrain_type` hoặc `general.fond_terrain == terrain_type`: thưởng **`+15%` công** (cộng `+0.15` vào `m_terrain_atk`), **`+15%` thủ** (cộng `+15` vào `def_pct_bonus`), và giảm **`-1 MP`** chi phí di chuyển (sàn tối thiểu **`1 MP`**).
+3. **Luật Vượt Sông 2 Lượt (`River Embarkation`):** Lục quân (`domain != NAVAL`) từ đất liền lội xuống ô sông (`SHALLOW_RIVER`) tiêu tốn tối thiểu `4 MP` (bộ/cung) hoặc `5 MP` (kỵ/tượng) và **dừng ngay tại ô sông ở lượt đó (`stop_here = true`, `remaining_mp = 0`)**, chuyển sang hình **thuyền vận tải thường (`is_embarked = true`)**; sang **lượt tiếp theo** mới đổ bộ lên bờ đối diện (phụ phí đổ bộ `+2 MP`, tự trả lại hình lục quân).
 
 | Mã Enum | Loại Địa hình | MP Cơ bản (`int`)<br/>*(Bộ-Cung / Kỵ-Pháo / Thủy)* | Giảm Sát thương Thủ (`terrain_red_pct`) | Hiệu ứng Nội tại & Vai trò Chiến thuật |
 |---|---|---:|---:|---|
@@ -33,10 +34,10 @@ Logic mô phỏng tính toán trên hệ trục **Pointy-topped Axial `(q, r)`**
 | `1: FOREST` | **Rừng rậm / Tre nứa** | `3` / `4` / Cấm | **`20%`** | Che khuất `is_invisible`; tag `ambush_forest` đánh từ Rừng không bị phản kích. |
 | `2: HILLS` | **Đồi núi / Cao điểm** | `4` / `5` / Cấm | **`15%`** | Tầm xa đứng trên đồi `+10%` công và **`+1 view_range`** nhìn sương mù. |
 | `3: SWAMP` | **Đầm lầy / Bãi bùn** | `4` / `6` / `4` *(Nhẹ)* | `-10%` *(tăng ST nhận)* | Kỵ/Pháo bị `-15%` công; che khuất `is_invisible`. |
-| `4: SHALLOW_RIVER` | **Sông cạn / Bờ sông** | `4` / `5` / `2–3` | `-10%` *(Lục)* / `0%` *(Thủy)* | Bến lội tự nhiên, ranh giới thủy–bộ. |
-| `5: DEEP_WATER` | **Mặt nước sâu** | Cấm* / Cấm* / `2` | `0%` | Lục quân chỉ đi được khi xuống thuyền vận tải tại `ROAD_PORT`/`DOCK` (`3 MP`, `transport_atk_mult = 0.80`). |
+| `4: SHALLOW_RIVER` | **Sông cạn / Sông vượt** | `4` / `5` / `2–3` *(dừng xuống thuyền)* | `-10%` *(Lục)* / `-30%` *(nếu `is_embarked`)* / `0%` *(Thủy)* | Lục quân lội xuống dừng lượt hóa thuyền vận tải thường (`×0.50` công lên bờ). |
+| `5: DEEP_WATER` | **Mặt nước sâu** | Cấm* / `3` *(đã lên thuyền)* / `2` | `0%` | Lục quân chỉ đi qua khi đã `is_embarked`. |
 | `6: FORT` | **Thành trì / Công sự** | `2` / `3` / Cấm | **`25%`** | Phát vùng `CoC`; kết hợp tốt với công trình `City/Fort`. |
-| `7: ROAD_PORT` | **Đường cái / Bến thuyền** | `1` / `1` / `2` *(Bến)* | `0%` | Hành quân nhanh `1 MP`; ô Bến chuyển đổi Lục quân ↔ Thuyền vận tải (`2 MP`). |
+| `7: ROAD_PORT` | **Đường cái / Bến thuyền** | `1` / `1` / `2` *(Bến)* | `0%` | Hành quân nhanh `1 MP`; `Dock` hiển thị trên mặt sông sát mép bờ. |
 | `8: STAKED_WATER` | **Bãi cọc ngầm lộ diện** | Cấm / Cấm / `4` *(Địch)* · `2` *(Ta)* | `-15%` | Kích hoạt bởi `MapPhase_TideFall`: tàu địch trên/bước vào cọc mất `35% max_hp` xuyên giáp và dính `march_disabled_turns = 2`. |
 | `9: HIGH_MOUNTAIN` | **Núi cao / Vách đá hiểm trở** | Cấm / Cấm / Cấm | `0%` | Địa hình bất khả xâm phạm (`IMPASSABLE`), tạo đèo ải, hẻm núi và sườn chắn chiến thuật tự nhiên. |
 
@@ -92,7 +93,7 @@ Thay vì tách hai hệ thống song song, GDD v4.0 hợp nhất công trình ch
 Khi `enable_fog == true` và đơn vị thực hiện lệnh `March` theo tuyến A*, nếu trên đường đi có ô chứa **quân địch đang ẩn** (khuất sương mù hoặc `is_invisible`):
 1. Đơn vị di chuyển bị chặn **dừng ngay tại ô liền trước** ô địch ẩn.
 2. Đặt **`current_mp = 0`** (vẫn giữ quyền thực hiện hành động chính `Attack`/`CastSkill` nếu muốn).
-3. Quân địch đó **lộ diện**, tính lại `FogDisk` xung quanh vị trí mới và **khóa quyền `1-Step Undo`** cho lệnh di chuyển đó.
+3. Quân địch đó **lộ diện**, tính lại `FogDisk` xung quanh vị trí mới và **khóa quyền `1-Step Undo`** cho lệnh di chuyển đó. *(Ngược lại, đi do thám mở sương mù trống không làm lộ quân địch mới thì vẫn được hoàn tác thoải mái.)*
 
 ### 3. Bỏ Kiểm tra Chặn Đường Bắn Vật lý (`has_line_of_sight`)
 Để tinh gọn luật tác chiến theo cấu trúc *GC Rome* và tránh khó hiểu khi đánh tầm xa/phản kích qua đồi rừng: **v4.0 loại bỏ kiểm tra núi/rừng chắn đường bắn**. Mọi đòn đánh tầm xa (`[min_range, max_range]`) và phản kích đều hợp lệ miễn là mục tiêu đang **lộ sáng (`VISIBLE` và không ẩn thân)** trên bản đồ.
