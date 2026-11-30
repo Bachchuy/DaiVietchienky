@@ -1,0 +1,170 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://ui/campaign/campaign_screen.gd" id="1_camp"]
+[ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://game/battle/map/battle_map.tscn" id="3_bmap"]
+[ext_resource type="Script" path="res://game/battle/battle_camera_controller.gd" id="4_cam"]
+[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_primary.tres" id="5_btnp"]
+[ext_resource type="PackedScene" path="res://ui/common/modal_frame.tscn" id="6_modal"]
+
+[node name="CampaignScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_camp")
+
+[node name="MapLayer" type="Node2D" parent="."]
+
+[node name="BattleMap" parent="MapLayer" instance=ExtResource("3_bmap")]
+
+[node name="CampaignCamera" type="Camera2D" parent="MapLayer"]
+script = ExtResource("4_cam")
+
+[node name="HudLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="TopBanner" type="ColorRect" parent="HudLayer"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 56.0
+grow_horizontal = 2
+color = Color(0.45, 0.08, 0.08, 0.94)
+
+[node name="GoldLine" type="ColorRect" parent="HudLayer/TopBanner"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -3.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.84, 0.66, 0.25, 1)
+
+[node name="HBox" type="HBoxContainer" parent="HudLayer/TopBanner"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 4.0
+offset_right = -14.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+
+[node name="BackButton" type="Button" parent="HudLayer/TopBanner/HBox"]
+custom_minimum_size = Vector2(92, 40)
+layout_mode = 2
+text = "◀ QUAY LẠI"
+
+[node name="TitleLabel" type="Label" parent="HudLayer/TopBanner/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.86, 0.44, 1)
+theme_override_font_sizes/font_size = 24
+text = "CHIẾN DỊCH ĐẠI VIỆT"
+horizontal_alignment = 1
+
+[node name="GoldInfo" type="Label" parent="HudLayer/TopBanner/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.92, 0.72, 1)
+text = "CHƯƠNG I · NĂM 1258"
+
+[node name="StagePinAnchor" type="Control" parent="HudLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 56.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Stage01Button" type="Button" parent="HudLayer/StagePinAnchor"]
+layout_mode = 0
+offset_left = 340.0
+offset_top = 180.0
+offset_right = 564.0
+offset_bottom = 236.0
+theme_override_colors/font_color = Color(1, 0.92, 0.68, 1)
+theme_override_styles/normal = ExtResource("5_btnp")
+text = "⚔ 01 · Bình Lệ Nguyên (1258)"
+
+[node name="Stage02Button" type="Button" parent="HudLayer/StagePinAnchor"]
+layout_mode = 0
+offset_left = 460.0
+offset_top = 268.0
+offset_right = 660.0
+offset_bottom = 316.0
+disabled = true
+text = "🔒 02 · Đông Bộ Đầu (Sắp mở)"
+
+[node name="ChapterSidebar" type="PanelContainer" parent="HudLayer"]
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -286.0
+offset_top = 60.0
+offset_bottom = -4.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="Scroll" type="ScrollContainer" parent="HudLayer/ChapterSidebar"]
+layout_mode = 2
+
+[node name="ChapterVBox" type="VBoxContainer" parent="HudLayer/ChapterSidebar/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Chapter01Button" type="Button" parent="HudLayer/ChapterSidebar/Scroll/ChapterVBox"]
+custom_minimum_size = Vector2(248, 86)
+layout_mode = 2
+theme_override_styles/normal = ExtResource("5_btnp")
+text = "CHƯƠNG I (1258)
+Kháng Nguyên Lần I · Đại Việt"
+
+[node name="Chapter02Button" type="Button" parent="HudLayer/ChapterSidebar/Scroll/ChapterVBox"]
+custom_minimum_size = Vector2(248, 56)
+layout_mode = 2
+disabled = true
+text = "🔒 Chương II · 1285"
+
+[node name="Chapter03Button" type="Button" parent="HudLayer/ChapterSidebar/Scroll/ChapterVBox"]
+custom_minimum_size = Vector2(248, 56)
+layout_mode = 2
+disabled = true
+text = "🔒 Chương III · Bạch Đằng 1288"
+
+[node name="BottomActions" type="HBoxContainer" parent="HudLayer"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -72.0
+offset_right = 440.0
+offset_bottom = -14.0
+grow_vertical = 0
+theme_override_constants/separation = 12
+
+[node name="GeneralsButton" type="Button" parent="HudLayer/BottomActions"]
+custom_minimum_size = Vector2(130, 48)
+layout_mode = 2
+text = "🛡 TƯỚNG LĨNH"
+
+[node name="ArchiveButton" type="Button" parent="HudLayer/BottomActions"]
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+disabled = true
+text = "📜 SỬ SÁCH"
+
+[node name="InfoModal" parent="HudLayer" instance=ExtResource("6_modal")]
+visible = false
+layout_mode = 1

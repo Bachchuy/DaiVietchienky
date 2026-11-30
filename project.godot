@@ -11,9 +11,18 @@ config_version=5
 [application]
 
 config/name="VietNamHistoryStrategy"
-run/main_scene="res://scenes/map_preview.tscn"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
+
+[autoload]
+
+AudioService="*res://autoload/audio_service.gd"
+SceneRouter="*res://autoload/scene_router.gd"
 
 [display]
 

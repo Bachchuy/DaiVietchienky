@@ -2,6 +2,10 @@ class_name BattleUnit
 extends RefCounted
 ## Runtime unit state with Stack Shrink, 6-level EXP progression, and turn flags (GDD v4.0 §3.2 & §4.2).
 
+const GENERAL_MAX_STACKS: int = 5
+## Diminishing-returns HP scaling (% of single_max_hp) by stack count 0..5.
+const STACK_HP_CUMULATIVE_PCT: Array[int] = [0, 100, 180, 250, 310, 360]
+
 var unit_id: int = 0
 var faction_id: int = 1
 var troop_def: TroopDef = null
@@ -62,7 +66,8 @@ func setup(
 	general_def = p_general
 	hex = p_hex
 	facing_dir = -1 if p_facing < 0 else 1
-	max_stacks = troop_def.max_stack if troop_def != null else 3
+	var base_max: int = troop_def.max_stack if troop_def != null else 3
+	max_stacks = maxi(base_max, GENERAL_MAX_STACKS) if general_def != null else base_max
 	num_stacks = clampi(p_stacks, 1, max_stacks)
 	level = 1
 	exp = 0
@@ -77,6 +82,20 @@ func is_alive() -> bool:
 	return cur_hp > 0 and num_stacks > 0
 
 
+static func get_stack_hp_pct(stacks: int) -> int:
+	if stacks <= 0:
+		return 0
+	if stacks < STACK_HP_CUMULATIVE_PCT.size():
+		return STACK_HP_CUMULATIVE_PCT[stacks]
+	return STACK_HP_CUMULATIVE_PCT[5] + (stacks - 5) * 50
+
+
+static func calc_total_max_hp(p_single_hp: int, stacks: int) -> int:
+	if stacks <= 0:
+		return 0
+	return maxi(1, pct_round(maxi(1, p_single_hp), get_stack_hp_pct(stacks)))
+
+
 func recalculate_max_hp(level_table: UnitLevelTableDef = null) -> void:
 	var base_hp: int = troop_def.base_hp if troop_def != null else 100
 	var add_hp: int = 0
@@ -87,7 +106,7 @@ func recalculate_max_hp(level_table: UnitLevelTableDef = null) -> void:
 	var hp_0: int = pct_round(base_hp, hp_scale) + add_hp + tech_hp
 	var gen_hp_pct: int = general_def.general_hp_pct if general_def != null else 0
 	single_max_hp = maxi(1, hp_0 + pct_round(hp_0, gen_hp_pct))
-	total_max_hp = maxi(1, num_stacks) * single_max_hp
+	total_max_hp = calc_total_max_hp(single_max_hp, num_stacks) if num_stacks > 0 else 0
 
 
 func apply_damage(dmg: int) -> Dictionary:
@@ -102,11 +121,26 @@ func apply_damage(dmg: int) -> Dictionary:
 		total_max_hp = 0
 		return {"damage_taken": taken, "stacks_lost": old_stacks, "killed": true}
 
-	var new_stacks: int = clampi(int((cur_hp + single_max_hp - 1) / single_max_hp), 1, old_stacks)
+	var new_stacks: int = old_stacks
+	for s: int in range(1, old_stacks + 1):
+		if cur_hp <= calc_total_max_hp(single_max_hp, s):
+			new_stacks = s
+			break
 	if new_stacks < old_stacks:
 		num_stacks = new_stacks
-		total_max_hp = num_stacks * single_max_hp
+		total_max_hp = calc_total_max_hp(single_max_hp, num_stacks)
 	return {"damage_taken": taken, "stacks_lost": old_stacks - num_stacks, "killed": false}
+
+
+func add_stack() -> int:
+	if not is_alive() or num_stacks >= max_stacks:
+		return 0
+	var old_total: int = total_max_hp
+	num_stacks = mini(max_stacks, num_stacks + 1)
+	total_max_hp = calc_total_max_hp(single_max_hp, num_stacks)
+	var gained: int = maxi(1, total_max_hp - old_total)
+	cur_hp = mini(total_max_hp, cur_hp + gained)
+	return gained
 
 
 func heal_hp(amount: int) -> int:
@@ -128,8 +162,11 @@ func get_eff_pct() -> int:
 	if not is_alive():
 		return 0
 	if troop_def != null and troop_def.has_feature("ignore_hp_decay"):
-		return clampi(num_stacks * 100, 1, 300)
-	return clampi(int((cur_hp * 100) / maxi(1, single_max_hp)), 1, 300)
+		return clampi(num_stacks * 100, 1, 500)
+	var prev_cap: int = calc_total_max_hp(single_max_hp, num_stacks - 1)
+	var curr_cap: int = calc_total_max_hp(single_max_hp, num_stacks)
+	var top_pct: int = clampi(int(((cur_hp - prev_cap) * 100) / maxi(1, curr_cap - prev_cap)), 0, 100)
+	return clampi((num_stacks - 1) * 100 + top_pct, 1, 500)
 
 
 func gain_exp(raw_exp: int, level_table: UnitLevelTableDef) -> Dictionary:
@@ -143,12 +180,10 @@ func gain_exp(raw_exp: int, level_table: UnitLevelTableDef) -> Dictionary:
 			var need: int = level_table.get_need_exp(level + 1, troop_def.command_branch)
 			if need <= 0 or exp < need:
 				break
-			var prev_step: UnitLevelStepDef = level_table.get_step(level)
+			var old_total: int = total_max_hp
 			level += 1
-			var next_step: UnitLevelStepDef = level_table.get_step(level)
-			var delta_add_hp: int = (next_step.add_hp if next_step != null else 0) - (prev_step.add_hp if prev_step != null else 0)
 			recalculate_max_hp(level_table)
-			cur_hp = mini(total_max_hp, cur_hp + maxi(0, delta_add_hp) * maxi(1, num_stacks))
+			cur_hp = mini(total_max_hp, cur_hp + maxi(0, total_max_hp - old_total))
 	return {"exp_gained": gained, "levels_gained": level - old_level, "new_level": level}
 
 

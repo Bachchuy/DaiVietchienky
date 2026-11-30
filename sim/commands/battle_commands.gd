@@ -7,10 +7,12 @@ class MarchCommand extends BattleCommand:
 	var unit_id: int = 0
 	var dest_hex: Vector2i = Vector2i.ZERO
 	var _undoable: bool = false
+	var _auto_waited: bool = false
 	var _from_hex: Vector2i = Vector2i.ZERO
 	var _prev_mp: int = 0
 	var _prev_has_moved: bool = false
 	var _prev_facing: int = 1
+	var _prev_is_embarked: bool = false
 
 	func _init(p_faction: int = 1, p_unit_id: int = 0, p_dest: Vector2i = Vector2i.ZERO) -> void:
 		command_type = &"march"
@@ -51,6 +53,8 @@ class MarchCommand extends BattleCommand:
 		_prev_mp = u.current_mp
 		_prev_has_moved = u.has_moved
 		_prev_facing = u.facing_dir
+		_prev_is_embarked = u.is_embarked
+		var enemies_before: Dictionary = _collect_visible_enemy_ids(ctx, u.faction_id, allies)
 
 		var planned: Array[Vector2i] = ctx.navigator.find_tactical_path(ctx.map_state, presence, dest_hex, u.current_mp, allies)
 		var march_res: Dictionary = ctx.navigator.resolve_march_path(ctx.map_state, presence, planned, u.current_mp, allies)
@@ -60,9 +64,19 @@ class MarchCommand extends BattleCommand:
 		u.hex = final_hex
 		u.current_mp = int(march_res["remaining_mp"])
 		u.has_moved = true
+		if u.troop_def != null and u.troop_def.domain != TroopDef.Domain.NAVAL:
+			var t_land: int = ctx.map_state.get_terrain(final_hex)
+			u.is_embarked = (t_land == BattleMapState.TerrainType.SHALLOW_RIVER or t_land == BattleMapState.TerrainType.DEEP_WATER or t_land == BattleMapState.TerrainType.STAKED_WATER)
 		ctx.sync_unit_presence(u)
 
 		var newly_visible: Array[Vector2i] = ctx.map_state.recompute_fog(u.faction_id, allies)
+		var enemies_after: Dictionary = _collect_visible_enemy_ids(ctx, u.faction_id, allies)
+		var revealed_new_enemy: bool = false
+		for eid_v: Variant in enemies_after.keys():
+			if not enemies_before.has(eid_v):
+				revealed_new_enemy = true
+				break
+
 		var captured: bool = false
 		var fac: BattleMapState.FacilityInstance = ctx.map_state.get_facility_at(final_hex)
 		if fac != null and ctx.map_state.can_capture_facility(fac, ctx.map_state.get_unit(u.unit_id)):
@@ -76,31 +90,48 @@ class MarchCommand extends BattleCommand:
 			(not u.has_acted)
 			and (not u.has_used_undo_this_turn)
 			and (not ambushed)
-			and newly_visible.is_empty()
+			and (not revealed_new_enemy)
 			and (not entered_zoc)
 			and (not captured)
 		)
 		return {
-			"ok": true, "from_hex": _from_hex, "final_hex": final_hex,
+			"ok": true, "unit_id": unit_id, "from_hex": _from_hex, "final_hex": final_hex,
 			"actual_path": march_res["actual_path"], "ambushed": ambushed,
 			"ambusher_unit_id": int(march_res["ambusher_unit_id"]),
 			"entered_zoc": entered_zoc, "captured_facility": captured,
+			"revealed_new_enemy": revealed_new_enemy,
 			"newly_visible_count": newly_visible.size(), "can_undo": _undoable,
 		}
 
+
+	static func _collect_visible_enemy_ids(ctx: BattleContext, faction_id: int, allies: Array[int]) -> Dictionary:
+		var vis: Dictionary = {}
+		for other: BattleUnit in ctx.get_all_units():
+			if other == null or not other.is_alive():
+				continue
+			if other.faction_id == faction_id or allies.has(other.faction_id):
+				continue
+			var op: BattleMapState.MapUnitPresence = ctx.map_state.get_unit(other.unit_id)
+			if ctx.map_state.is_unit_visible_to(op, faction_id, allies):
+				vis[other.unit_id] = true
+		return vis
+
 	func undo(ctx: BattleContext) -> Dictionary:
 		var u: BattleUnit = ctx.get_unit(unit_id)
-		if not _undoable or u == null or u.has_acted or u.has_used_undo_this_turn:
+		if not _undoable or u == null or (u.has_acted and not _auto_waited) or u.has_used_undo_this_turn:
 			return {"ok": false, "reason": "March cannot be undone"}
 		u.hex = _from_hex
 		u.current_mp = _prev_mp
 		u.has_moved = _prev_has_moved
+		u.has_acted = false
 		u.facing_dir = _prev_facing
+		u.is_embarked = _prev_is_embarked
 		u.has_used_undo_this_turn = true
 		_undoable = false
+		_auto_waited = false
 		ctx.sync_unit_presence(u)
 		ctx.map_state.recompute_fog(u.faction_id, ctx.get_allied_factions(u.faction_id))
-		return {"ok": true, "restored_hex": _from_hex}
+		return {"ok": true, "unit_id": unit_id, "restored_hex": _from_hex}
 
 	func to_dict() -> Dictionary:
 		return {"type": "march", "faction_id": actor_faction_id, "unit_id": unit_id, "dest": [dest_hex.x, dest_hex.y]}
@@ -164,6 +195,7 @@ class AttackCommand extends BattleCommand:
 		var result: Dictionary = CombatResolver.resolve_attack(
 			u, def, target_hex, ctx.map_state, ctx.get_all_units(), ctx.registry, ctx.combat_rng, opts
 		)
+		var prev_lv: int = u.level
 		u.has_acted = true
 		u.current_mp = 0
 		ctx.sync_unit_presence(u)
@@ -176,6 +208,10 @@ class AttackCommand extends BattleCommand:
 
 		ctx.map_state.recompute_fog(u.faction_id, allies)
 		result["ok"] = true
+		result["attacker_id"] = unit_id
+		result["defender_id"] = def.unit_id if def != null else 0
+		result["target_hex"] = target_hex
+		result["attacker_leveled_up"] = u.level > prev_lv
 		ctx.combat_log.append({"round": ctx.current_round, "attacker": unit_id, "target_hex": [target_hex.x, target_hex.y], "damage": int(result["damage_to_defender"]), "building_damage": int(result["building_damage"])})
 		return result
 
@@ -233,11 +269,13 @@ class CastSkillCommand extends BattleCommand:
 
 class WaitCommand extends BattleCommand:
 	var unit_id: int = 0
+	var is_auto_wait: bool = false
 
-	func _init(p_faction: int = 1, p_unit_id: int = 0) -> void:
+	func _init(p_faction: int = 1, p_unit_id: int = 0, p_auto: bool = false) -> void:
 		command_type = &"wait"
 		actor_faction_id = p_faction
 		unit_id = p_unit_id
+		is_auto_wait = p_auto
 
 	func validate(ctx: BattleContext) -> Dictionary:
 		var u: BattleUnit = ctx.get_unit(unit_id) if ctx != null else null
@@ -255,7 +293,7 @@ class WaitCommand extends BattleCommand:
 		return {"ok": true}
 
 	func to_dict() -> Dictionary:
-		return {"type": "wait", "faction_id": actor_faction_id, "unit_id": unit_id}
+		return {"type": "wait", "faction_id": actor_faction_id, "unit_id": unit_id, "auto": is_auto_wait}
 
 
 class EndTurnCommand extends BattleCommand:
@@ -287,8 +325,22 @@ static func from_dict(d: Dictionary) -> BattleCommand:
 			var st_arr: Array = d.get("target", [0, 0]) as Array
 			return CastSkillCommand.new(fid, int(d.get("unit_id", 0)), Vector2i(int(st_arr[0]), int(st_arr[1])))
 		"wait":
-			return WaitCommand.new(fid, int(d.get("unit_id", 0)))
+			return WaitCommand.new(fid, int(d.get("unit_id", 0)), bool(d.get("auto", false)))
 		"end_turn":
 			return EndTurnCommand.new(fid)
+		"recruit":
+			var hx_arr: Array = d.get("hex", [0, 0]) as Array
+			return BattleEconomyCommands.RecruitCommand.new(fid, Vector2i(int(hx_arr[0]), int(hx_arr[1])), int(d.get("troop_id", 0)), int(d.get("num_stacks", 1)))
+		"replenish":
+			return BattleEconomyCommands.ReplenishCommand.new(fid, int(d.get("unit_id", 0)))
+		"upgrade_city":
+			var ucx: Array = d.get("hex", [0, 0]) as Array
+			return BattleEconomyCommands.UpgradeCityCommand.new(fid, Vector2i(int(ucx[0]), int(ucx[1])))
+		"build_district":
+			var bdx: Array = d.get("hex", [0, 0]) as Array
+			return BattleEconomyCommands.BuildDistrictCommand.new(fid, Vector2i(int(bdx[0]), int(bdx[1])), int(d.get("district", 0)))
+		"build_sub":
+			var bsx: Array = d.get("hex", [0, 0]) as Array
+			return BattleEconomyCommands.BuildSubBuildingCommand.new(fid, Vector2i(int(bsx[0]), int(bsx[1])), int(d.get("district", 0)), int(d.get("sub", 0)))
 		_:
 			return null

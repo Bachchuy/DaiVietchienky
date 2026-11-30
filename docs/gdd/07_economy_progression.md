@@ -28,9 +28,10 @@ Kinh tế đóng vai trò đòn bẩy hậu cần tác chiến trực tiếp tr�
   2. Giảm `25%` sát thương đầu ra (`m_starvation = 0.75`).
   3. Khóa hồi phục HP (`0 HP` từ mọi nguồn).
 
-### 3. Bổ sung Quân (`Replenish`) & Các Lệnh Kinh tế
-* **Lệnh Bổ sung cờ (`Replenish` — mới ở v4.0):** Khi một đạo quân bị rụng cờ (`num_stacks < original_max_stack`) đang đứng trên công trình quân sự phe mình (`City / Fort / Camp / Dock` còn `building_hp > 0`), người chơi có thể tiêu tốn `Coin + Food` (tỷ lệ theo giá chiêu mộ `1` cờ) để khôi phục **`+1` cờ** và cộng thêm `single_max_hp` vào cả `total_max_hp` lẫn `cur_hp`.
-* **Công trình Dân sự (`max_hp = 0` trong `FacilityDef`):** Nông điền (`80/140/200 Food`), Chợ (`60/100/150 Coin`), Mỏ (`30 Coin, 25/50 Tech`), Thái Học (`40 Tech, 15 Mana`), Đền miếu (`25/40 Mana`), Kho lương (`giảm 50% cướp bóc M_granary = 0.50`).
+### 3. Xây dựng 5 Khu vực trong Thành, Tuyển quân & Bổ sung Cờ (`Replenish`)
+* **Xây dựng trong từng Thành (`City / Fort / Camp / Dock`):** Mỗi công trình quân sự sinh sẵn **`Coin` (tăng thêm `+15 Coin/lượt` mỗi cấp Thành `Lv1..Lv5`)** và có **5 Khu vực phát triển** (*Thương Nghiệp, Công Nghiệp, Doanh Trại, Dân Cư, Phòng Thủ*), mỗi khu kèm **2 công trình phụ** (Thư viện, Xưởng đúc, Mỏ đá, Đấu trường, Chuồng ngựa, Trường bắn, Sở thuế, Kho lương, Thành lũy, Miếu thờ) giúp tăng `Coin/Food/Tech`, buff máu/giảm giá chiêu mộ theo binh chủng và tăng công/giảm thương phòng thủ thành.
+* **Tuyển quân & Bổ sung cờ (`+1 ĐỘI` — `Replenish`):** Bấm chọn Thành nào sẽ tuyển quân tại đúng Thành đó (`Recruit`). Khi đạo quân đứng tại Thành phe mình (`num_stacks < max_stacks`), có thể bấm `+1 ĐỘI` để khôi phục/tăng thêm `1` cờ (tối đa `3` cờ cho lính thường, **`5` cờ** nếu có Tướng chỉ huy).
+* **Công trình Dân sự phụ trợ (`FacilityDef`):** Nông điền, Chợ, Mỏ, Thái Học, Đền miếu, Kho lương.
 * **Cướp lương (`RobAreaIncome`):** $\text{Loot}(R) = \text{round\_half\_up}(\text{Income}(R) \times \min(\text{turns\_unrobbed}, 3) \times \text{plunder\_rate} \times M_{\text{granary}})$, trong đó `plunder_rate` mặc định `0.80` (`1.00` cho Khinh kỵ / `raider`).
 * **Giao thương (`TradeCommand`):** Mua lương tại Chợ không làm mất lượt đơn vị quân.
 

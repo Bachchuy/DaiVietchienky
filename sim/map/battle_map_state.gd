@@ -36,6 +36,8 @@ class FacilityInstance extends RefCounted:
 	var capturable_by_land: bool = true
 	var capturable_by_naval: bool = false
 	var is_objective: bool = false
+	var city_level: int = 1
+	var building_slots: Array[Dictionary] = [{"lvl": 0, "s0": false, "s1": false}, {"lvl": 0, "s0": false, "s1": false}, {"lvl": 0, "s0": false, "s1": false}, {"lvl": 0, "s0": false, "s1": false}, {"lvl": 0, "s0": false, "s1": false}]
 
 	func has_active_wall() -> bool:
 		return is_military and max_hp > 0 and building_hp > 0
@@ -154,10 +156,10 @@ func set_terrain(hex: Vector2i, terrain: int) -> void:
 	if _terrains.has(hex):
 		_terrains[hex] = terrain
 
+static func is_water_terrain(t: int) -> bool: return t == TerrainType.SHALLOW_RIVER or t == TerrainType.DEEP_WATER or t == TerrainType.STAKED_WATER
+
 static func get_terrain_reduction_pct(terrain: int, domain: int = TroopDef.Domain.LAND) -> int:
-	if terrain == TerrainType.SHALLOW_RIVER:
-		return 0 if domain == TroopDef.Domain.NAVAL else -10
-	return int(TERRAIN_REDUCTION_PCT.get(terrain, 0))
+	return (0 if domain == TroopDef.Domain.NAVAL else -10) if terrain == TerrainType.SHALLOW_RIVER else int(TERRAIN_REDUCTION_PCT.get(terrain, 0))
 
 
 static func get_base_move_cost(
@@ -175,9 +177,9 @@ static func get_base_move_cost(
 			TerrainType.DEEP_WATER, TerrainType.ROAD_PORT: return 2
 			TerrainType.STAKED_WATER: return 2 if is_friendly_stakes else 4
 			_: return IMPASSABLE
-	if is_embarked:
-		if terrain == TerrainType.DEEP_WATER: return 3
-		return 2 if terrain == TerrainType.ROAD_PORT else IMPASSABLE
+	if is_embarked and (terrain == TerrainType.DEEP_WATER or terrain == TerrainType.SHALLOW_RIVER or terrain == TerrainType.STAKED_WATER or terrain == TerrainType.ROAD_PORT):
+		if terrain == TerrainType.STAKED_WATER: return 2 if is_friendly_stakes else 4
+		return 2 if terrain == TerrainType.ROAD_PORT else 3
 	if troop_def.command_branch == TroopDef.CommandBranch.CAVALRY or troop_def.command_branch == TroopDef.CommandBranch.SIEGE:
 		return int(CAV_MOVE_COSTS.get(terrain, IMPASSABLE))
 	if terrain == TerrainType.SHALLOW_RIVER and troop_def.domain == TroopDef.Domain.AMPHIBIOUS:

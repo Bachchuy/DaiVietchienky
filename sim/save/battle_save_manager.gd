@@ -105,10 +105,15 @@ func serialize_battle_context(ctx: BattleContext) -> Dictionary:
 
 	var fac_states: Array[Dictionary] = []
 	for fac: BattleMapState.FacilityInstance in ctx.map_state.get_all_facilities():
+		var slots_out: Array[Dictionary] = []
+		for sl: Dictionary in fac.building_slots:
+			slots_out.append({"lvl": int(sl.get("lvl", 0)), "s0": bool(sl.get("s0", false)), "s1": bool(sl.get("s1", false))})
 		fac_states.append({
 			"facility_instance_id": str(fac.facility_instance_id),
 			"owner_faction_id": fac.owner_faction_id,
 			"building_hp": fac.building_hp,
+			"city_level": fac.city_level,
+			"building_slots": slots_out,
 		})
 
 	var unit_states: Array[Dictionary] = []
@@ -120,7 +125,7 @@ func serialize_battle_context(ctx: BattleContext) -> Dictionary:
 			"general_id": u.general_def.general_id if u.general_def != null else 0,
 			"q": u.hex.x, "r": u.hex.y, "facing_dir": u.facing_dir,
 			"num_stacks": u.num_stacks, "cur_hp": u.cur_hp, "total_max_hp": u.total_max_hp,
-			"exp": u.exp, "level": u.level, "current_mp": u.current_mp,
+			"hp_scale": u.hp_scale, "exp": u.exp, "level": u.level, "current_mp": u.current_mp,
 			"has_moved": u.has_moved, "has_acted": u.has_acted,
 			"has_used_undo_this_turn": u.has_used_undo_this_turn,
 			"skill_cooldown_remaining": u.skill_cooldown_remaining,
@@ -142,9 +147,23 @@ func serialize_battle_context(ctx: BattleContext) -> Dictionary:
 		"ai_rng_seed": ctx.ai_rng.initial_seed, "ai_rng_state": ctx.ai_rng.get_state_str(),
 		"triggered_event_ids": evts, "hex_cell_states": hex_cells, "fog_state": fog_out,
 		"facility_states": fac_states, "unit_states": unit_states,
+		"faction_economies": _export_faction_economies(ctx),
 		"command_history": ctx.command_history.duplicate(true),
 		"combat_log": ctx.combat_log.duplicate(true),
 	}
+
+
+func _export_faction_economies(ctx: BattleContext) -> Dictionary:
+	var out: Dictionary = {}
+	for fid_v: Variant in ctx.factions.keys():
+		var fd: Dictionary = ctx.factions[fid_v] as Dictionary
+		out[str(fid_v)] = {
+			"coin": int(fd.get("coin", 0)),
+			"food": int(fd.get("food", 0)),
+			"tech": int(fd.get("tech", 0)),
+			"mana": int(fd.get("mana", 0)),
+		}
+	return out
 
 
 func deserialize_into_context(data: Dictionary, ctx: BattleContext, registry: DataRegistry) -> bool:
@@ -202,6 +221,23 @@ func deserialize_into_context(data: Dictionary, ctx: BattleContext, registry: Da
 		if fac != null:
 			fac.owner_faction_id = int(fd["owner_faction_id"])
 			fac.building_hp = int(fd["building_hp"])
+			fac.city_level = maxi(1, int(fd.get("city_level", 1)))
+			if fd.has("building_slots"):
+				fac.building_slots.clear()
+				for sr: Variant in (fd["building_slots"] as Array):
+					var sd: Dictionary = sr as Dictionary
+					fac.building_slots.append({"lvl": int(sd.get("lvl", 0)), "s0": bool(sd.get("s0", false)), "s1": bool(sd.get("s1", false))})
+
+	var eco_in: Dictionary = data.get("faction_economies", {}) as Dictionary
+	for fid_str: Variant in eco_in.keys():
+		var fid: int = int(str(fid_str))
+		if ctx.factions.has(fid):
+			var ed: Dictionary = eco_in[fid_str] as Dictionary
+			var target_fd: Dictionary = ctx.factions[fid] as Dictionary
+			target_fd["coin"] = int(ed.get("coin", target_fd.get("coin", 0)))
+			target_fd["food"] = int(ed.get("food", target_fd.get("food", 0)))
+			target_fd["tech"] = int(ed.get("tech", target_fd.get("tech", 0)))
+			target_fd["mana"] = int(ed.get("mana", target_fd.get("mana", 0)))
 
 	ctx.units_by_id.clear()
 	ctx.units_order.clear()
@@ -213,6 +249,7 @@ func deserialize_into_context(data: Dictionary, ctx: BattleContext, registry: Da
 		u.setup(int(ud["unit_id"]), int(ud["faction_id"]), tr, Vector2i(int(ud["q"]), int(ud["r"])), maxi(1, int(ud["num_stacks"])), gen, registry.unit_level_table, int(ud.get("facing_dir", 1)))
 		u.level = int(ud.get("level", 1))
 		u.exp = int(ud.get("exp", 0))
+		u.hp_scale = int(ud.get("hp_scale", 100))
 		u.num_stacks = int(ud.get("num_stacks", 0))
 		u.recalculate_max_hp(registry.unit_level_table)
 		u.total_max_hp = int(ud.get("total_max_hp", u.total_max_hp))

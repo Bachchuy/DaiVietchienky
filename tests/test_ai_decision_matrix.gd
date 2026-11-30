@@ -15,9 +15,9 @@ func test_ai_visible_map_view_zero_map_hack() -> void:
 	var ctrl := BattleGameController.new()
 	ctrl.start_battle(stage, reg, 303)
 
-	# Hide enemy player unit 104 inside forest with stealth far from faction 2 vision
+	# Hide enemy player unit 104 inside eastern forest with stealth far from faction 2 vision
 	var u104: BattleUnit = ctrl.ctx.get_unit(104)
-	var forest_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(5, 2))
+	var forest_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(10, 6))
 	ctrl.ctx.map_state.set_terrain(forest_hex, BattleMapState.TerrainType.FOREST)
 	u104.hex = forest_hex
 	u104.combat_state.is_invisible = true
@@ -49,10 +49,11 @@ func test_ai_evaluators_kill_securing_capture_and_archetype() -> void:
 	ctrl.start_battle(stage, reg, 505)
 	ctrl.submit_command(BattleCommands.EndTurnCommand.new(1))
 
-	# Move u103 near enemy u203 at 1 HP so KillSecuring evaluator favors attack on u103
+	# Move u103 near enemy u203 (3,1) at (4,1) with 5 HP so KillSecuring evaluator favors attack on u103
 	var u203: BattleUnit = ctrl.ctx.get_unit(203)
 	var u103: BattleUnit = ctrl.ctx.get_unit(103)
-	var adj: Vector2i = HexMath.odd_r_to_axial(Vector2i(7, 3))
+	var adj: Vector2i = HexMath.odd_r_to_axial(Vector2i(4, 1))
+	ctrl.ctx.map_state.set_terrain(adj, BattleMapState.TerrainType.PLAINS)
 	u103.hex = adj
 	u103.apply_damage(u103.cur_hp - 5)
 	ctrl.ctx.sync_unit_presence(u103)
@@ -116,17 +117,22 @@ func test_ai_ambush_interception_stops_move_attack() -> void:
 	ctrl.start_battle(stage, reg, 909)
 	ctrl.submit_command(BattleCommands.EndTurnCommand.new(1))
 
-	# Move u203 to (9,3) so no faction-2 unit starts adjacent to forest ambush hex (7,3)
+	# Move u203 to isolated SE lane (15,10) so no faction-2 unit starts near forest ambush hex (13,10)
 	var u203: BattleUnit = ctrl.ctx.get_unit(203)
-	var start_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(9, 3))
-	var step1_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(8, 3))
-	var ambush_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(7, 3))
-	var dest_beyond: Vector2i = HexMath.odd_r_to_axial(Vector2i(6, 3))
+	var start_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(15, 10))
+	var step1_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(14, 10))
+	var ambush_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(13, 10))
+	var dest_beyond: Vector2i = HexMath.odd_r_to_axial(Vector2i(12, 10))
 	u203.hex = start_hex
 	ctrl.ctx.sync_unit_presence(u203)
+	ctrl.ctx.map_state.set_terrain(start_hex, BattleMapState.TerrainType.PLAINS)
 	ctrl.ctx.map_state.set_terrain(step1_hex, BattleMapState.TerrainType.PLAINS)
 	ctrl.ctx.map_state.set_terrain(ambush_hex, BattleMapState.TerrainType.FOREST)
 	ctrl.ctx.map_state.set_terrain(dest_beyond, BattleMapState.TerrainType.PLAINS)
+	for ny: int in [9, 11]:
+		for nx: int in [12, 13, 14, 15]:
+			ctrl.ctx.map_state.set_terrain(HexMath.odd_r_to_axial(Vector2i(nx, ny)), BattleMapState.TerrainType.HIGH_MOUNTAIN)
+	ctrl.ctx.navigator.sync_graph(ctrl.ctx.map_state)
 
 	var u104: BattleUnit = ctrl.ctx.get_unit(104)
 	u104.hex = ambush_hex

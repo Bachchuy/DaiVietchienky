@@ -8,4 +8,5 @@ extends Resource
 @export var ai_archetype_id: StringName = &""
 @export var start_coin: int = 0
 @export var start_food: int = 0
+@export var start_tech: int = 0
 @export var start_mana: int = 0

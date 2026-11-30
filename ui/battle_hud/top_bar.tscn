@@ -1,0 +1,98 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/battle_hud/top_bar.gd" id="1_top"]
+[ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
+
+[node name="TopBar" type="Control"]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 132.0
+grow_horizontal = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_top")
+
+[node name="LeftRow" type="HBoxContainer" parent="."]
+layout_mode = 1
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 880.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="FactionPill" type="PanelContainer" parent="LeftRow"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="FactionLabel" type="Label" parent="LeftRow/FactionPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.44, 1)
+text = "Đại Việt"
+
+[node name="RoundPill" type="PanelContainer" parent="LeftRow"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RoundLabel" type="Label" parent="LeftRow/RoundPill"]
+layout_mode = 2
+text = "⌛ 01/10"
+
+[node name="EconomyBox" type="HBoxContainer" parent="LeftRow"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="CoinLabel" type="Label" parent="LeftRow/EconomyBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.36, 1)
+text = "🪙 0"
+
+[node name="FoodLabel" type="Label" parent="LeftRow/EconomyBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.96, 0.56, 1)
+text = "🌾 0"
+
+[node name="TechLabel" type="Label" parent="LeftRow/EconomyBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.88, 1, 1)
+text = "⚙ 0"
+
+[node name="ObjectivePill" type="PanelContainer" parent="LeftRow"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ObjectiveLabel" type="Label" parent="LeftRow/ObjectivePill"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "⚔ Bình Lệ Nguyên 1258"
+
+[node name="RightStack" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -78.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = 148.0
+grow_horizontal = 0
+theme_override_constants/separation = 10
+
+[node name="PauseButton" type="Button" parent="RightStack"]
+custom_minimum_size = Vector2(62, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+tooltip_text = "Tạm dừng"
+text = "⏸"
+
+[node name="FastAiButton" type="Button" parent="RightStack"]
+custom_minimum_size = Vector2(62, 58)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+toggle_mode = true
+tooltip_text = "Bật/tắt AI chạy nhanh"
+text = "⚡
+TẮT"

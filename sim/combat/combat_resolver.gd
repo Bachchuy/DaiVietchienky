@@ -49,9 +49,13 @@ static func calc_effective_attack_range(
 	var m_def: MoraleLevelDef = _morale_row(unit, registry)
 	var morale_atk_rate: int = m_def.attack_rate if m_def != null else 100
 
-	var f: float = (float(str_rate + gen_str_bonus) / 100.0) * (float(morale_atk_rate) / 100.0) * (1.0 + float(aura_atk_pct) / 100.0)
+	var fac_here: BattleMapState.FacilityInstance = map.get_facility_at(unit.hex) if map != null else null
+	var gar_atk_pct: int = 0
+	if fac_here != null and fac_here.owner_faction_id == unit.faction_id and fac_here.building_slots.size() > 4:
+		gar_atk_pct = int(fac_here.building_slots[4].get("lvl", 0)) * 5
+	var f: float = (float(str_rate + gen_str_bonus) / 100.0) * (float(morale_atk_rate) / 100.0) * (1.0 + float(aura_atk_pct + gar_atk_pct) / 100.0)
 	var terrain: int = map.get_terrain(unit.hex) if map != null else BattleMapState.TerrainType.PLAINS
-	var transport_mult: float = 0.80 if (unit.is_embarked and terrain == BattleMapState.TerrainType.DEEP_WATER) else 1.0
+	var transport_mult: float = 0.50 if (unit.is_embarked and tr.domain != TroopDef.Domain.NAVAL and BattleMapState.is_water_terrain(terrain)) else 1.0
 	var cmd_mult: float = unit.general_def.get_branch_mult(tr.command_branch) if unit.general_def != null else 1.0
 
 	var terrain_atk: float = 1.0
@@ -90,8 +94,55 @@ static func calc_effective_defense(unit: BattleUnit, map: BattleMapState, regist
 	var morale_def_pct: int = m_def.morale_def_pct if m_def != null else 0
 	var terrain: int = map.get_terrain(unit.hex) if map != null else BattleMapState.TerrainType.PLAINS
 	var has_fond: bool = (unit.troop_def.fond_terrain == terrain) or (unit.general_def != null and unit.general_def.fond_terrain == terrain)
-	var def_pct_bonus: int = morale_def_pct + (15 if has_fond else 0) + unit.passive_def_pct
+	var stack_def_pct: int = maxi(0, unit.num_stacks - 1) * 5
+	var def_pct_bonus: int = morale_def_pct + (15 if has_fond else 0) + stack_def_pct + unit.passive_def_pct
 	return maxi(0, d_0 + BattleUnit.pct_round(d_0, def_pct_bonus))
+
+
+static func calc_situational_damage_mult(
+		attacker: BattleUnit,
+		defender: BattleUnit,
+		target_hex: Vector2i,
+		map: BattleMapState
+) -> Dictionary:
+	var res: Dictionary = {"dmg_mult": 1.0, "override_terrain_red": false, "terrain_red": 0, "allow_flank": true}
+	if attacker == null or attacker.troop_def == null:
+		return res
+	var atk_tr: TroopDef = attacker.troop_def
+	var dist: int = HexMath.hex_distance(attacker.hex, target_hex)
+	if atk_tr.command_branch == TroopDef.CommandBranch.ARCHERY and dist == 1:
+		res["dmg_mult"] = float(res["dmg_mult"]) * 1.10
+
+	var atk_naval: bool = atk_tr.domain == TroopDef.Domain.NAVAL
+	var atk_embarked: bool = attacker.is_embarked and not atk_naval
+	var atk_on_land: bool = not atk_embarked and not atk_naval
+	var def_naval: bool = defender != null and defender.troop_def != null and defender.troop_def.domain == TroopDef.Domain.NAVAL
+	var def_embarked: bool = defender != null and defender.troop_def != null and defender.is_embarked and not def_naval
+	var def_on_land: bool = defender != null and defender.troop_def != null and not def_embarked and not def_naval
+
+	if atk_embarked:
+		res["allow_flank"] = false
+		if def_embarked:
+			res["dmg_mult"] = float(res["dmg_mult"]) * 1.20
+			res["override_terrain_red"] = true
+			res["terrain_red"] = 0
+		elif def_naval:
+			res["dmg_mult"] = float(res["dmg_mult"]) * 0.90
+	elif atk_naval:
+		if def_on_land:
+			res["dmg_mult"] = float(res["dmg_mult"]) * 0.85
+		elif def_embarked:
+			res["dmg_mult"] = float(res["dmg_mult"]) * 1.35
+			res["override_terrain_red"] = true
+			res["terrain_red"] = 0
+	elif atk_on_land:
+		if def_embarked:
+			res["dmg_mult"] = float(res["dmg_mult"]) * 1.30
+			res["override_terrain_red"] = true
+			res["terrain_red"] = 0
+		elif def_naval and (atk_tr.attack_mode == 1 or atk_tr.attack_mode == 2):
+			res["dmg_mult"] = float(res["dmg_mult"]) * 0.75
+	return res
 
 
 static func calc_crit_rate(attacker: BattleUnit, registry: DataRegistry, crit_rate_bonus: int = 0) -> int:
@@ -211,7 +262,8 @@ static func resolve_attack(
 
 	var crit_rate: int = calc_crit_rate(attacker, registry, int(options.get("crit_rate_bonus", 0)))
 	var is_crit: bool = bool(options["forced_crit"]) if options.has("forced_crit") else (rng != null and rng.roll_percent(crit_rate))
-	var is_flank: bool = defender != null and MoraleEngine.is_flanking_attack(attacker, defender, all_units, allies)
+	var sit: Dictionary = calc_situational_damage_mult(attacker, defender, target_hex, map)
+	var is_flank: bool = bool(sit["allow_flank"]) and defender != null and MoraleEngine.is_flanking_attack(attacker, defender, all_units, allies)
 	res["is_crit"] = is_crit
 	res["is_flank"] = is_flank
 
@@ -223,21 +275,27 @@ static func resolve_attack(
 		int(options.get("damage_deepen", 0)) + int(atk_aura.get("deepen_pct", 0)),
 		int(options.get("damage_resist", 0)) + int(def_aura.get("resist_pct", 0))
 	)
+	var atk_dmg_mult: float = float(sit["dmg_mult"])
 
+	var pre_blocked: bool = attacker.troop_def.has_feature("no_retaliation") or (map != null and attacker.troop_def.has_feature("ambush_forest") and map.get_terrain(attacker.hex) == BattleMapState.TerrainType.FOREST)
 	var morale_events: Array[Dictionary] = []
 	if attacker.combat_state.is_invisible:
 		attacker.combat_state.is_invisible = false
 
+	var wonder_red: int = 0
+	if has_mil_fac and fac.building_slots.size() > 4 and bool(fac.building_slots[4].get("s0", false)):
+		wonder_red = 10
 	if defender != null and defender.is_alive() and defender.troop_def != null:
 		var def_val: int = calc_effective_defense(defender, map, registry)
 		var terrain: int = map.get_terrain(defender.hex) if map != null else BattleMapState.TerrainType.PLAINS
-		var t_red: int = BattleMapState.get_terrain_reduction_pct(terrain, defender.troop_def.domain)
+		var t_red: int = int(sit["terrain_red"]) if bool(sit["override_terrain_red"]) else BattleMapState.get_terrain_reduction_pct(terrain, defender.troop_def.domain)
 		var dmg_rate: int = get_damage_rate(attacker.troop_def.attack_mode, defender.troop_def.defense_mode)
 		var vs_army: int = attacker.troop_def.vs_city_army + (0 if attacker.is_embarked else int(options.get("skill_vs_city_army", 0)))
 		var army_dmg: int = calc_damage_to_army({
 			"eff_def": def_val, "dmg_rate": dmg_rate, "is_crit": is_crit, "tac_mult": tac_mult,
-			"atk_roll": atk_roll, "terrain_red_pct": t_red,
+			"atk_dmg_mult": atk_dmg_mult, "atk_roll": atk_roll, "terrain_red_pct": t_red,
 			"facility_red_pct": fac.facility_red_pct if fac != null else 0,
+			"wonder_red_pct": wonder_red,
 			"in_military_facility": has_mil_fac, "has_active_wall": active_wall,
 			"vs_city_army": vs_army, "is_counter": false,
 		})
@@ -246,18 +304,16 @@ static func resolve_attack(
 	if active_wall:
 		var b_dmg: int = calc_damage_to_building({
 			"building_def": fac.defense, "attack_mode": attacker.troop_def.attack_mode,
-			"is_crit": is_crit, "tac_mult": tac_mult, "atk_roll": atk_roll,
-			"has_garrison": defender != null and defender.is_alive(),
+			"is_crit": is_crit, "tac_mult": tac_mult, "atk_dmg_mult": atk_dmg_mult, "atk_roll": atk_roll,
+			"has_garrison": defender != null and defender.is_alive(), "wonder_red_pct": wonder_red,
 			"vs_city_wall": attacker.troop_def.vs_city_wall + int(options.get("skill_vs_city_wall", 0)),
 		})
 		res["building_damage"] = fac.apply_building_damage(b_dmg)
 
-	var can_counter_hit: bool = defender != null and can_retaliate(attacker, defender, map)
 	if defender != null and int(res["damage_to_defender"]) > 0:
 		var def_hit: Dictionary = defender.apply_damage(int(res["damage_to_defender"]))
 		res["defender_killed"] = bool(def_hit.get("killed", false))
 		if bool(res["defender_killed"]):
-			can_counter_hit = false
 			morale_events.append_array(MoraleEngine.on_unit_killed(attacker, defender, all_units, allies, def_allies))
 		else:
 			if is_flank:
@@ -265,17 +321,20 @@ static func resolve_attack(
 			if is_crit:
 				morale_events.append({"unit_id": defender.unit_id, "reason": "crit", "morale": defender.combat_state.shift_morale(-1)})
 
+	var can_counter_hit: bool = (not pre_blocked) and defender != null and can_retaliate(attacker, defender, map)
 	if can_counter_hit:
 		res["retaliated"] = true
+		var c_sit: Dictionary = calc_situational_damage_mult(defender, attacker, attacker.hex, map)
 		var c_range: Vector2i = calc_effective_attack_range(defender, map, registry)
 		var c_roll: int = int(options["forced_counter_roll"]) if options.has("forced_counter_roll") else (rng.randi_range(c_range.x, c_range.y) if rng != null else c_range.x)
 		var a_def: int = calc_effective_defense(attacker, map, registry)
 		var a_terr: int = map.get_terrain(attacker.hex) if map != null else BattleMapState.TerrainType.PLAINS
+		var c_t_red: int = int(c_sit["terrain_red"]) if bool(c_sit["override_terrain_red"]) else BattleMapState.get_terrain_reduction_pct(a_terr, attacker.troop_def.domain)
 		var c_tac: float = _build_tac_mult(false, attacker.combat_state.is_chaos(), bool(options.get("defender_starving", false)), int(def_aura.get("deepen_pct", 0)), int(atk_aura.get("resist_pct", 0)))
 		var c_dmg: int = calc_damage_to_army({
 			"eff_def": a_def, "dmg_rate": get_damage_rate(defender.troop_def.attack_mode, attacker.troop_def.defense_mode),
-			"tac_mult": c_tac, "atk_roll": c_roll,
-			"terrain_red_pct": BattleMapState.get_terrain_reduction_pct(a_terr, attacker.troop_def.domain),
+			"tac_mult": c_tac, "atk_dmg_mult": float(c_sit["dmg_mult"]), "atk_roll": c_roll,
+			"terrain_red_pct": c_t_red,
 			"is_counter": true, "counter_percent": defender.troop_def.counter_percent,
 		})
 		res["counter_damage"] = c_dmg

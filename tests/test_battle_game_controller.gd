@@ -14,13 +14,14 @@ func test_seven_phase_turn_cycle_recovery_and_capture() -> void:
 	assert_eq(ctrl.ctx.get_active_faction_id(), 1)
 	assert_eq(u101.current_mp, 6)
 
-	# Damage fort_binh_le (owner 1, city_recovery=20) & unit 101 (general 1008 +10% -> 176/stack, 528 -> 348 = 2 stacks, max 352)
+	# Damage fort_binh_le (owner 1, city_recovery=20) & unit 101 (general 1008 -> single 176, 4 stacks=546 -> 306 = 2 stacks, max 317)
 	var fort: BattleMapState.FacilityInstance = ctrl.ctx.map_state.get_facility_by_id(&"fort_binh_le")
 	fort.apply_building_damage(60)
 	assert_eq(fort.building_hp, 160)
-	u101.apply_damage(180)
+	assert_eq(u101.max_stacks, 5, "General-led unit must allow up to 5 stacks")
+	u101.apply_damage(240)
 	assert_eq(u101.num_stacks, 2)
-	assert_eq(u101.total_max_hp, 352)
+	assert_eq(u101.total_max_hp, 317)
 
 	# CastSkillCommand boosts morale without spending faction mana and sets cooldown
 	var skill_res: Dictionary = ctrl.submit_command(BattleCommands.CastSkillCommand.new(1, 101, u101.hex))
@@ -28,10 +29,10 @@ func test_seven_phase_turn_cycle_recovery_and_capture() -> void:
 	assert_gt(u101.skill_cooldown_remaining, 0)
 	assert_eq(u101.combat_state.get_effective_morale(), UnitCombatState.MoraleLevel.HIGH)
 
-	# End player turn -> Phase 6 ArmyRecovery on Fort heals 348 -> 352 (capped at narrowed total_max_hp)
+	# End player turn -> Phase 6 ArmyRecovery on Fort heals 306 -> 317 (capped at narrowed total_max_hp)
 	ctrl.submit_command(BattleCommands.EndTurnCommand.new(1))
 	assert_eq(ctrl.ctx.get_active_faction_id(), 2)
-	assert_eq(u101.cur_hp, 352, "ArmyRecovery heals up to narrowed total_max_hp")
+	assert_eq(u101.cur_hp, 317, "ArmyRecovery heals up to narrowed total_max_hp")
 
 	# End enemy turn -> Phase 7 -> Round 2 -> Phase 2 CityRecovery (+20 HP on Fort) & cooldown -1
 	var cd_before: int = u101.skill_cooldown_remaining
@@ -47,12 +48,14 @@ func test_instant_facility_capture_trapped_and_chaos_recovery() -> void:
 	var ctrl := BattleGameController.new()
 	ctrl.start_battle(stage, reg, 100)
 
-	# Vacate enemy garrison 201 (boss 9004) off camp_mong_co (9,4) without killing boss, and place u105 adjacent at (8,4)
+	# Vacate enemy garrison 201 (boss 9004) off camp_mong_co (7,0) area without killing boss, and place u105 adjacent at (6,0)
 	var e201: BattleUnit = ctrl.ctx.get_unit(201)
-	e201.hex = HexMath.odd_r_to_axial(Vector2i(10, 3))
+	e201.hex = HexMath.odd_r_to_axial(Vector2i(9, 1))
 	ctrl.ctx.sync_unit_presence(e201)
 	var u105: BattleUnit = ctrl.ctx.get_unit(105)
-	u105.hex = HexMath.odd_r_to_axial(Vector2i(8, 4))
+	var prep_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(6, 0))
+	ctrl.ctx.map_state.set_terrain(prep_hex, BattleMapState.TerrainType.PLAINS)
+	u105.hex = prep_hex
 	ctrl.ctx.sync_unit_presence(u105)
 	ctrl.ctx.map_state.recompute_fog(1)
 

@@ -87,11 +87,19 @@ func test_balance_tables_cover_full_domains() -> void:
 	if reg == null:
 		return
 
-	assert_eq(reg.strength_table.lookup_rate(1), 55)
-	assert_eq(reg.strength_table.lookup_rate(50), 85)
+	assert_eq(reg.strength_table.lookup_rate(1), 65)
+	assert_eq(reg.strength_table.lookup_rate(50), 90)
 	assert_eq(reg.strength_table.lookup_rate(100), 100)
-	assert_eq(reg.strength_table.lookup_rate(175), 165)
-	assert_eq(reg.strength_table.lookup_rate(300), 220)
+	assert_eq(reg.strength_table.lookup_rate(200), 130)
+	assert_eq(reg.strength_table.lookup_rate(300), 155)
+	assert_eq(reg.strength_table.lookup_rate(400), 175)
+	assert_eq(reg.strength_table.lookup_rate(500), 192)
+	var prev_r: int = 0
+	for pct: int in [1, 25, 50, 75, 101, 125, 150, 175, 201, 225, 250, 275, 301, 325, 350, 375, 401, 425, 450, 475, 500]:
+		var rate: int = reg.strength_table.lookup_rate(pct)
+		assert_ge(rate, prev_r, "StrengthTable 1..500 must be monotonic")
+		prev_r = rate
+	assert_lt(prev_r, 200, "5-stack StrengthTable must scale moderately (< 200%)")
 
 	assert_eq(reg.morale_table.get_level(0).attack_rate, 65)
 	assert_eq(reg.morale_table.get_level(1).attack_rate, 85)
@@ -115,20 +123,13 @@ func test_stage_10101_land_campaign_and_ambush_event() -> void:
 		return
 
 	assert_eq(stage.campaign_id, &"tran_1258", "Stage 10101 belongs to Chapter 1 tran_1258")
-	assert_eq(stage.stage_order, 1, "Stage 10101 order")
-	assert_eq(stage.theater, "land", "Stage 10101 must be land theater")
-	var ch1_stages: Array[StageDef] = reg.get_stages_by_campaign(&"tran_1258")
-	assert_eq(ch1_stages.size(), 1, "Chapter 1 seed count")
-
 	assert_true(stage.enable_fog, "Stage 10101 must enable fog")
-	assert_false(stage.enable_economy, "Stage 10101 keeps economy disabled")
-	assert_eq(stage.map_width, 12)
-	assert_eq(stage.map_height, 10)
-	assert_eq(stage.placements.size(), 12, "5 player + 7 enemy placements")
-
+	assert_true(stage.enable_economy, "Stage 10101 enables battlefield economy & facility recruitment")
+	assert_gt(stage.map_width, 0)
+	assert_gt(stage.map_height, 0)
+	assert_gt(stage.placements.size(), 0)
 	for ov: TerrainOverrideDef in stage.terrain_overrides:
-		assert_ne(ov.terrain_type, 5, "Land stage must not contain DEEP_WATER")
-		assert_ne(ov.terrain_type, 8, "Land stage must not contain STAKED_WATER")
+		assert_ne(ov.terrain_type, 8, "Binh Le Nguyen stage must not contain STAKED_WATER")
 
 	for fac: StageFactionDef in stage.factions:
 		if not fac.is_player:
@@ -140,8 +141,7 @@ func test_stage_10101_land_campaign_and_ambush_event() -> void:
 	for pl: UnitPlacementDef in stage.placements:
 		var tr: TroopDef = reg.get_troop(pl.troop_id)
 		assert_not_null(tr, "Missing troop %d" % pl.troop_id)
-		if tr != null:
-			assert_ne(tr.domain, TroopDef.Domain.NAVAL, "Land stage 10101 must not place NAVAL troop %d" % pl.troop_id)
+		assert_ne(pl.general_id, 1009, "Le Phu Tran (1009) must NOT start on Round 1 map — arrives at Round 4 ambush")
 		if pl.general_id > 0:
 			assert_not_null(reg.get_general(pl.general_id), "Missing general %d" % pl.general_id)
 

@@ -1,0 +1,143 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/battle_hud/unit_inspector.gd" id="1_insp"]
+[ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
+[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/panel_modal.tres" id="3_pmodal"]
+
+[node name="UnitInspector" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_insp")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.04, 0.05, 0.58)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(540, 320)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("3_pmodal")
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderBar" type="ColorRect" parent="Center/Panel/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+color = Color(0.55, 0.09, 0.09, 1)
+
+[node name="HBox" type="HBoxContainer" parent="Center/Panel/VBox/HeaderBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="CloseButton" type="Button" parent="Center/Panel/VBox/HeaderBar/HBox"]
+custom_minimum_size = Vector2(54, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "✕"
+
+[node name="HeaderTitle" type="Label" parent="Center/Panel/VBox/HeaderBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.86, 0.44, 1)
+theme_override_font_sizes/font_size = 20
+text = "Thông tin Đơn vị"
+horizontal_alignment = 1
+
+[node name="ContentMargin" type="MarginContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="BodyHBox" type="HBoxContainer" parent="Center/Panel/VBox/ContentMargin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LeftCard" type="PanelContainer" parent="Center/Panel/VBox/ContentMargin/BodyHBox"]
+custom_minimum_size = Vector2(180, 220)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/VBox/ContentMargin/BodyHBox/LeftCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/LeftCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Trần Thái Tông"
+horizontal_alignment = 1
+
+[node name="Portrait" type="TextureRect" parent="Center/Panel/VBox/ContentMargin/BodyHBox/LeftCard/VBox"]
+custom_minimum_size = Vector2(140, 140)
+layout_mode = 2
+size_flags_vertical = 3
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SubtitleLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/LeftCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Cấm vệ Bộ binh"
+horizontal_alignment = 1
+
+[node name="RightStats" type="VBoxContainer" parent="Center/Panel/VBox/ContentMargin/BodyHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="LevelLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
+layout_mode = 2
+text = "Cấp 1 (EXP 0/45)"
+
+[node name="HpLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.45, 1)
+text = "HP: 528/528 (3x cờ)"
+
+[node name="CombatLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
+layout_mode = 2
+text = "⚔ Công: 20–28 | 🛡 Thủ: 12"
+
+[node name="MobilityLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
+layout_mode = 2
+text = "🥾 Đi: 6 | Tầm: 1-1 | 👁 Nhìn: 2"
+
+[node name="MoraleLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
+layout_mode = 2
+text = "🚩 Sĩ khí: Ổn định"
+
+[node name="FacilityLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
+visible = false
+layout_mode = 2
+text = "Công trình: Đồn Bình Lệ (220/220 HP)"
+autowrap_mode = 3

@@ -8,7 +8,7 @@ const ROW_COLORS: Array[Color] = [
 	Color8(92, 114, 66, 0),     # 1 forest floor (calm moss, never black)
 	Color8(124, 124, 78, 0),    # 2 hills
 	Color8(89, 112, 82, 0),     # 3 swamp / mangrove
-	Color8(116, 148, 146, 255), # 4 shallow river / lake
+	Color8(94, 134, 140, 255),  # 4 shallow river / lake
 	Color8(88, 120, 124, 255),  # 5 deep water
 	Color8(122, 120, 86, 0),    # 6 fort pad
 	Color8(118, 124, 78, 0),    # 7 road / port

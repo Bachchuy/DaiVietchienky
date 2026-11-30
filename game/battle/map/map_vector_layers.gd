@@ -7,6 +7,7 @@ var _rivers_root: Node2D
 var _river_banks: Node2D
 var _river_waters: Node2D
 var _river_glints: Node2D
+var _crossings_root: Node2D
 var _borders_root: Node2D
 
 var _show_shores: bool = true
@@ -47,12 +48,18 @@ func _init() -> void:
 	_borders_root.z_index = 4
 	add_child(_borders_root)
 
+	_crossings_root = Node2D.new()
+	_crossings_root.name = "CrossingsRoot"
+	_crossings_root.z_index = 5
+	add_child(_crossings_root)
+
 
 func clear_all() -> void:
 	_clear_children(_shores_root)
 	_clear_children(_river_banks)
 	_clear_children(_river_waters)
 	_clear_children(_river_glints)
+	_clear_children(_crossings_root)
 	_clear_children(_borders_root)
 
 
@@ -212,3 +219,27 @@ func rebuild_borders(chains: Array[Dictionary]) -> void:
 		line.joint_mode = Line2D.LINE_JOINT_ROUND
 		_borders_root.add_child(line)
 	_borders_root.visible = _show_borders
+
+
+func rebuild_crossings(positions: Array[Vector2]) -> void:
+	_clear_children(_crossings_root)
+	for pos: Vector2 in positions:
+		var bridge := Node2D.new()
+		bridge.position = pos
+		var deck := Polygon2D.new()
+		deck.polygon = PackedVector2Array([Vector2(-24.0, -48.0), Vector2(24.0, -48.0), Vector2(24.0, 48.0), Vector2(-24.0, 48.0)])
+		deck.color = Color(0.58, 0.42, 0.24, 0.96)
+		bridge.add_child(deck)
+		for side_x: float in [-24.0, 24.0]:
+			var rail := Line2D.new()
+			rail.points = PackedVector2Array([Vector2(side_x, -48.0), Vector2(side_x, 48.0)])
+			rail.width = 4.0
+			rail.default_color = Color(0.28, 0.18, 0.09, 1.0)
+			bridge.add_child(rail)
+		for y_off: float in [-34.0, -18.0, 0.0, 18.0, 34.0]:
+			var plank := Line2D.new()
+			plank.points = PackedVector2Array([Vector2(-21.0, y_off), Vector2(21.0, y_off)])
+			plank.width = 2.0
+			plank.default_color = Color(0.36, 0.24, 0.12, 0.72)
+			bridge.add_child(plank)
+		_crossings_root.add_child(bridge)

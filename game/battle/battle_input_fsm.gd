@@ -16,12 +16,14 @@ signal state_changed(old_state: State, new_state: State)
 signal selection_changed(unit_id: int, state: State)
 signal highlights_changed(move_hexes: Array[Vector2i], attack_hexes: Array[Vector2i], skill_hexes: Array[Vector2i], selected_hex: Vector2i)
 signal hex_inspected(info: Dictionary)
+signal facility_recruit_requested(hex: Vector2i)
 signal modal_cancel_requested()
 
 @export var session: BattleSession = null
 
 var current_state: State = State.IDLE
 var selected_unit_id: int = -1
+var inspected_hex: Vector2i = Vector2i(-999, -999)
 var move_hexes: Array[Vector2i] = []
 var attack_hexes: Array[Vector2i] = []
 var skill_hexes: Array[Vector2i] = []
@@ -97,6 +99,7 @@ func handle_hex_tap(hex: Vector2i, right_click: bool = false) -> void:
 	var ctx: BattleContext = session.get_context()
 	var player_fid: int = session.get_player_faction_id()
 	var inspect_info: Dictionary = BattleInputRules.inspect_hex(ctx, hex, player_fid)
+	inspected_hex = hex
 
 	if not _can_accept_player_commands():
 		hex_inspected.emit(inspect_info)
@@ -108,6 +111,8 @@ func handle_hex_tap(hex: Vector2i, right_click: bool = false) -> void:
 			var u: BattleUnit = inspect_info.get("unit", null) as BattleUnit
 			if BattleInputRules.is_unit_selectable(ctx, u, player_fid):
 				_enter_unit_state(u)
+			elif _is_manageable_friendly_facility(ctx, inspect_info, player_fid):
+				facility_recruit_requested.emit(hex)
 
 		State.UNIT_SELECTED:
 			if attack_hexes.has(hex):
@@ -118,10 +123,16 @@ func handle_hex_tap(hex: Vector2i, right_click: bool = false) -> void:
 				return
 			hex_inspected.emit(inspect_info)
 			var u: BattleUnit = inspect_info.get("unit", null) as BattleUnit
+			if u != null and u.unit_id == selected_unit_id and _is_manageable_friendly_facility(ctx, inspect_info, player_fid):
+				reset_to_idle()
+				facility_recruit_requested.emit(hex)
+				return
 			if BattleInputRules.is_unit_selectable(ctx, u, player_fid) and u.unit_id != selected_unit_id:
 				_enter_unit_state(u)
 			else:
 				reset_to_idle()
+				if _is_manageable_friendly_facility(ctx, inspect_info, player_fid):
+					facility_recruit_requested.emit(hex)
 
 		State.POST_MOVE_ACTION:
 			if attack_hexes.has(hex):
@@ -189,19 +200,22 @@ func trigger_skill_targeting() -> bool:
 
 
 func undo_move() -> bool:
-	if not _can_accept_player_commands() or current_state != State.POST_MOVE_ACTION:
+	if not _can_accept_player_commands():
+		return false
+	if current_state != State.POST_MOVE_ACTION and current_state != State.IDLE:
 		return false
 	if not session.can_undo_last_march():
 		return false
 	var res: Dictionary = session.undo_last_march()
 	if not bool(res.get("ok", false)):
 		return false
-	var sel: BattleUnit = _get_selected_unit()
-	if sel == null:
+	var restored_uid: int = int(res.get("unit_id", selected_unit_id))
+	var sel: BattleUnit = session.get_context().get_unit(restored_uid) if session.get_context() != null else null
+	if sel == null or not sel.is_alive():
 		reset_to_idle()
 		return true
-	_set_state(State.UNIT_SELECTED)
-	_refresh_highlights(sel)
+	_enter_unit_state(sel)
+	hex_inspected.emit(BattleInputRules.inspect_hex(session.get_context(), sel.hex, session.get_player_faction_id()))
 	return true
 
 
@@ -293,12 +307,21 @@ func _execute_march(dest_hex: Vector2i) -> void:
 	if not bool(res.get("ok", false)) or session.is_battle_over() or not sel.is_alive():
 		reset_to_idle()
 		return
-	if bool(res.get("captured_facility", false)):
-		session.submit_command(BattleCommands.WaitCommand.new(session.get_player_faction_id(), sel.unit_id))
+	var post_attacks: Array[Vector2i] = BattleInputRules.compute_attackable_hexes(session.get_context(), sel)
+	var captured_fac: bool = bool(res.get("captured_facility", false))
+	if captured_fac or post_attacks.is_empty():
+		session.submit_command(BattleCommands.WaitCommand.new(session.get_player_faction_id(), sel.unit_id, not captured_fac))
 		reset_to_idle()
 		return
 	_set_state(State.POST_MOVE_ACTION)
 	_refresh_highlights(sel)
+
+
+func _is_manageable_friendly_facility(ctx: BattleContext, inspect_info: Dictionary, player_fid: int) -> bool:
+	if ctx == null or not ctx.enable_economy:
+		return false
+	var fac: BattleMapState.FacilityInstance = inspect_info.get("facility", null) as BattleMapState.FacilityInstance
+	return fac != null and fac.owner_faction_id == player_fid and fac.is_military
 
 
 func _execute_attack(target_hex: Vector2i) -> void:

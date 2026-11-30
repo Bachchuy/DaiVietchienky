@@ -159,6 +159,15 @@ static func _exec_apply_area_effect(ctx: BattleContext, event_id: StringName, ac
 	var area_id := StringName(str(act.get("area_id", "")))
 	var target_fid: int = int(act.get("faction", 0))
 	var target_hexes: Array[Vector2i] = _resolve_action_hexes(ctx, act)
+	var gen_id: int = int(act.get("general_id", 0))
+	if gen_id > 0:
+		var rad: int = maxi(0, int(act.get("radius", 2)))
+		for uid: int in ctx.units_order:
+			var gu: BattleUnit = ctx.units_by_id.get(uid, null) as BattleUnit
+			if gu != null and gu.is_alive() and gu.general_def != null and gu.general_def.general_id == gen_id:
+				for h: Vector2i in HexMath.collect_hex_disk(gu.hex, rad):
+					if ctx.map_state.is_valid_hex(h) and not target_hexes.has(h):
+						target_hexes.append(h)
 	var affected_ids: Array[int] = []
 
 	for ax: Vector2i in target_hexes:
@@ -167,6 +176,8 @@ static func _exec_apply_area_effect(ctx: BattleContext, event_id: StringName, ac
 			continue
 		if target_fid > 0 and u.faction_id != target_fid:
 			continue
+		if act.has("set_morale"):
+			u.combat_state.morale = maxi(u.combat_state.morale, clampi(int(act.get("set_morale", UnitCombatState.MoraleLevel.HIGH)), 0, 3))
 		if act.has("morale_delta"):
 			u.combat_state.shift_morale(int(act.get("morale_delta", 0)))
 		if int(act.get("chaos_turns", 0)) > 0:
@@ -217,12 +228,15 @@ static func _exec_spawn_reinforcements(ctx: BattleContext, event_id: StringName,
 	var uid: int = int(act.get("unit_id", 0))
 	if uid <= 0 or ctx.units_by_id.has(uid):
 		uid = _next_free_unit_id(ctx)
-	var stacks: int = clampi(int(act.get("num_stacks", troop.max_stack)), 1, troop.max_stack)
+	var cap: int = BattleUnit.GENERAL_MAX_STACKS if gen != null else troop.max_stack
+	var stacks: int = clampi(int(act.get("num_stacks", cap)), 1, cap)
 	var facing: int = int(act.get("facing", 1))
 	var lv_tbl: UnitLevelTableDef = ctx.registry.unit_level_table if ctx.registry != null else null
 
 	var unit := BattleUnit.new()
 	unit.setup(uid, faction_id, troop, spawn_hex, stacks, gen, lv_tbl, facing)
+	if act.has("initial_morale"):
+		unit.combat_state.morale = clampi(int(act.get("initial_morale", UnitCombatState.MoraleLevel.NORMAL)), 0, 3)
 	ctx.register_unit(unit)
 	for fid: int in ctx.turn_order:
 		ctx.map_state.recompute_fog(fid, ctx.get_allied_factions(fid))

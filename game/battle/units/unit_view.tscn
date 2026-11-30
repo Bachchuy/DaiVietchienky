@@ -80,20 +80,20 @@ size_flags_horizontal = 3
 color = Color(0.92, 0.28, 0.22, 1)
 
 [node name="LevelBadge" type="Label" parent="WorldHud"]
-offset_left = -36.0
-offset_top = -66.0
-offset_right = 2.0
-offset_bottom = -44.0
+offset_left = -64.0
+offset_top = -88.0
+offset_right = -28.0
+offset_bottom = -66.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
 theme_override_constants/outline_size = 3
 theme_override_font_sizes/font_size = 13
 text = "Lv1"
 
 [node name="StatusRow" type="HBoxContainer" parent="WorldHud"]
-offset_left = 6.0
-offset_top = -66.0
-offset_right = 46.0
-offset_bottom = -46.0
+offset_left = 28.0
+offset_top = -88.0
+offset_right = 72.0
+offset_bottom = -68.0
 theme_override_constants/separation = 2
 
 [node name="MoraleIcon" type="TextureRect" parent="WorldHud/StatusRow"]

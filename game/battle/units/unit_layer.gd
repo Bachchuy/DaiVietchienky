@@ -18,6 +18,8 @@ func sync_all_units(ctx: BattleContext, map_view: BattleMapView, player_faction_
 	if ctx == null or map_view == null:
 		return
 	var allies: Array[int] = ctx.get_allied_factions(player_faction_id)
+	var active_fid: int = ctx.get_active_faction_id()
+	var battle_live: bool = not ctx.is_battle_over
 	var active_ids: Dictionary = {}
 
 	for u: BattleUnit in ctx.get_all_units():
@@ -25,8 +27,8 @@ func sync_all_units(ctx: BattleContext, map_view: BattleMapView, player_faction_
 			continue
 		active_ids[u.unit_id] = true
 		var uv: UnitView = _get_or_create_view(u.unit_id)
-		var world_pos: Vector2 = map_view.axial_to_pixel(u.hex)
-		uv.sync_from_unit(u, player_faction_id, world_pos)
+		var world_pos: Vector2 = Vector2.INF if uv.is_moving() else map_view.axial_to_pixel(u.hex)
+		uv.sync_from_unit(u, player_faction_id, world_pos, battle_live and u.faction_id == active_fid)
 		uv.set_strategic_mode(_is_strategic_zoom)
 		var p: BattleMapState.MapUnitPresence = ctx.map_state.get_unit(u.unit_id)
 		uv.visible = ctx.map_state.is_unit_visible_to(p, player_faction_id, allies)
@@ -46,6 +48,18 @@ func set_strategic_zoom(enabled: bool) -> void:
 		var uv: UnitView = uv_var as UnitView
 		if is_instance_valid(uv):
 			uv.set_strategic_mode(enabled)
+
+
+func animate_unit_march(unit_id: int, axial_path: Array[Vector2i], map_view: BattleMapView, step_duration: float = 0.16) -> float:
+	if map_view == null:
+		return 0.0
+	var uv: UnitView = get_unit_view(unit_id)
+	if uv == null:
+		return 0.0
+	var world_pts: Array[Vector2] = []
+	for ax: Vector2i in axial_path:
+		world_pts.append(map_view.axial_to_pixel(ax))
+	return uv.move_along_world_path(world_pts, step_duration)
 
 
 func get_unit_view(unit_id: int) -> UnitView:
