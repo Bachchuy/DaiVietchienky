@@ -6,7 +6,7 @@ extends Node2D
 
 const PH := "res://assets_placeholder/gc_rome/terrain/"
 const SPRITE_LIMIT: int = 600
-const CHUNK_SIZE: float = 2400.0
+const CHUNK_SIZE: float = 3000.0
 const ATLAS_W: int = 1024
 const ATLAS_PAD: int = 4
 
@@ -20,10 +20,11 @@ const PROP_KINDS: Dictionary = {
 	&"hill_bowl": {"files": ["hill_med_1.tres", "hill_med_2.tres", "hill_med_green_1.tres", "hill_med_green_2.tres", "hill_bowl_1.tres", "hill_bowl_green_1.tres"], "scale": 0.94},
 	&"hill": {"files": ["hill_med_1.tres", "hill_med_2.tres", "hill_med_green_1.tres", "hill_med_green_2.tres"], "scale": 0.92},
 	&"foothill": {"files": ["foothill_1.tres", "foothill_2.tres", "foothill_3.tres", "foothill_green_1.tres", "foothill_green_2.tres"], "scale": 0.90},
-	&"forest_belt": {"files": ["forest_belt_1.tres", "forest_belt_2.tres"], "scale": 1.02},
-	&"forest": {"files": ["forest_1.tres", "forest_2.tres", "forest_canopy_1.tres", "forest_canopy_2.tres"], "scale": 0.96},
-	&"grove": {"files": ["grove_1.tres", "grove_green_1.tres", "forest_1.tres", "forest_2.tres"], "scale": 0.88},
-	&"tuft": {"files": ["tuft_1.tres", "grove_1.tres", "grove_green_1.tres"], "scale": 0.78},
+	&"forest_core": {"files": ["forest_1.tres", "forest_2.tres", "forest_canopy_1.tres", "forest_canopy_2.tres", "forest_tall_1.tres", "forest_tall_2.tres", "forest_belt_1.tres", "forest_belt_2.tres"], "scale": 1.00},
+	&"forest_belt": {"files": ["forest_belt_1.tres", "forest_belt_2.tres", "forest_canopy_1.tres", "forest_canopy_2.tres"], "scale": 0.98},
+	&"forest": {"files": ["forest_1.tres", "forest_2.tres", "forest_canopy_1.tres", "forest_canopy_2.tres", "forest_tall_1.tres", "forest_tall_2.tres", "grove_1.tres", "grove_green_1.tres"], "scale": 0.96},
+	&"grove": {"files": ["grove_1.tres", "grove_green_1.tres", "grove_3.tres", "grove_4.tres", "grove_5.tres", "grove_6.tres"], "scale": 0.92},
+	&"tuft": {"files": ["tuft_1.tres", "tuft_2.tres", "tuft_3.tres", "tuft_4.tres", "tree_single_1.tres", "tree_single_2.tres", "tree_single_3.tres"], "scale": 0.88},
 	&"swamp": {"files": ["swamp_1.tres", "swamp_2.tres", "swamp_3.tres"], "scale": 0.94},
 	&"reef": {"files": ["reef_1.tres", "reef_2.tres", "reef_3.tres", "reef_4.tres"], "scale": 0.92},
 }

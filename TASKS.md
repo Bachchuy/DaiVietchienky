@@ -75,7 +75,7 @@
   - `Godot Native:` `RandomNumberGenerator` tách biệt khỏi Combat RNG
   - `Test:` `--suite=ai,slice01` $\to$ fast suite
 
-- [ ] **P3-REL (`release/v0.1.0-sim-core`):** Tạo nhánh `release/v0.1.0-sim-core` từ `develop`, chạy `.\godot.cmd --headless --script res://tests/run_tests.gd -- --stress` (100 trận AI-vs-AI + Replay 50 lượt khớp 100% không drift), merge vào `main` + `develop` và gắn tag **`v0.1.0-sim-core`**.
+- [x] **P3-REL (`release/v0.1.0-sim-core`):** Tạo nhánh `release/v0.1.0-sim-core` từ `develop`, chạy `.\godot.cmd --headless --script res://tests/run_tests.gd -- --stress` (100 trận AI-vs-AI + Replay 50 lượt khớp 100% không drift), merge vào `main` + `develop` và gắn tag **`v0.1.0-sim-core`**.
   - `Test:` `.\godot.cmd --headless --script res://tests/run_tests.gd -- --stress`
 
 ---

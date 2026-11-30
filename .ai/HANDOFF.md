@@ -1,10 +1,8 @@
 # HANDOFF — Đại Việt Chiến Kỳ
 - **Status:** READY_FOR_CODEX_REVIEW
-- **Branch:** `feature/p3-utility-ai` (merged `feature/p3-scenario-10101` `79fc66e` -> `develop`, uncommitted for P3-T2 review)
-- **Completed:** `P3-T2` — Utility AI (`AIVisibleMapView`, `ScenarioDirector`, `AIUtilityScorer`, `AIFactionTurnPlanner`) + `ai,slice01` tests.
-- **Files:**
-  - `sim/ai/ai_visible_map_view.gd` (153L), `sim/ai/scenario_director.gd` (105L)
-  - `sim/ai/ai_utility_scorer.gd` (333L), `sim/ai/ai_faction_turn_planner.gd` (129L)
-  - `tests/test_ai_decision_matrix.gd` (151L), `tests/test_slice01_binh_le_nguyen_and_ai.gd` (57L), `TASKS.md`
-- **Verification:** `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `51 passed, 0 failed, 15 suites` (exit `0`).
-- **Next:** Commit & merge `feature/p3-utility-ai` -> `develop`, then start `P3-REL` (`release/v0.1.0-sim-core` + `--stress`).
+- **Branch / Tag:** `develop` & `main` synced with `release/v0.1.0-sim-core`, tagged **`v0.1.0-sim-core`**
+- **Completed:** `P3-REL` — Added `tests/test_stress_sim_core.gd` (88L), closed Phase 3 (`P3-T1`, `P3-T2`, `P3-REL`), updated `TASKS.md` & `STATE.md`.
+- **Verification (`release/v0.1.0-sim-core`):**
+  - `.\godot.cmd --headless --script res://tests/run_tests.gd -- --assets --stress` -> `60 passed, 0 failed, 17 suites` (exit `0`).
+  - Covers 100 AI-vs-AI matches across 4 difficulties + 50-turn replay zero-drift parity.
+- **Next:** Branch `feature/p4-session-fsm` from `develop` and implement **`P4-T1`** (`BattleSession` + `BattleInputFSM` 7 states, 1-tap attack `DEC-026`).
