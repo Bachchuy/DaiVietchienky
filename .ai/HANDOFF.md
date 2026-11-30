@@ -1,8 +1,9 @@
 # HANDOFF — Đại Việt Chiến Kỳ
 - **Status:** READY_FOR_CODEX_REVIEW
-- **Branch / Tag:** `develop` & `main` synced with `release/v0.1.0-sim-core`, tagged **`v0.1.0-sim-core`**
-- **Completed:** `P3-REL` — Added `tests/test_stress_sim_core.gd` (88L), closed Phase 3 (`P3-T1`, `P3-T2`, `P3-REL`), updated `TASKS.md` & `STATE.md`.
-- **Verification (`release/v0.1.0-sim-core`):**
-  - `.\godot.cmd --headless --script res://tests/run_tests.gd -- --assets --stress` -> `60 passed, 0 failed, 17 suites` (exit `0`).
-  - Covers 100 AI-vs-AI matches across 4 difficulties + 50-turn replay zero-drift parity.
-- **Next:** Branch `feature/p4-session-fsm` from `develop` and implement **`P4-T1`** (`BattleSession` + `BattleInputFSM` 7 states, 1-tap attack `DEC-026`).
+- **Branch:** `feature/p4-session-fsm` (from `develop`, uncommitted for P4-T1 verification)
+- **Completed:** `P4-T1` — `BattleSession` + `BattleInputRules` + 7-state `BattleInputFSM` (1-tap attack `DEC-026`, `InputMap`) + `fsm,session` tests.
+- **Files:**
+  - `game/battle/battle_session.gd` (296L), `game/battle/battle_input_rules.gd` (112L), `game/battle/battle_input_fsm.gd` (344L)
+  - `tests/test_battle_session.gd` (102L), `tests/test_battle_input_fsm.gd` (151L), `TASKS.md`
+- **Verification:** `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `55 passed, 0 failed, 17 suites` (exit `0`).
+- **Next:** Commit & merge `feature/p4-session-fsm` -> `develop`, then start `P4-T2` (Map `TileMapLayer`, Camera, `UnitView`).
