@@ -89,7 +89,7 @@
   - `Godot Native:` Typed `signal`, `@export`, `InputEvent` + `InputMap`
   - `Test:` `--suite=fsm,session` $\to$ fast suite
 
-- [ ] **P4-T2 (`feature/p4-map-camera-units`):** Dựng `TileSet` Hexagon (`odd-r` Pointy-Topped) gắn **Custom Data Layers** từ `assets_placeholder/gc_rome/`, dựng `battle_map.tscn` & `stage_10101_map.tscn` (`TileMapLayer` + `@tool` đồng bộ 2 chiều `Marker2D`, lớp Công trình 2 trạng thái nguyên/vỡ, `FogOfWarLayer` 3 cấp, vùng đi xanh/đánh đỏ), `BattleCameraController` (`StrategicZoom < 0.65`, `Trauma^2`), và `unit_view.tscn` (`AnimatedSprite2D`/`AnimationPlayer` `.tres` + `FactionTint.gdshader` + thanh HP theo cờ/cấp + badge Sĩ khí/CC).
+- [x] **P4-T2 (`feature/p4-map-camera-units`):** Dựng `TileSet` Hexagon (`odd-r` Pointy-Topped) gắn **Custom Data Layers** từ `assets_placeholder/gc_rome/`, dựng `battle_map.tscn` & `stage_10101_map.tscn` (`TileMapLayer` + `@tool` đồng bộ 2 chiều `Marker2D`, lớp Công trình 2 trạng thái nguyên/vỡ, `FogOfWarLayer` 3 cấp, vùng đi xanh/đánh đỏ), `BattleCameraController` (`StrategicZoom < 0.65`, `Trauma^2`), và `unit_view.tscn` (`AnimatedSprite2D`/`AnimationPlayer` `.tres` + `FactionTint.gdshader` + thanh HP theo cờ/cấp + badge Sĩ khí/CC).
   - `Nhánh:` `feature/p4-map-camera-units`
   - `Đọc:` `docs/gdd/09_ui_ux.md`, `docs/gdd/10_art_style.md`
   - `Sửa:` `game/battle/map/*`, `game/battle/units/*`, `game/battle/battle_camera_controller.gd`, `data/stages/10101_binh_le_nguyen/stage_10101_map.tscn`, `tests/test_battle_camera.gd`, `tests/test_battle_map_view.gd`, `tests/test_unit_view.gd`
