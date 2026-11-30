@@ -345,8 +345,15 @@ def main() -> None:
                 max_nb - el >= 240 and high_nb_dirs >= 2 and prom < 420
             ):
                 lf = LF_VALLEY_CORRIDOR
-            elif (in_karst_zone(c, r) and (rel >= 1 or prom >= 85)) or (
-                el < 550 and prom >= 380 and prom > max(el, 50) * 1.35
+            elif in_karst_zone(c, r) and (
+                rel >= 2
+                or prom >= 155
+                or (
+                    59 <= c <= 74
+                    and 35 <= r <= 46
+                    and prom >= 65
+                    and any(water_class[nr * cols + nc] > 0 for nc, nr in nbs)
+                )
             ):
                 lf = LF_KARST_LIMESTONE
             elif (rel >= 2 or prom >= 360) and (
@@ -355,9 +362,7 @@ def main() -> None:
                 lf = LF_MOUNTAIN_RIDGE
             elif rel >= 2 or (el >= 320 and prom >= 180):
                 lf = LF_MOUNTAIN_SLOPE
-            elif rel == 1 or prom >= 55 or (el >= 25 and any(
-                relief_class[nr * cols + nc] >= 2 for nc, nr in nbs
-            )):
+            elif rel == 1 or (prom >= 110 and el >= 30) or (el >= 55 and prom >= 75):
                 lf = LF_MIDLAND_BOWL_HILL
             elif cov == 8:
                 lf = LF_WETLAND_MANGROVE
@@ -380,7 +385,7 @@ def main() -> None:
             lf = landform_class[i]
             if (
                 rel == 3
-                or (lf == LF_MOUNTAIN_RIDGE and (emax >= 1250 or prom >= 640))
+                or (lf == LF_MOUNTAIN_RIDGE and ((emax >= 1650 and prom >= 460) or (emax >= 980 and prom >= 660)))
                 or (lf == LF_KARST_LIMESTONE and prom >= 460 and emax >= 580)
             ):
                 hm_cand[i] = True

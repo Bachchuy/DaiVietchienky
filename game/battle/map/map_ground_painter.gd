@@ -95,7 +95,7 @@ func _init() -> void:
 static func _landform_biome_color(lf: int, fallback: Color) -> Color:
 	match lf:
 		WorldMapDef.Landform.ALLUVIAL_PLAIN:
-			return fallback.lerp(Color(0.46, 0.52, 0.30, fallback.a), 0.55)
+			return fallback.lerp(Color(0.45, 0.52, 0.29, fallback.a), 0.55)
 		WorldMapDef.Landform.WETLAND_MANGROVE:
 			return Color(0.35, 0.44, 0.32, fallback.a)
 		WorldMapDef.Landform.BAMBOO_WOODLAND:
@@ -105,7 +105,7 @@ static func _landform_biome_color(lf: int, fallback: Color) -> Color:
 		WorldMapDef.Landform.VALLEY_CORRIDOR:
 			return Color(0.42, 0.50, 0.28, fallback.a)
 		WorldMapDef.Landform.PLATEAU_TOP:
-			return Color(0.52, 0.51, 0.34, fallback.a)
+			return Color(0.54, 0.52, 0.34, fallback.a)
 		WorldMapDef.Landform.PLATEAU_ESCARPMENT:
 			return Color(0.45, 0.43, 0.30, fallback.a)
 		WorldMapDef.Landform.KARST_LIMESTONE:
