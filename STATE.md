@@ -2,9 +2,9 @@
 
 - **Dự án:** Đại Việt Chiến Kỳ (`VietNamHistoryStrategy`) — Godot 4.7.2, Thuần GDScript 2.0 (`gl_compatibility`), Gitflow 6 Pha.
 - **Tài liệu chuẩn:** **GDD v4.0** ([docs/gdd/00_index.md](docs/gdd/00_index.md)), quy chuẩn [AGENTS.md](AGENTS.md), kỹ năng `.agents/skills/project-architecture/SKILL.md`. *(Bản GDD v3.5 cũ lưu tại `docs/archive/gdd_v3.5/`)*.
-- **Trạng thái hiện tại:** **Hoàn thành Pha 0–3 & phát hành tag `v0.1.0-sim-core` trên `main` + `develop`** — hoàn thiện toàn bộ `Sim Core` (`HexMath`, `BattleMapState`, `HexGridNavigator`, `SeededRng`, `UnitCombatState`, `BattleUnit`, `MoraleEngine`, `CombatResolver`, `BattleContext`, `BattleCommands`, `BattleGameController` 7 pha, `BattleSaveManager`, `ScenarioEventManager`, `ScenarioVictoryEvaluator`, `AIVisibleMapView`, `ScenarioDirector`, `AIUtilityScorer`, `AIFactionTurnPlanner`) và pass 100% bộ stress `--assets --stress` (`60/60`, 100 trận AI-vs-AI + Replay 50 lượt).
-- **Bước kế tiếp ngay lập tức:** Triển khai **Pha 4 (`P4-T1` `feature/p4-session-fsm`)** — dựng `BattleSession` + `BattleInputFSM` (7 trạng thái khép kín, đánh ngay 1 chạm `DEC-026`, nối `InputMap`).
-- **Tiến độ Lộ trình Gitflow 6 Pha (`P0–P6`):** `8 / 15` task chính (Pha 0: **`2/2`**, Pha 1: **`2/2`**, Pha 2: **`2/2`**, Pha 3: **`2/2`**, Pha 4: `0/3`, Pha 5: `0/2`, Pha 6: `0/2`).
+- **Trạng thái hiện tại:** **Hoàn thành Pha 0–4 & phát hành tag `v0.2.0-slice01` trên `main` + `develop`** — hoàn thiện toàn bộ Vertical Slice `10101` Bình Lệ Nguyên (`BattleSession`, `BattleInputFSM`, sa bàn `16×12` sông Cà Lồ + vượt sông 2 lượt, `UnitView` thanh máu phi tuyến 1–5 cờ, HUD Godot-native, Chiến dịch & Tóm tắt trận, Xây dựng Thành 5 phân khu + Chiêu mộ/`+1 ĐỘI`, hiệu ứng phản kích `"-X Phản"`, cân bằng thủy chiến & Cung Nỏ `[1, 2]`, đồng bộ GDD v4.0) và pass 100% kiểm thử (`46/46` fast suite, `55/55` `--assets --stress`).
+- **Bước kế tiếp ngay lập tức:** **🛑 Cổng Dừng Pha 5 (`P5-T1` `feature/p5-art-mau-b` — `DEC-022`)** — dừng hỏi người dùng chọn phương án & công cụ trước khi sinh asset Đại Việt Mẫu B (`res://assets_clean/daiviet/`), sau đó hoàn thiện phần mở rộng `P5-T2` (`RobAreaIncome`, `TradeCommand`, `ApplyTactic`, `UnlockBattleTech`, `Veteran Corps`).
+- **Tiến độ Lộ trình Gitflow 6 Pha (`P0–P6`):** `11 / 15` task chính (Pha 0: **`2/2`**, Pha 1: **`2/2`**, Pha 2: **`2/2`**, Pha 3: **`2/2`**, Pha 4: **`3/3`** + `v0.2.0-slice01`, Pha 5: `0/2` *(lõi kinh tế & xây thành đã hoàn thành sớm ở P4)*, Pha 6: `0/2`).
 
 ---
 
