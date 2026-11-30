@@ -328,7 +328,7 @@ func find_strategic_path(
 				var is_ally: bool = (occ.faction_id == unit.faction_id) or allied_factions.has(occ.faction_id)
 				if not is_ally and map.is_unit_visible_to(occ, unit.faction_id, allied_factions):
 					blocked = true
-		if hex == unit.hex or hex == goal_hex:
+		if hex == unit.hex or (hex == goal_hex and (not blocked or map.get_unit_at(goal_hex) != null)):
 			blocked = false
 			cost = maxi(1, cost)
 		_astar.set_point_disabled(pid, blocked)

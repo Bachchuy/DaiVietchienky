@@ -2,7 +2,7 @@ class_name BattleMapState
 extends RefCounted
 ## Pure tactical hex map state, unified military/civilian facilities, and 3-state FogDisk (GDD v4.0 §5.2-5.5).
 
-enum TerrainType { PLAINS = 0, FOREST = 1, HILLS = 2, SWAMP = 3, SHALLOW_RIVER = 4, DEEP_WATER = 5, FORT = 6, ROAD_PORT = 7, STAKED_WATER = 8 }
+enum TerrainType { PLAINS = 0, FOREST = 1, HILLS = 2, SWAMP = 3, SHALLOW_RIVER = 4, DEEP_WATER = 5, FORT = 6, ROAD_PORT = 7, STAKED_WATER = 8, HIGH_MOUNTAIN = 9 }
 enum FogState { UNEXPLORED = 0, SHROUDED = 1, VISIBLE = 2 }
 
 const IMPASSABLE: int = -1
@@ -96,6 +96,16 @@ func init_empty(p_width: int, p_height: int, default_terrain: int = TerrainType.
 
 func init_from_stage(stage: StageDef, registry: DataRegistry) -> void:
 	init_empty(stage.map_width, stage.map_height, stage.default_terrain, stage.enable_fog)
+	if stage.use_master_map_base and not stage.master_map_path.is_empty() and ResourceLoader.exists(stage.master_map_path):
+		var master_map: WorldMapDef = ResourceLoader.load(stage.master_map_path) as WorldMapDef
+		if master_map != null:
+			var crop: Dictionary = master_map.extract_crop(stage.crop_origin_odd_r, stage.map_width, stage.map_height)
+			var crop_terrains: PackedByteArray = crop.get("terrain_cells", PackedByteArray()) as PackedByteArray
+			for r: int in range(stage.map_height):
+				for c: int in range(stage.map_width):
+					var idx: int = r * stage.map_width + c
+					if idx < crop_terrains.size():
+						set_terrain(HexMath.odd_r_to_axial(Vector2i(c, r)), int(crop_terrains[idx]))
 	for ov: TerrainOverrideDef in stage.terrain_overrides:
 		if ov != null:
 			set_terrain(HexMath.odd_r_to_axial(ov.hex_odd_r), ov.terrain_type)
@@ -131,23 +141,18 @@ func init_from_stage(stage: StageDef, registry: DataRegistry) -> void:
 				axial_cells.append(ax)
 		_named_areas[area.area_id] = axial_cells
 
-
 func is_valid_hex(hex: Vector2i) -> bool:
 	return _terrains.has(hex)
-
 
 func get_all_hexes() -> Array[Vector2i]:
 	return _all_hexes.duplicate()
 
-
 func get_terrain(hex: Vector2i) -> int:
 	return int(_terrains.get(hex, TerrainType.PLAINS))
-
 
 func set_terrain(hex: Vector2i, terrain: int) -> void:
 	if _terrains.has(hex):
 		_terrains[hex] = terrain
-
 
 static func get_terrain_reduction_pct(terrain: int, domain: int = TroopDef.Domain.LAND) -> int:
 	if terrain == TerrainType.SHALLOW_RIVER:

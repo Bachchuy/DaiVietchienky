@@ -1,6 +1,6 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://b5ygaffkmirvr"]
 
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/units/navy_heavy_ship_sheet.webp" id="1_4r8my"]
+[ext_resource type="Texture2D" uid="uid://b6xwlsk2hkuxn" path="res://assets_placeholder/gc_rome/units/navy_heavy_ship_sheet.webp" id="1_4r8my"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_04boo"]
 atlas = ExtResource("1_4r8my")

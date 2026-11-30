@@ -117,8 +117,8 @@ func _run_all() -> void:
 
 	for path: String in files:
 		var script: Script = load(path) as Script
-		if script == null:
-			print("[FAIL] %s (could not load script)" % path)
+		if script == null or not script.can_instantiate():
+			print("[FAIL] %s (could not load or instantiate script)" % path)
 			total_failed += 1
 			continue
 		var instance: Variant = script.new()

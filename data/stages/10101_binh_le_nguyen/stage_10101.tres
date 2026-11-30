@@ -1,14 +1,14 @@
-[gd_resource type="Resource" script_class="StageDef" format=3 uid="uid://bj2oxpq7nneuv"]
+[gd_resource type="Resource" script_class="StageDef" format=3]
 
-[ext_resource type="Script" uid="uid://dbw5u3jy6gk78" path="res://data/defs/stage_condition_def.gd" id="1_gfo5x"]
-[ext_resource type="Script" uid="uid://dwr5omxqmwum2" path="res://data/defs/dialogue_line_def.gd" id="2_nj8om"]
-[ext_resource type="Script" uid="uid://dnitvrigf6jik" path="res://data/defs/stage_facility_def.gd" id="3_7bumx"]
-[ext_resource type="Script" uid="uid://b61vckdv8a112" path="res://data/defs/stage_faction_def.gd" id="4_ny5ab"]
-[ext_resource type="Script" uid="uid://whslvhkwt7sr" path="res://data/defs/named_area_def.gd" id="5_e42u3"]
-[ext_resource type="Script" uid="uid://cg4lu8e1t4w84" path="res://data/defs/unit_placement_def.gd" id="6_3eef5"]
-[ext_resource type="Script" uid="uid://bruwjw55vw4cu" path="res://data/defs/stage_def.gd" id="7_2fc04"]
-[ext_resource type="Script" uid="uid://ddouw507xclef" path="res://data/defs/scenario_event_def.gd" id="8_uqtgo"]
-[ext_resource type="Script" uid="uid://btju7wjkulq3w" path="res://data/defs/terrain_override_def.gd" id="9_hsmqk"]
+[ext_resource type="Script" path="res://data/defs/stage_condition_def.gd" id="1_gfo5x"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line_def.gd" id="2_nj8om"]
+[ext_resource type="Script" path="res://data/defs/stage_facility_def.gd" id="3_7bumx"]
+[ext_resource type="Script" path="res://data/defs/stage_faction_def.gd" id="4_ny5ab"]
+[ext_resource type="Script" path="res://data/defs/named_area_def.gd" id="5_e42u3"]
+[ext_resource type="Script" path="res://data/defs/unit_placement_def.gd" id="6_3eef5"]
+[ext_resource type="Script" path="res://data/defs/stage_def.gd" id="7_2fc04"]
+[ext_resource type="Script" path="res://data/defs/scenario_event_def.gd" id="8_uqtgo"]
+[ext_resource type="Script" path="res://data/defs/terrain_override_def.gd" id="9_hsmqk"]
 
 [sub_resource type="Resource" id="Resource_5h8ju"]
 script = ExtResource("1_gfo5x")
@@ -304,6 +304,9 @@ description = "Giữ Đồn Bình Lệ hết Vòng 10 và diệt >= 75% địch"
 script = ExtResource("7_2fc04")
 stage_name = "Trận Bình Lệ Nguyên 1258"
 briefing_summary = "Giữ Đồn Bình Lệ (2,5), chặn mũi thiết kỵ Ngột Lương Hợp Thai trước khi phục binh sườn rừng xuất kích ở Vòng 4."
+use_master_map_base = true
+master_map_path = "res://data/maps/vietnam_master_map.res"
+crop_origin_odd_r = Vector2i(39, 30)
 factions = Array[ExtResource("4_ny5ab")]([SubResource("Resource_kerag"), SubResource("Resource_lwq82")])
 terrain_overrides = Array[ExtResource("9_hsmqk")]([SubResource("Resource_ideln"), SubResource("Resource_go64y"), SubResource("Resource_ryl2a"), SubResource("Resource_xb1uj"), SubResource("Resource_tmkuo"), SubResource("Resource_k8pos"), SubResource("Resource_omew0"), SubResource("Resource_o0cl4"), SubResource("Resource_yh2x3"), SubResource("Resource_lcwus"), SubResource("Resource_q4rgo"), SubResource("Resource_ch6bo"), SubResource("Resource_476x8")])
 facilities = Array[ExtResource("3_7bumx")]([SubResource("Resource_g8hov"), SubResource("Resource_vkaus"), SubResource("Resource_6or5a")])

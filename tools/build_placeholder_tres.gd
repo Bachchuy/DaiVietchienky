@@ -134,7 +134,7 @@ func _build_units(units: Dictionary) -> bool:
 
 func _build_common_anims(out_path: String) -> bool:
 	if out_path.is_empty():
-		return false
+		return true
 	var lib := AnimationLibrary.new()
 
 	var lunge := Animation.new()
