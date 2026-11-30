@@ -149,3 +149,31 @@ func test_hidden_ambush_interception_stops_march_and_locks_undo() -> void:
 	map.move_unit(1, res["final_hex"] as Vector2i)
 	map.recompute_fog(1)
 	assert_true(map.is_unit_visible_to(ambusher, 1), "Ambusher is revealed after interception")
+
+
+func test_high_mountain_ridge_forces_pass_detour_and_blocks_goal() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var inf: TroopDef = reg.get_troop(40101)
+	var map := BattleMapState.new()
+	map.init_empty(7, 5, BattleMapState.TerrainType.PLAINS, false)
+	for r: int in [0, 1, 3, 4]:
+		map.set_terrain(HexMath.odd_r_to_axial(Vector2i(3, r)), BattleMapState.TerrainType.HIGH_MOUNTAIN)
+
+	var u := _make_unit(1, 1, Vector2i(1, 2), inf)
+	map.register_unit(u)
+	var nav := HexGridNavigator.new()
+	nav.sync_graph(map)
+
+	var pass_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(3, 2))
+	var blocked_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(3, 1))
+	var reach: Dictionary = nav.compute_reachable_hexes(map, u, 10)
+	assert_false((reach["costs"] as Dictionary).has(blocked_hex), "HIGH_MOUNTAIN must not be reachable")
+	assert_true((reach["costs"] as Dictionary).has(pass_hex), "Mountain pass hex must remain reachable")
+
+	var path: Array[Vector2i] = nav.find_strategic_path(map, u, HexMath.odd_r_to_axial(Vector2i(5, 2)))
+	assert_true(path.has(pass_hex), "Strategic path must funnel through mountain pass")
+	for step_hex: Vector2i in path:
+		assert_ne(map.get_terrain(step_hex), BattleMapState.TerrainType.HIGH_MOUNTAIN)
+
+	var bad_path: Array[Vector2i] = nav.find_strategic_path(map, u, blocked_hex)
+	assert_eq(bad_path.size(), 0, "Empty HIGH_MOUNTAIN goal must yield empty strategic path")

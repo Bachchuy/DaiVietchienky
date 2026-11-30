@@ -24,6 +24,11 @@ extends Resource
 @export var player_faction_id: int = 1
 @export_enum("easy", "normal", "hard", "challenge") var ai_difficulty: String = "normal"
 
+@export_group("Master Map Crop")
+@export var use_master_map_base: bool = false
+@export var master_map_path: String = ""
+@export var crop_origin_odd_r: Vector2i = Vector2i.ZERO
+
 @export_group("Forces & Map Layout")
 @export var factions: Array[StageFactionDef] = []
 @export var terrain_overrides: Array[TerrainOverrideDef] = []

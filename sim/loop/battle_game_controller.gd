@@ -20,6 +20,8 @@ func _emit_loop_event(event_name: StringName, payload: Dictionary = {}) -> void:
 
 
 func _begin_round() -> void:
+	_run_scenario_phase(&"RoundStart")
+	_evaluate_victory(false)
 	_emit_loop_event(&"round_started", {"round": ctx.current_round})
 
 
@@ -35,6 +37,8 @@ func _begin_faction_turn() -> void:
 			fac.recover_building_hp()
 
 	_recompute_active_and_player_fog(active_fid)
+	_run_scenario_phase(&"TurnStart")
+	_evaluate_victory(false)
 	_emit_loop_event(&"faction_turn_started", {"round": ctx.current_round, "faction_id": active_fid})
 
 
@@ -72,7 +76,8 @@ func submit_command(cmd: BattleCommand) -> Dictionary:
 	else:
 		_last_march_cmd = null
 
-	_check_basic_victory()
+	_run_scenario_phase(&"AfterAction")
+	_evaluate_victory(false)
 	_emit_loop_event(&"command_executed", {"type": str(cmd.command_type), "result": res})
 	return res
 
@@ -132,32 +137,35 @@ func _end_faction_turn() -> void:
 
 
 func _end_round() -> void:
+	_run_scenario_phase(&"RoundEnd")
+	_evaluate_victory(false)
+	if ctx.is_battle_over:
+		return
 	ctx.current_round += 1
 	if ctx.current_round > ctx.max_rounds:
-		ctx.is_battle_over = true
-		ctx.result_reason = "max_rounds_reached"
-		_emit_loop_event(&"battle_ended", {"winner": ctx.winner_faction_id, "reason": ctx.result_reason})
+		_evaluate_victory(true)
 
 
-func _check_basic_victory() -> void:
+func _run_scenario_phase(phase: StringName) -> void:
+	ScenarioEventManager.evaluate_phase(ctx, phase, func(act_out: Dictionary) -> void:
+		_emit_loop_event(&"scenario_action", act_out)
+	)
+
+
+func _evaluate_victory(is_round_limit_reached: bool = false) -> void:
 	if ctx.stage_def == null or ctx.is_battle_over:
 		return
-	var player_fid: int = ctx.stage_def.player_faction_id
-	var player_alive: int = ctx.get_faction_units(player_fid, true).size()
-	if player_alive == 0:
+	var ev: Dictionary = ScenarioVictoryEvaluator.evaluate(ctx, is_round_limit_reached)
+	if bool(ev.get("is_over", false)):
 		ctx.is_battle_over = true
-		ctx.winner_faction_id = 2 if ctx.turn_order.has(2) else 0
-		ctx.result_reason = "player_wiped_out"
-		return
-
-	var enemy_alive: int = 0
-	for fid: int in ctx.turn_order:
-		if fid != player_fid and not ctx.get_allied_factions(player_fid).has(fid):
-			enemy_alive += ctx.get_faction_units(fid, true).size()
-	if enemy_alive == 0:
-		ctx.is_battle_over = true
-		ctx.winner_faction_id = player_fid
-		ctx.result_reason = "all_enemies_defeated"
+		ctx.winner_faction_id = int(ev.get("winner_faction_id", 0))
+		ctx.result_reason = str(ev.get("reason", ""))
+		ctx.achieved_stars = int(ev.get("stars", 0))
+		_emit_loop_event(&"battle_ended", {
+			"winner": ctx.winner_faction_id,
+			"reason": ctx.result_reason,
+			"stars": ctx.achieved_stars,
+		})
 
 
 static func replay_from_history(

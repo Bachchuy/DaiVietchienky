@@ -704,6 +704,9 @@ description = "Giữ Đồn Bình Lệ hết Vòng 10 và diệt >= 75% địch"
 script = ExtResource("22_f87rs")
 stage_name = "Trận Bình Lệ Nguyên 1258"
 briefing_summary = "Giữ Đồn Bình Lệ (2,5), chặn mũi thiết kỵ Ngột Lương Hợp Thai trước khi phục binh sườn rừng xuất kích ở Vòng 4."
+use_master_map_base = true
+master_map_path = "res://data/maps/vietnam_master_map.res"
+crop_origin_odd_r = Vector2i(39, 30)
 factions = Array[ExtResource("26_m8qmj")]([SubResource("Resource_kerag"), SubResource("Resource_lwq82")])
 terrain_overrides = Array[ExtResource("30_23awk")]([SubResource("Resource_ideln"), SubResource("Resource_go64y"), SubResource("Resource_ryl2a"), SubResource("Resource_xb1uj"), SubResource("Resource_tmkuo"), SubResource("Resource_k8pos"), SubResource("Resource_omew0"), SubResource("Resource_o0cl4"), SubResource("Resource_yh2x3"), SubResource("Resource_lcwus"), SubResource("Resource_q4rgo"), SubResource("Resource_ch6bo"), SubResource("Resource_476x8")])
 facilities = Array[ExtResource("25_cxmur")]([SubResource("Resource_g8hov"), SubResource("Resource_vkaus"), SubResource("Resource_6or5a")])

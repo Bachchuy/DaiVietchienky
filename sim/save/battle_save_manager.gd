@@ -134,7 +134,10 @@ func serialize_battle_context(ctx: BattleContext) -> Dictionary:
 		"current_round": ctx.current_round, "max_rounds": ctx.max_rounds,
 		"active_faction_index": ctx.active_faction_index, "turn_order": turn_arr,
 		"is_battle_over": ctx.is_battle_over, "winner_faction_id": ctx.winner_faction_id,
-		"result_reason": ctx.result_reason, "enable_economy": ctx.enable_economy,
+		"result_reason": ctx.result_reason, "achieved_stars": ctx.achieved_stars,
+		"initial_player_total_hp": ctx.initial_player_total_hp,
+		"initial_enemy_unit_count": ctx.initial_enemy_unit_count,
+		"enable_economy": ctx.enable_economy,
 		"rng_seed": ctx.combat_rng.initial_seed, "rng_state": ctx.combat_rng.get_state_str(),
 		"ai_rng_seed": ctx.ai_rng.initial_seed, "ai_rng_state": ctx.ai_rng.get_state_str(),
 		"triggered_event_ids": evts, "hex_cell_states": hex_cells, "fog_state": fog_out,
@@ -158,6 +161,9 @@ func deserialize_into_context(data: Dictionary, ctx: BattleContext, registry: Da
 	ctx.is_battle_over = bool(data.get("is_battle_over", false))
 	ctx.winner_faction_id = int(data.get("winner_faction_id", 0))
 	ctx.result_reason = str(data.get("result_reason", ""))
+	ctx.achieved_stars = int(data.get("achieved_stars", 0))
+	ctx.initial_player_total_hp = int(data.get("initial_player_total_hp", ctx.initial_player_total_hp))
+	ctx.initial_enemy_unit_count = int(data.get("initial_enemy_unit_count", ctx.initial_enemy_unit_count))
 	ctx.enable_economy = bool(data.get("enable_economy", stage.enable_economy))
 
 	ctx.turn_order.clear()

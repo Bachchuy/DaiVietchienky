@@ -47,9 +47,9 @@ func test_instant_facility_capture_trapped_and_chaos_recovery() -> void:
 	var ctrl := BattleGameController.new()
 	ctrl.start_battle(stage, reg, 100)
 
-	# Clear enemy garrison 201 off camp_mong_co (9,4) and place u105 adjacent at (8,4)
+	# Vacate enemy garrison 201 (boss 9004) off camp_mong_co (9,4) without killing boss, and place u105 adjacent at (8,4)
 	var e201: BattleUnit = ctrl.ctx.get_unit(201)
-	e201.apply_damage(9999)
+	e201.hex = HexMath.odd_r_to_axial(Vector2i(10, 3))
 	ctrl.ctx.sync_unit_presence(e201)
 	var u105: BattleUnit = ctrl.ctx.get_unit(105)
 	u105.hex = HexMath.odd_r_to_axial(Vector2i(8, 4))

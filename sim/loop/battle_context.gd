@@ -16,12 +16,16 @@ var active_faction_index: int = 0
 var is_battle_over: bool = false
 var winner_faction_id: int = 0
 var result_reason: String = ""
+var achieved_stars: int = 0
 var enable_economy: bool = false
+var initial_player_total_hp: int = 0
+var initial_enemy_unit_count: int = 0
 
 var units_by_id: Dictionary = {}
 var units_order: Array[int] = []
 var factions: Dictionary = {}
 var triggered_event_ids: Array[StringName] = []
+var last_event_outputs: Array[Dictionary] = []
 var command_history: Array[Dictionary] = []
 var combat_log: Array[Dictionary] = []
 
@@ -40,6 +44,9 @@ func init_from_stage(p_stage: StageDef, p_reg: DataRegistry, seed_val: int = 125
 	is_battle_over = false
 	winner_faction_id = 0
 	result_reason = ""
+	achieved_stars = 0
+	initial_player_total_hp = 0
+	initial_enemy_unit_count = 0
 
 	turn_order.clear()
 	active_faction_index = 0
@@ -47,6 +54,7 @@ func init_from_stage(p_stage: StageDef, p_reg: DataRegistry, seed_val: int = 125
 	units_order.clear()
 	factions.clear()
 	triggered_event_ids.clear()
+	last_event_outputs.clear()
 	command_history.clear()
 	combat_log.clear()
 
@@ -89,6 +97,10 @@ func init_from_stage(p_stage: StageDef, p_reg: DataRegistry, seed_val: int = 125
 		if pl.is_invisible:
 			unit.combat_state.is_invisible = true
 		register_unit(unit)
+		if unit.faction_id == p_stage.player_faction_id:
+			initial_player_total_hp += unit.total_max_hp
+		elif not get_allied_factions(p_stage.player_faction_id).has(unit.faction_id):
+			initial_enemy_unit_count += 1
 
 	for fid: int in turn_order:
 		map_state.recompute_fog(fid, get_allied_factions(fid))

@@ -1,11 +1,11 @@
-# Handoff: P2-T2 — BattleContext, Commands, 7-Phase Controller & SaveManager (Phase 2 Complete)
-- **Status:** `READY_FOR_CODEX_REVIEW`
-- **Branch:** `feature/p2-turn-loop-commands-save` (uncommitted working tree from `develop`)
-- **Changed Files:**
-  - `sim/loop/{battle_context,battle_game_controller}.gd`, `sim/commands/{battle_command,battle_commands}.gd`, `sim/save/battle_save_manager.gd` (+ `.uid`)
-  - `tests/{test_battle_commands_and_replay,test_battle_game_controller,test_save_load}.gd` (+ `.uid`)
-  - `TASKS.md` (`P2-T2` checked), `STATE.md` (Phase 2 `2/2`)
-- **Tests Run:**
-  - `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=commands,controller,save` -> `8 passed, 0 failed, 3 suites` (exit 0)
-  - `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `36 passed, 0 failed, 10 suites` (exit 0)
-- **Next:** User verification, commit & merge `feature/p2-turn-loop-commands-save` to `develop`, then start Phase 3 (`P3-T1`: `ScenarioEventManager` & `10101` Bình Lệ Nguyên).
+# HANDOFF — Đại Việt Chiến Kỳ
+- **Status:** READY_FOR_CODEX_REVIEW
+- **Branch:** `feature/p3-scenario-10101` (merged `feature/p2-turn-loop-commands-save` `abd7de7` -> `develop`, uncommitted for P3-T1 review)
+- **Completed:** `P3-T1` — `ScenarioEventManager` + `ScenarioVictoryEvaluator` + loop/save integration + unit tests.
+- **Files:**
+  - `sim/scenario/scenario_event_manager.gd` (286 lines): `AND/OR` conditions, `triggered_event_ids`, 5 actions, BFS ring `0..6` spawn.
+  - `sim/scenario/scenario_victory_evaluator.gd` (147 lines): 2 victory branches + `hold_and_kill_ratio`, 4 defeat causes, 3-star scoring.
+  - `sim/loop/battle_context.gd` (213 lines), `sim/loop/battle_game_controller.gd` (186 lines), `sim/save/battle_save_manager.gd` (249 lines).
+  - `tests/test_scenario_events_and_victory.gd` (210 lines), `tests/test_battle_game_controller.gd` (85 lines), `TASKS.md`.
+- **Verification:** `.\godot.cmd --headless --script res://tests/run_tests.gd` -> `40 passed, 0 failed, 11 suites` (exit `0`).
+- **Next:** Commit & merge `feature/p3-scenario-10101` to `develop`, then start `P3-T2` (`AiVisibleMapView`, `AiUtilityScorer`, `ScenarioDirector`).

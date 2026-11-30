@@ -61,7 +61,7 @@
 
 ## PHA 3 — Kịch bản Lục chiến `10101`, Utility AI & Đóng gói `release/v0.1.0-sim-core`
 
-- [ ] **P3-T1 (`feature/p3-scenario-10101`):** Xây dựng `ScenarioEventManager` (`AND/OR`, `triggered_event_ids`, `AlterTerrain`, `ApplyAreaEffect`, `SpawnReinforcements` BFS), `ScenarioVictoryEvaluator` (2 nhánh thắng, 4 nguyên nhân thua, 3 sao), và hoàn thiện dữ liệu `stage_10101.tres` Bình Lệ Nguyên (`campaign_id: tran_1258`, `theater: land`, `enable_fog = true`, Đồn Bình Lệ `Fort`, Trại Bạch Hạc `Camp`, `evt_10101_forest_ambush` đầu Vòng 4).
+- [x] **P3-T1 (`feature/p3-scenario-10101`):** Xây dựng `ScenarioEventManager` (`AND/OR`, `triggered_event_ids`, `AlterTerrain`, `ApplyAreaEffect`, `SpawnReinforcements` BFS), `ScenarioVictoryEvaluator` (2 nhánh thắng, 4 nguyên nhân thua, 3 sao), và hoàn thiện dữ liệu `stage_10101.tres` Bình Lệ Nguyên (`campaign_id: tran_1258`, `theater: land`, `enable_fog = true`, Đồn Bình Lệ `Fort`, Trại Bạch Hạc `Camp`, `evt_10101_forest_ambush` đầu Vòng 4).
   - `Nhánh:` `feature/p3-scenario-10101`
   - `Đọc:` `docs/gdd/08_scenarios_history_narrative.md`
   - `Sửa:` `sim/scenario/scenario_event_manager.gd`, `sim/scenario/scenario_victory_evaluator.gd`, `data/stages/10101_binh_le_nguyen/stage_10101.tres`, `tests/test_scenario_events_and_victory.gd`

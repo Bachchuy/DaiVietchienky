@@ -63,6 +63,52 @@ TERRAIN_EXPORTS: List[Tuple[str, str]] = [
     ("reef_1", "礁石1.png"),
     ("reef_2", "礁石2.png"),
     ("whirlpool_1", "漩涡1.png"),
+    # Multi-hex ranges, peaks, escarpments, karst, foothills & woodland belts
+    ("mountain_range_1", "H_1_12.png"),
+    ("mountain_range_2", "H_2_12.png"),
+    ("mountain_peak_2", "H_2_10.png"),
+    ("mountain_cluster_2", "H_2_11.png"),
+    ("mountain_lush_1", "H_4_10.png"),
+    ("mountain_lush_2", "H_4_12.png"),
+    ("karst_range_1", "H_3_12.png"),
+    ("karst_peak_1", "H_3_11.png"),
+    ("karst_peak_2", "H_5_11.png"),
+    ("karst_range_2", "H_5_12.png"),
+    ("hill_bowl_1", "M_1_8.png"),
+    ("hill_bowl_2", "M_1_9.png"),
+    ("escarpment_1", "M_2_7.png"),
+    ("escarpment_2", "M_3_7.png"),
+    ("escarpment_3", "M_5_9.png"),
+    ("karst_outcrop_1", "M_3_9.png"),
+    ("karst_outcrop_2", "M_5_8.png"),
+    ("foothill_1", "L_1_4.png"),
+    ("foothill_2", "L_1_5.png"),
+    ("foothill_3", "L_2_4.png"),
+    ("plateau_stone_1", "L_3_1.png"),
+    ("plateau_stone_2", "L_5_4.png"),
+    ("forest_belt_1", "树1_12.png"),
+    ("forest_belt_2", "树2_12.png"),
+    ("forest_belt_pine", "树3_12.png"),
+    ("forest_belt_tropical", "树5_12.png"),
+    ("forest_tropical_1", "树5_10.png"),
+    ("forest_tropical_2", "树4_10.png"),
+    ("grove_1", "树1_6.png"),
+    ("grove_2", "树4_6.png"),
+    ("grove_pine", "树3_6.png"),
+    ("tuft_1", "树1_4.png"),
+    ("tuft_tropical", "树5_5.png"),
+    ("swamp_3", "沼泽3.png"),
+    ("reef_3", "礁石5.png"),
+    ("reef_4", "礁石6.png"),
+    # Clean Biome 1 & 2 olive/moss greens
+    ("hill_med_green_1", "M_2_6.png"),
+    ("hill_med_green_2", "M_2_8.png"),
+    ("hill_bowl_green_1", "M_2_9.png"),
+    ("foothill_green_1", "L_2_1.png"),
+    ("foothill_green_2", "L_2_5.png"),
+    ("forest_canopy_1", "树1_11.png"),
+    ("forest_canopy_2", "树2_11.png"),
+    ("grove_green_1", "树2_6.png"),
 ]
 
 STYLEBOX_SPECS: List[Tuple[str, str, str, int]] = [
@@ -665,10 +711,8 @@ def build_district_elements(raw_list: List[dict], center_sprite_name: str) -> Li
     return out_list
 
 
-def export_atlases(src: pathlib.Path, out_root: pathlib.Path) -> Tuple[List[dict], List[dict]]:
+def export_terrain_atlases(src: pathlib.Path, out_root: pathlib.Path) -> List[dict]:
     atlases: List[dict] = []
-
-    # Terrain
     terrain_dir = out_root / "terrain"
     terrain_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src / "sprites" / "terrain_hd.webp", terrain_dir / "terrain_atlas.webp")
@@ -681,6 +725,11 @@ def export_atlases(src: pathlib.Path, out_root: pathlib.Path) -> Tuple[List[dict
             "out": f"res://assets_placeholder/gc_rome/terrain/{out_name}.tres",
             "rect": [x, y, w, h],
         })
+    return atlases
+
+
+def export_atlases(src: pathlib.Path, out_root: pathlib.Path) -> Tuple[List[dict], List[dict]]:
+    atlases: List[dict] = export_terrain_atlases(src, out_root)
 
     # Facilities (composited transparent isometric map buildings + forts)
     fac_dir = out_root / "facilities"
@@ -825,6 +874,7 @@ def main() -> int:
         help="Destination relative to repo root",
     )
     parser.add_argument("--skip-godot", action="store_true", help="Only generate textures/audio/manifest")
+    parser.add_argument("--terrain-only", action="store_true", help="Only regenerate terrain AtlasTexture resources")
     args = parser.parse_args()
 
     repo_root = pathlib.Path(__file__).resolve().parent.parent
@@ -837,17 +887,26 @@ def main() -> int:
         return 1
 
     print(f"Converting GC Rome placeholders from {src} -> {out_root}")
-    units_manifest = export_units(src, out_root)
-    atlases, styleboxes = export_atlases(src, out_root)
-    randomizers = export_portraits_and_audio(src, out_root)
-
-    manifest = {
-        "units": units_manifest,
-        "atlases": atlases,
-        "styleboxes": styleboxes,
-        "randomizers": randomizers,
-        "common_anims_out": "res://assets_placeholder/gc_rome/units/unit_common_anims.tres",
-    }
+    if args.terrain_only:
+        atlases = export_terrain_atlases(src, out_root)
+        manifest = {
+            "units": {},
+            "atlases": atlases,
+            "styleboxes": [],
+            "randomizers": [],
+            "common_anims_out": "",
+        }
+    else:
+        units_manifest = export_units(src, out_root)
+        atlases, styleboxes = export_atlases(src, out_root)
+        randomizers = export_portraits_and_audio(src, out_root)
+        manifest = {
+            "units": units_manifest,
+            "atlases": atlases,
+            "styleboxes": styleboxes,
+            "randomizers": randomizers,
+            "common_anims_out": "res://assets_placeholder/gc_rome/units/unit_common_anims.tres",
+        }
     manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
     if not args.skip_godot:
