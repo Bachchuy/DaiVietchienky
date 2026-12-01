@@ -92,7 +92,7 @@ func _world_to_screen(world_pos: Vector2) -> Vector2:
 	return (world_pos - camera.position) * camera.zoom + vp_size * 0.5
 
 
-func _on_banner_clicked(_banner_id: StringName, stage_id: int) -> void:
+func _on_banner_clicked(_banner_id: StringName, stage_id: int, _world_pos: Vector2 = Vector2.ZERO) -> void:
 	if stage_id > 0:
 		_open_stage(stage_id)
 
@@ -113,6 +113,14 @@ func _on_generals_pressed() -> void:
 		for g: GeneralDef in _registry.generals:
 			if g != null:
 				lines.append("• %s — Chỉ huy %d | Kỹ năng: %s" % [g.display_name, g.command_stat, str(g.unique_skill_id)])
+	var prof: Dictionary = BattleSaveManager.new().load_player_profile()
+	var vets: Dictionary = VeteranCorps.get_campaign_veterans(prof, &"tran_1258")
+	if not vets.is_empty():
+		lines.append("")
+		lines.append("Quân đoàn Cựu binh (Veteran Corps):")
+		for v_key: Variant in vets.keys():
+			var vd: Dictionary = vets[v_key] as Dictionary
+			lines.append("• %s — Cấp %d (%d EXP)" % [str(vd.get("display_name", v_key)), int(vd.get("level", 1)), int(vd.get("exp", 0))])
 	info_modal.open_modal("TƯỚNG LĨNH ĐẠI VIỆT", "\n".join(lines), "ĐÓNG", "")
 
 

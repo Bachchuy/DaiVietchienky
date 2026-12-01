@@ -37,6 +37,8 @@ class FacilityInstance extends RefCounted:
 	var capturable_by_naval: bool = false
 	var is_objective: bool = false
 	var city_level: int = 1
+	var turns_unrobbed: int = 1
+	var just_captured_by_faction: int = 0
 	var building_slots: Array[Dictionary] = [{"lvl": 0, "s0": false, "s1": false}, {"lvl": 0, "s0": false, "s1": false}, {"lvl": 0, "s0": false, "s1": false}, {"lvl": 0, "s0": false, "s1": false}, {"lvl": 0, "s0": false, "s1": false}]
 
 	func has_active_wall() -> bool:
@@ -238,6 +240,8 @@ func capture_facility(hex: Vector2i, new_owner_faction_id: int) -> bool:
 	var fac: FacilityInstance = get_facility_at(hex)
 	if fac == null:
 		return false
+	if fac.owner_faction_id != new_owner_faction_id and fac.turns_unrobbed > 0:
+		fac.just_captured_by_faction = new_owner_faction_id
 	fac.owner_faction_id = new_owner_faction_id
 	return true
 

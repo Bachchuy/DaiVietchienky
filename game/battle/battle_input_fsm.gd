@@ -308,8 +308,10 @@ func _execute_march(dest_hex: Vector2i) -> void:
 		reset_to_idle()
 		return
 	var post_attacks: Array[Vector2i] = BattleInputRules.compute_attackable_hexes(session.get_context(), sel)
+	var post_skills: Array[Vector2i] = BattleInputRules.compute_skill_target_hexes(session.get_context(), sel)
 	var captured_fac: bool = bool(res.get("captured_facility", false))
-	if captured_fac or post_attacks.is_empty():
+	var can_rob_after_move: bool = BattleTechAndTactics.find_first_robbable_hex(session.get_context(), session.get_player_faction_id(), sel) != Vector2i(-999, -999)
+	if (captured_fac and not can_rob_after_move) or (not can_rob_after_move and post_attacks.is_empty() and post_skills.is_empty()):
 		session.submit_command(BattleCommands.WaitCommand.new(session.get_player_faction_id(), sel.unit_id, not captured_fac))
 		reset_to_idle()
 		return
@@ -321,7 +323,7 @@ func _is_manageable_friendly_facility(ctx: BattleContext, inspect_info: Dictiona
 	if ctx == null or not ctx.enable_economy:
 		return false
 	var fac: BattleMapState.FacilityInstance = inspect_info.get("facility", null) as BattleMapState.FacilityInstance
-	return fac != null and fac.owner_faction_id == player_fid and fac.is_military
+	return fac != null and fac.owner_faction_id == player_fid and (fac.is_military or fac.facility_type == &"Market")
 
 
 func _execute_attack(target_hex: Vector2i) -> void:

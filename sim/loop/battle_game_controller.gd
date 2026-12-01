@@ -20,6 +20,9 @@ func _emit_loop_event(event_name: StringName, payload: Dictionary = {}) -> void:
 
 
 func _begin_round() -> void:
+	if ctx.current_round > 1:
+		for fac: BattleMapState.FacilityInstance in ctx.map_state.get_all_facilities():
+			fac.turns_unrobbed = mini(3, fac.turns_unrobbed + 1)
 	_run_scenario_phase(&"RoundStart")
 	_evaluate_victory(false)
 	_emit_loop_event(&"round_started", {"round": ctx.current_round})
@@ -27,6 +30,15 @@ func _begin_round() -> void:
 
 func _begin_faction_turn() -> void:
 	var active_fid: int = ctx.get_active_faction_id()
+	if ctx.factions.has(active_fid):
+		var fd: Dictionary = ctx.factions[active_fid] as Dictionary
+		var cds: Dictionary = fd.get("tactic_cooldowns", {}) as Dictionary
+		var next_cds: Dictionary = {}
+		for tid_k: Variant in cds.keys():
+			var rem: int = int(cds[tid_k]) - 1
+			if rem > 0:
+				next_cds[tid_k] = rem
+		fd["tactic_cooldowns"] = next_cds
 	if ctx.enable_economy and ctx.current_round > 1:
 		BattleEconomy.apply_turn_economy(ctx, active_fid)
 	var morale_tbl: MoraleTableDef = ctx.registry.morale_table if ctx.registry != null else null
@@ -91,7 +103,8 @@ func submit_command(cmd: BattleCommand) -> Dictionary:
 	else:
 		_last_march_cmd = null
 
-	_run_scenario_phase(&"AfterAction")
+	if _run_scenario_phase(&"AfterAction") > 0:
+		_last_march_cmd = null
 	_evaluate_victory(false)
 	_emit_loop_event(&"command_executed", {"type": str(cmd.command_type), "result": res})
 	return res
@@ -147,7 +160,12 @@ func _end_faction_turn() -> void:
 		var tl: int = MoraleEngine.evaluate_trapped_level(u, ctx.map_state, all_units, allies)
 		MoraleEngine.apply_trapped_effect(u, tl, true)
 		u.combat_state.tick_turn_end()
+		u.tick_tactic_turn()
 		ctx.sync_unit_presence(u)
+
+	for fac: BattleMapState.FacilityInstance in ctx.map_state.get_all_facilities():
+		if fac.just_captured_by_faction == active_fid:
+			fac.just_captured_by_faction = 0
 
 	_emit_loop_event(&"faction_turn_ended", {"round": ctx.current_round, "faction_id": active_fid})
 
@@ -162,10 +180,10 @@ func _end_round() -> void:
 		_evaluate_victory(true)
 
 
-func _run_scenario_phase(phase: StringName) -> void:
-	ScenarioEventManager.evaluate_phase(ctx, phase, func(act_out: Dictionary) -> void:
+func _run_scenario_phase(phase: StringName) -> int:
+	return ScenarioEventManager.evaluate_phase(ctx, phase, func(act_out: Dictionary) -> void:
 		_emit_loop_event(&"scenario_action", act_out)
-	)
+	).size()
 
 
 func _evaluate_victory(is_round_limit_reached: bool = false) -> void:

@@ -16,6 +16,7 @@ var facing_dir: int = 1
 var num_stacks: int = 3
 var max_stacks: int = 3
 var level: int = 1
+var level_cap: int = 6
 var exp: int = 0
 var exp_mult: float = 1.0
 
@@ -28,6 +29,9 @@ var flat_attack: int = 0
 var flat_defense: int = 0
 var passive_atk_mult: float = 1.0
 var passive_def_pct: int = 0
+var tactic_atk_pct: int = 0
+var tactic_def_pct: int = 0
+var tactic_turns_remaining: int = 0
 
 var single_max_hp: int = 100
 var total_max_hp: int = 300
@@ -175,8 +179,9 @@ func gain_exp(raw_exp: int, level_table: UnitLevelTableDef) -> Dictionary:
 	var gained: int = int(exp_mult * float(raw_exp) + 0.5)
 	exp += gained
 	var old_level: int = level
+	var cap: int = clampi(level_cap, 1, 6)
 	if level_table != null and troop_def != null:
-		while level < 6:
+		while level < cap:
 			var need: int = level_table.get_need_exp(level + 1, troop_def.command_branch)
 			if need <= 0 or exp < need:
 				break
@@ -185,6 +190,14 @@ func gain_exp(raw_exp: int, level_table: UnitLevelTableDef) -> Dictionary:
 			recalculate_max_hp(level_table)
 			cur_hp = mini(total_max_hp, cur_hp + maxi(0, total_max_hp - old_total))
 	return {"exp_gained": gained, "levels_gained": level - old_level, "new_level": level}
+
+
+func tick_tactic_turn() -> void:
+	if tactic_turns_remaining > 0:
+		tactic_turns_remaining -= 1
+		if tactic_turns_remaining <= 0:
+			tactic_atk_pct = 0
+			tactic_def_pct = 0
 
 
 func calc_turn_mobility(morale_table: MoraleTableDef) -> int:

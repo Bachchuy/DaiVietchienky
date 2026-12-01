@@ -5,6 +5,8 @@ extends Control
 signal inspect_pressed()
 signal city_pressed()
 signal reinforce_pressed()
+signal plunder_pressed()
+signal tactic_pressed()
 signal briefing_pressed()
 signal skill_pressed()
 signal undo_pressed()
@@ -15,6 +17,8 @@ signal end_turn_pressed()
 @onready var briefing_button: Button = $BriefingButton
 @onready var city_button: Button = $CenterRow/CityButton
 @onready var reinforce_button: Button = $CenterRow/ReinforceButton
+@onready var plunder_button: Button = $CenterRow/PlunderButton
+@onready var tactic_button: Button = $CenterRow/TacticButton
 @onready var inspect_button: Button = $CenterRow/InspectButton
 @onready var skill_button: Button = $CenterRow/SkillButton
 @onready var undo_button: Button = $CenterRow/UndoButton
@@ -46,6 +50,18 @@ func _ready() -> void:
 		reinforce_button.pressed.connect(func() -> void:
 			AudioService.play_ui_click()
 			reinforce_pressed.emit()
+		)
+	if plunder_button != null:
+		plunder_button.visible = false
+		plunder_button.pressed.connect(func() -> void:
+			AudioService.play_ui_click()
+			plunder_pressed.emit()
+		)
+	if tactic_button != null:
+		tactic_button.visible = false
+		tactic_button.pressed.connect(func() -> void:
+			AudioService.play_ui_click()
+			tactic_pressed.emit()
 		)
 	if skill_button != null:
 		skill_button.pressed.connect(func() -> void:
@@ -101,6 +117,15 @@ func sync_state(session: BattleSession, fsm: BattleInputFSM, has_inspected_targe
 			var rc: Dictionary = BattleEconomy.calc_replenish_cost(sel_u)
 			reinforce_button.text = "+1 ĐỘI\n(%d🪙)" % int(rc["coin"])
 			reinforce_button.disabled = not can_rep
+	if plunder_button != null:
+		var rob_hex: Vector2i = BattleTechAndTactics.find_first_robbable_hex(ctx, session.get_player_faction_id(), sel_u) if (can_act and sel_u != null) else Vector2i(-999, -999)
+		plunder_button.visible = rob_hex != Vector2i(-999, -999)
+		plunder_button.disabled = not plunder_button.visible
+	if tactic_button != null:
+		var p_fd: Dictionary = (ctx.factions.get(session.get_player_faction_id(), {}) as Dictionary) if (ctx != null and session != null) else {}
+		var show_tac: bool = ctx != null and (ctx.enable_economy or int(p_fd.get("mana", 0)) > 0) and ctx.registry != null and not ctx.registry.tactics.is_empty()
+		tactic_button.visible = show_tac
+		tactic_button.disabled = not (show_tac and can_act)
 	if skill_button != null:
 		var can_skill: bool = can_act and sel_u != null and not BattleInputRules.compute_skill_target_hexes(session.get_context(), sel_u).is_empty()
 		skill_button.disabled = not can_skill

@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://ui/battle_hud/recruit_modal.gd" id="1_rec"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
 [ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/panel_modal.tres" id="3_pmodal"]
 [ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_action.tres" id="4_btna"]
 [ext_resource type="Script" path="res://ui/battle_hud/city_construction_view.gd" id="5_city"]
+[ext_resource type="Script" path="res://ui/battle_hud/city_market_tech_view.gd" id="6_mtech"]
 
 [node name="RecruitModal" type="Control"]
 visible = false
@@ -105,14 +106,19 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="RecruitTabButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
-custom_minimum_size = Vector2(150, 36)
+custom_minimum_size = Vector2(126, 36)
 layout_mode = 2
-text = "⚔ TUYỂN QUÂN"
+text = "⚔ TUYỂN"
 
 [node name="BuildTabButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
-custom_minimum_size = Vector2(168, 36)
+custom_minimum_size = Vector2(126, 36)
 layout_mode = 2
-text = "🏛 XÂY DỰNG"
+text = "🏛 XÂY"
+
+[node name="MarketTechTabButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
+custom_minimum_size = Vector2(138, 36)
+layout_mode = 2
+text = "⚙ KHÍ GIỚI"
 
 [node name="SummaryLabel" type="Label" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
 layout_mode = 2
@@ -123,8 +129,15 @@ text = "+15🪙 +5🌾/lượt"
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="RepairFacilityButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
+visible = false
+custom_minimum_size = Vector2(118, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "🔧 GIA CỐ"
+
 [node name="UpgradeCityButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
-custom_minimum_size = Vector2(168, 36)
+custom_minimum_size = Vector2(150, 36)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "NÂNG THÀNH (100🪙)"
@@ -216,6 +229,12 @@ visible = false
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("5_city")
+
+[node name="CityMarketTechView" type="VBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("6_mtech")
 
 [node name="NextDistrictButton" type="Button" parent="Center/OuterRow"]
 visible = false
