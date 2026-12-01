@@ -20,7 +20,9 @@ const BRANCH_TITLES: Dictionary = {
 @onready var title_label: Label = $Center/OuterRow/Panel/VBox/HeaderBar/HBox/TitleLabel
 @onready var recruit_tab_button: Button = $Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow/RecruitTabButton
 @onready var build_tab_button: Button = $Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow/BuildTabButton
+@onready var market_tech_tab_button: Button = $Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow/MarketTechTabButton
 @onready var summary_label: Label = $Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow/SummaryLabel
+@onready var repair_facility_button: Button = $Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow/RepairFacilityButton
 @onready var upgrade_city_button: Button = $Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow/UpgradeCityButton
 @onready var recruit_view: VBoxContainer = $Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView
 @onready var branch_label: Label = $Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/BranchBannerRow/BranchBanner/BranchLabel
@@ -30,6 +32,7 @@ const BRANCH_TITLES: Dictionary = {
 @onready var cost_label: Label = $Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar/Margin/HBox/CostLabel
 @onready var recruit_confirm_button: Button = $Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar/Margin/HBox/RecruitConfirmButton
 @onready var city_view: CityConstructionView = $Center/OuterRow/Panel/VBox/Margin/InnerVBox/CityConstructionView
+@onready var market_tech_view: CityMarketTechView = $Center/OuterRow/Panel/VBox/Margin/InnerVBox/CityMarketTechView
 
 var target_hex: Vector2i = Vector2i.ZERO
 var _ctx: BattleContext = null
@@ -60,6 +63,13 @@ func _ready() -> void:
 			AudioService.play_ui_click()
 			_set_active_tab(&"build")
 		)
+	if market_tech_tab_button != null:
+		market_tech_tab_button.pressed.connect(func() -> void:
+			AudioService.play_ui_click()
+			_set_active_tab(&"market")
+		)
+	if repair_facility_button != null:
+		repair_facility_button.pressed.connect(_on_repair_facility_pressed)
 	if prev_district_button != null:
 		prev_district_button.pressed.connect(func() -> void:
 			AudioService.play_ui_click()
@@ -87,6 +97,13 @@ func _ready() -> void:
 			facility_updated.emit(target_hex)
 			close_modal()
 		)
+	if market_tech_view != null:
+		market_tech_view.economy_action_done.connect(func() -> void:
+			facility_updated.emit(target_hex)
+			var fac: BattleMapState.FacilityInstance = _ctx.map_state.get_facility_at(target_hex) if _ctx != null else null
+			if fac != null and _session != null:
+				_refresh_contents(fac, _session.get_player_faction_id())
+		)
 
 
 func open_for_facility(ctx: BattleContext, session: BattleSession, hex: Vector2i) -> bool:
@@ -94,21 +111,20 @@ func open_for_facility(ctx: BattleContext, session: BattleSession, hex: Vector2i
 		return false
 	var player_fid: int = session.get_player_faction_id()
 	var fac: BattleMapState.FacilityInstance = ctx.map_state.get_facility_at(hex)
-	if fac == null or fac.owner_faction_id != player_fid or not fac.is_military:
+	if fac == null or fac.owner_faction_id != player_fid or (not fac.is_military and fac.facility_type != &"Market"):
 		return false
 
 	_ctx = ctx
 	_session = session
 	target_hex = hex
-	_selected_idx = 0
+	_set_active_tab(&"recruit" if fac.is_military else &"market")
+	_refresh_contents(fac, player_fid)
 	var occ: BattleUnit = _ctx.get_unit_at(target_hex)
-	if occ != null and occ.is_alive() and occ.faction_id == player_fid and occ.troop_def != null:
+	if fac.is_military and occ != null and occ.is_alive() and occ.faction_id == player_fid and occ.troop_def != null:
 		for ti: int in range(_troops.size()):
 			if _troops[ti].troop_id == occ.troop_def.troop_id:
-				_selected_idx = ti
+				_select_troop_card(ti, player_fid)
 				break
-	_set_active_tab(&"recruit")
-	_refresh_contents(fac, player_fid)
 	visible = true
 	return true
 
@@ -128,24 +144,32 @@ func get_first_build_button() -> Button:
 
 func _set_active_tab(tab_name: StringName) -> void:
 	_active_tab = tab_name
-	var is_build: bool = (tab_name == &"build")
+	var fac: BattleMapState.FacilityInstance = _ctx.map_state.get_facility_at(target_hex) if _ctx != null else null
+	var is_mil: bool = fac == null or fac.is_military
+	var is_build: bool = (tab_name == &"build") and is_mil
+	var is_market: bool = (tab_name == &"market") or not is_mil
+	var is_recruit: bool = (not is_build) and (not is_market)
 	if recruit_view != null:
-		recruit_view.visible = not is_build
+		recruit_view.visible = is_recruit
 	if city_view != null:
 		city_view.visible = is_build
+	if market_tech_view != null:
+		market_tech_view.visible = is_market
 	if prev_district_button != null:
 		prev_district_button.visible = is_build
 	if next_district_button != null:
 		next_district_button.visible = is_build
 	if recruit_tab_button != null:
-		recruit_tab_button.disabled = not is_build
+		recruit_tab_button.visible = is_mil
+		recruit_tab_button.disabled = is_recruit
 	if build_tab_button != null:
+		build_tab_button.visible = is_mil
 		build_tab_button.disabled = is_build
-	if title_label != null and _ctx != null:
-		var fac: BattleMapState.FacilityInstance = _ctx.map_state.get_facility_at(target_hex)
-		if fac != null:
-			var prefix: String = "XÂY DỰNG THÀNH TRÌ" if is_build else "CHIÊU MỘ BINH SĨ"
-			title_label.text = "%s — %s (Cấp %d/%d)" % [prefix, fac.display_name, fac.city_level, BattleEconomy.MAX_CITY_LEVEL]
+	if market_tech_tab_button != null:
+		market_tech_tab_button.disabled = is_market
+	if title_label != null and fac != null:
+		var prefix: String = "GIAO THƯƠNG & KHÍ GIỚI" if is_market else ("XÂY DỰNG THÀNH TRÌ" if is_build else "CHIÊU MỘ BINH SĨ")
+		title_label.text = "%s — %s (Cấp %d/%d)" % [prefix, fac.display_name, fac.city_level, BattleEconomy.MAX_CITY_LEVEL] if is_mil else "%s — %s" % [prefix, fac.display_name]
 
 
 func _refresh_contents(fac: BattleMapState.FacilityInstance, player_fid: int) -> void:
@@ -153,7 +177,14 @@ func _refresh_contents(fac: BattleMapState.FacilityInstance, player_fid: int) ->
 	_set_active_tab(_active_tab)
 	if summary_label != null:
 		summary_label.text = "+%d🪙  +%d🌾  +%d⚙/lượt" % [int(inc["coin"]), int(inc["food"]), int(inc["tech"])]
+	if repair_facility_button != null:
+		var show_rep_fac: bool = fac.is_military and fac.max_hp > 0 and fac.building_hp < fac.max_hp
+		repair_facility_button.visible = show_rep_fac
+		if show_rep_fac:
+			repair_facility_button.text = "🔧 GIA CỐ (%d/%d)" % [fac.building_hp, fac.max_hp]
+			repair_facility_button.disabled = not bool(BattleEconomy.can_repair_facility(_ctx, player_fid, target_hex).get("ok", false))
 	if upgrade_city_button != null:
+		upgrade_city_button.visible = fac.is_military
 		if fac.city_level >= BattleEconomy.MAX_CITY_LEVEL:
 			upgrade_city_button.text = "THÀNH CẤP TỐI ĐA"
 			upgrade_city_button.disabled = true
@@ -163,9 +194,12 @@ func _refresh_contents(fac: BattleMapState.FacilityInstance, player_fid: int) ->
 			upgrade_city_button.text = "NÂNG THÀNH (%d🪙%s)" % [int(uc["coin"]), tech_txt]
 			upgrade_city_button.disabled = not bool(BattleEconomy.can_upgrade_city(_ctx, player_fid, target_hex).get("ok", false))
 
-	_rebuild_recruit_gallery(fac, player_fid)
-	if city_view != null:
-		city_view.bind_data(_ctx, _session, target_hex, fac)
+	if fac.is_military:
+		_rebuild_recruit_gallery(fac, player_fid)
+		if city_view != null:
+			city_view.bind_data(_ctx, _session, target_hex, fac)
+	if market_tech_view != null:
+		market_tech_view.bind_data(_ctx, _session, target_hex, fac)
 
 
 func _rebuild_recruit_gallery(fac: BattleMapState.FacilityInstance, player_fid: int) -> void:
@@ -195,71 +229,53 @@ func _rebuild_recruit_gallery(fac: BattleMapState.FacilityInstance, player_fid: 
 		card.add_child(vb)
 
 		var hdr := ColorRect.new()
-		hdr.custom_minimum_size = Vector2(0, 32)
-		hdr.color = Color(0.88, 0.84, 0.74, 1.0)
-		hdr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		hdr.custom_minimum_size = Vector2(0, 32); hdr.color = Color(0.88, 0.84, 0.74, 1.0); hdr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		vb.add_child(hdr)
-
-		var name_lbl := Label.new()
-		name_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
-		name_lbl.text = tr.display_name
-		name_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		name_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		name_lbl.add_theme_color_override("font_color", Color(0.14, 0.11, 0.08, 1.0))
-		name_lbl.add_theme_font_size_override("font_size", 13)
-		name_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		hdr.add_child(name_lbl)
+		hdr.add_child(_make_card_label(tr.display_name, Color(0.14, 0.11, 0.08, 1.0), 13))
 
 		var stage_bg := ColorRect.new()
-		stage_bg.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		stage_bg.color = Color(0.54, 0.49, 0.41, 0.92)
-		stage_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		stage_bg.size_flags_vertical = Control.SIZE_EXPAND_FILL; stage_bg.color = Color(0.54, 0.49, 0.41, 0.92); stage_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		vb.add_child(stage_bg)
-
 		var icon_pad := MarginContainer.new()
-		icon_pad.set_anchors_preset(Control.PRESET_FULL_RECT)
-		icon_pad.add_theme_constant_override("margin_left", 8)
-		icon_pad.add_theme_constant_override("margin_right", 8)
-		icon_pad.add_theme_constant_override("margin_top", 6)
-		icon_pad.add_theme_constant_override("margin_bottom", 6)
-		icon_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon_pad.set_anchors_preset(Control.PRESET_FULL_RECT); icon_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+			icon_pad.add_theme_constant_override(side, 8 if side.ends_with("left") or side.ends_with("right") else 6)
 		stage_bg.add_child(icon_pad)
 
 		var sprite_pic := TextureRect.new()
-		sprite_pic.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		sprite_pic.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		sprite_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		sprite_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		sprite_pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		sprite_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sprite_pic.size_flags_horizontal = Control.SIZE_EXPAND_FILL; sprite_pic.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		sprite_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; sprite_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		sprite_pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; sprite_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		sprite_pic.texture = _get_tight_unit_texture(tr)
 		icon_pad.add_child(sprite_pic)
 
 		var foot := ColorRect.new()
-		foot.custom_minimum_size = Vector2(0, 26)
-		foot.color = Color(0.84, 0.80, 0.70, 1.0)
-		foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		foot.custom_minimum_size = Vector2(0, 26); foot.color = Color(0.84, 0.80, 0.70, 1.0); foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		vb.add_child(foot)
 
 		var cost_info: Dictionary = BattleEconomy.get_troop_recruit_cost(_ctx, target_hex, tr)
 		var occ_match: BattleUnit = _ctx.get_unit_at(target_hex)
 		var show_rep_cost: bool = occ_match != null and occ_match.is_alive() and occ_match.faction_id == player_fid and occ_match.troop_def != null and occ_match.troop_def.troop_id == tr.troop_id
 		var display_coin: int = int(BattleEconomy.calc_replenish_cost(occ_match)["coin"]) if show_rep_cost else int(cost_info["coin"])
-		var foot_lbl := Label.new()
-		foot_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
-		foot_lbl.text = "👤 1   •   🪙 %d" % display_coin
-		foot_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		foot_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		foot_lbl.add_theme_color_override("font_color", Color(0.16, 0.13, 0.09, 1.0))
-		foot_lbl.add_theme_font_size_override("font_size", 12)
-		foot_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		foot.add_child(foot_lbl)
+		foot.add_child(_make_card_label("👤 1   •   🪙 %d" % display_coin, Color(0.16, 0.13, 0.09, 1.0), 12))
 
 		if card_row != null:
 			card_row.add_child(card)
 		_card_panels.append(card)
 
 	_select_troop_card(_selected_idx, player_fid)
+
+
+func _make_card_label(txt: String, col: Color, fsize: int) -> Label:
+	var lbl := Label.new()
+	lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lbl.text = txt
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_color_override("font_color", col)
+	lbl.add_theme_font_size_override("font_size", fsize)
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return lbl
 
 
 func _get_tight_unit_texture(tr: TroopDef) -> Texture2D:
@@ -269,26 +285,19 @@ func _get_tight_unit_texture(tr: TroopDef) -> Texture2D:
 		return _tight_icon_cache[tr.troop_id] as Texture2D
 	var anim: StringName = &"idle" if tr.sprite_frames.has_animation(&"idle") else tr.sprite_frames.get_animation_names()[0]
 	var raw_tex: Texture2D = tr.sprite_frames.get_frame_texture(anim, 0)
-	if raw_tex == null:
-		return null
-	var img: Image = raw_tex.get_image()
-	if img == null or img.is_empty():
-		_tight_icon_cache[tr.troop_id] = raw_tex
-		return raw_tex
-	var used: Rect2i = img.get_used_rect()
-	if used.size.x <= 0 or used.size.y <= 0:
+	var img: Image = raw_tex.get_image() if raw_tex != null else null
+	var used: Rect2i = img.get_used_rect() if (img != null and not img.is_empty()) else Rect2i()
+	if raw_tex == null or used.size.x <= 0 or used.size.y <= 0:
 		_tight_icon_cache[tr.troop_id] = raw_tex
 		return raw_tex
 	var tight: Rect2i = used.grow(6).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
-	var out_tex: Texture2D = raw_tex
+	var out_tex: Texture2D = ImageTexture.create_from_image(img.get_region(tight))
 	if raw_tex is AtlasTexture:
 		var src_atlas := raw_tex as AtlasTexture
 		var cropped := AtlasTexture.new()
 		cropped.atlas = src_atlas.atlas
 		cropped.region = Rect2(src_atlas.region.position + Vector2(tight.position), Vector2(tight.size))
 		out_tex = cropped
-	else:
-		out_tex = ImageTexture.create_from_image(img.get_region(tight))
 	_tight_icon_cache[tr.troop_id] = out_tex
 	return out_tex
 
@@ -297,8 +306,7 @@ func _select_troop_card(idx: int, player_fid: int) -> void:
 	_selected_idx = idx
 	for i: int in range(_card_panels.size()):
 		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.92, 0.88, 0.78, 1.0)
-		sb.set_content_margin_all(4)
+		sb.bg_color = Color(0.92, 0.88, 0.78, 1.0); sb.set_content_margin_all(4)
 		sb.border_color = Color(1.0, 0.86, 0.24, 1.0) if i == _selected_idx else Color(0.45, 0.40, 0.34, 0.90)
 		sb.set_border_width_all(4 if i == _selected_idx else 2)
 		_card_panels[i].add_theme_stylebox_override("panel", sb)
@@ -370,6 +378,19 @@ func _on_upgrade_city_pressed() -> void:
 		return
 	var player_fid: int = _session.get_player_faction_id()
 	var res: Dictionary = _session.submit_command(BattleEconomyCommands.UpgradeCityCommand.new(player_fid, target_hex))
+	if bool(res.get("ok", false)):
+		AudioService.play_ui_click()
+		facility_updated.emit(target_hex)
+		var fac: BattleMapState.FacilityInstance = _ctx.map_state.get_facility_at(target_hex)
+		if fac != null:
+			_refresh_contents(fac, player_fid)
+
+
+func _on_repair_facility_pressed() -> void:
+	if _ctx == null or _session == null:
+		return
+	var player_fid: int = _session.get_player_faction_id()
+	var res: Dictionary = _session.submit_command(BattleEconomyCommands.RepairFacilityCommand.new(player_fid, target_hex))
 	if bool(res.get("ok", false)):
 		AudioService.play_ui_click()
 		facility_updated.emit(target_hex)

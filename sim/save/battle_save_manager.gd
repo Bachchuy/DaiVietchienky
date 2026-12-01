@@ -69,6 +69,10 @@ func _read_json_with_fallback(filename: String, required_keys: PackedStringArray
 	return {}
 
 
+static func has_battle_save(p_save_dir: String = "user://saves") -> bool:
+	return FileAccess.file_exists(p_save_dir.path_join("battle_session.json")) or FileAccess.file_exists(p_save_dir.path_join("battle_session.json.bak"))
+
+
 func save_player_profile(profile: Dictionary) -> bool:
 	var out: Dictionary = profile.duplicate(true)
 	if not out.has("version"):
@@ -113,23 +117,36 @@ func serialize_battle_context(ctx: BattleContext) -> Dictionary:
 			"owner_faction_id": fac.owner_faction_id,
 			"building_hp": fac.building_hp,
 			"city_level": fac.city_level,
+			"turns_unrobbed": fac.turns_unrobbed,
+			"just_captured_by_faction": fac.just_captured_by_faction,
 			"building_slots": slots_out,
 		})
 
 	var unit_states: Array[Dictionary] = []
 	for uid: int in ctx.units_order:
 		var u: BattleUnit = ctx.units_by_id[uid] as BattleUnit
+		var pres: BattleMapState.MapUnitPresence = ctx.map_state.get_unit(u.unit_id)
+		var rev_fids: Array[int] = pres.revealed_for_factions.duplicate() if pres != null else ([] as Array[int])
 		unit_states.append({
 			"unit_id": u.unit_id, "faction_id": u.faction_id,
 			"troop_id": u.troop_def.troop_id if u.troop_def != null else 0,
 			"general_id": u.general_def.general_id if u.general_def != null else 0,
 			"q": u.hex.x, "r": u.hex.y, "facing_dir": u.facing_dir,
-			"num_stacks": u.num_stacks, "cur_hp": u.cur_hp, "total_max_hp": u.total_max_hp,
-			"hp_scale": u.hp_scale, "exp": u.exp, "level": u.level, "current_mp": u.current_mp,
+			"num_stacks": u.num_stacks, "max_stacks": u.max_stacks,
+			"cur_hp": u.cur_hp, "total_max_hp": u.total_max_hp,
+			"hp_scale": u.hp_scale, "exp": u.exp, "exp_mult": u.exp_mult,
+			"level": u.level, "level_cap": u.level_cap, "current_mp": u.current_mp,
+			"tech_hp": u.tech_hp, "tech_attack": u.tech_attack, "tech_defense": u.tech_defense,
+			"general_gear_defense": u.general_gear_defense,
+			"flat_attack": u.flat_attack, "flat_defense": u.flat_defense,
+			"passive_atk_mult": u.passive_atk_mult, "passive_def_pct": u.passive_def_pct,
+			"tactic_atk_pct": u.tactic_atk_pct, "tactic_def_pct": u.tactic_def_pct,
+			"tactic_turns_remaining": u.tactic_turns_remaining,
 			"has_moved": u.has_moved, "has_acted": u.has_acted,
 			"has_used_undo_this_turn": u.has_used_undo_this_turn,
 			"skill_cooldown_remaining": u.skill_cooldown_remaining,
 			"is_embarked": u.is_embarked, "last_ai_behavior": str(u.last_ai_behavior),
+			"revealed_for_factions": rev_fids,
 			"combat_state": u.combat_state.to_dict(),
 		})
 
@@ -157,11 +174,22 @@ func _export_faction_economies(ctx: BattleContext) -> Dictionary:
 	var out: Dictionary = {}
 	for fid_v: Variant in ctx.factions.keys():
 		var fd: Dictionary = ctx.factions[fid_v] as Dictionary
+		var tl: Dictionary = fd.get("tech_levels", {}) as Dictionary
+		var cds_raw: Dictionary = fd.get("tactic_cooldowns", {}) as Dictionary
+		var cds_out: Dictionary = {}
+		for tid_k: Variant in cds_raw.keys():
+			cds_out[str(tid_k)] = int(cds_raw[tid_k])
 		out[str(fid_v)] = {
 			"coin": int(fd.get("coin", 0)),
 			"food": int(fd.get("food", 0)),
 			"tech": int(fd.get("tech", 0)),
 			"mana": int(fd.get("mana", 0)),
+			"tech_levels": {
+				"weapons": int(tl.get("weapons", 0)),
+				"armor": int(tl.get("armor", 0)),
+				"logistics": int(tl.get("logistics", 0)),
+			},
+			"tactic_cooldowns": cds_out,
 		}
 	return out
 
@@ -222,6 +250,8 @@ func deserialize_into_context(data: Dictionary, ctx: BattleContext, registry: Da
 			fac.owner_faction_id = int(fd["owner_faction_id"])
 			fac.building_hp = int(fd["building_hp"])
 			fac.city_level = maxi(1, int(fd.get("city_level", 1)))
+			fac.turns_unrobbed = maxi(0, int(fd.get("turns_unrobbed", 1)))
+			fac.just_captured_by_faction = int(fd.get("just_captured_by_faction", 0))
 			if fd.has("building_slots"):
 				fac.building_slots.clear()
 				for sr: Variant in (fd["building_slots"] as Array):
@@ -238,6 +268,19 @@ func deserialize_into_context(data: Dictionary, ctx: BattleContext, registry: Da
 			target_fd["food"] = int(ed.get("food", target_fd.get("food", 0)))
 			target_fd["tech"] = int(ed.get("tech", target_fd.get("tech", 0)))
 			target_fd["mana"] = int(ed.get("mana", target_fd.get("mana", 0)))
+			if ed.has("tech_levels"):
+				var tl_in: Dictionary = ed["tech_levels"] as Dictionary
+				target_fd["tech_levels"] = {
+					"weapons": int(tl_in.get("weapons", 0)),
+					"armor": int(tl_in.get("armor", 0)),
+					"logistics": int(tl_in.get("logistics", 0)),
+				}
+			if ed.has("tactic_cooldowns"):
+				var cds_out: Dictionary = {}
+				var cds_in: Dictionary = ed["tactic_cooldowns"] as Dictionary
+				for tk: Variant in cds_in.keys():
+					cds_out[str(tk)] = int(cds_in[tk])
+				target_fd["tactic_cooldowns"] = cds_out
 
 	ctx.units_by_id.clear()
 	ctx.units_order.clear()
@@ -248,9 +291,23 @@ func deserialize_into_context(data: Dictionary, ctx: BattleContext, registry: Da
 		var u := BattleUnit.new()
 		u.setup(int(ud["unit_id"]), int(ud["faction_id"]), tr, Vector2i(int(ud["q"]), int(ud["r"])), maxi(1, int(ud["num_stacks"])), gen, registry.unit_level_table, int(ud.get("facing_dir", 1)))
 		u.level = int(ud.get("level", 1))
+		u.level_cap = clampi(int(ud.get("level_cap", 6)), 1, 6)
 		u.exp = int(ud.get("exp", 0))
+		u.exp_mult = float(ud.get("exp_mult", u.exp_mult))
 		u.hp_scale = int(ud.get("hp_scale", 100))
 		u.num_stacks = int(ud.get("num_stacks", 0))
+		u.max_stacks = int(ud.get("max_stacks", u.max_stacks))
+		u.tech_hp = int(ud.get("tech_hp", 0))
+		u.tech_attack = int(ud.get("tech_attack", 0))
+		u.tech_defense = int(ud.get("tech_defense", 0))
+		u.general_gear_defense = int(ud.get("general_gear_defense", 0))
+		u.flat_attack = int(ud.get("flat_attack", 0))
+		u.flat_defense = int(ud.get("flat_defense", 0))
+		u.passive_atk_mult = float(ud.get("passive_atk_mult", 1.0))
+		u.passive_def_pct = int(ud.get("passive_def_pct", 0))
+		u.tactic_atk_pct = int(ud.get("tactic_atk_pct", 0))
+		u.tactic_def_pct = int(ud.get("tactic_def_pct", 0))
+		u.tactic_turns_remaining = int(ud.get("tactic_turns_remaining", 0))
 		u.recalculate_max_hp(registry.unit_level_table)
 		u.total_max_hp = int(ud.get("total_max_hp", u.total_max_hp))
 		u.cur_hp = int(ud.get("cur_hp", 0))
@@ -263,6 +320,11 @@ func deserialize_into_context(data: Dictionary, ctx: BattleContext, registry: Da
 		u.last_ai_behavior = StringName(str(ud.get("last_ai_behavior", "")))
 		u.combat_state.from_dict(ud.get("combat_state", {}) as Dictionary)
 		ctx.register_unit(u)
+		var pres: BattleMapState.MapUnitPresence = ctx.map_state.get_unit(u.unit_id)
+		if pres != null:
+			pres.revealed_for_factions.clear()
+			for rf: Variant in (ud.get("revealed_for_factions", []) as Array):
+				pres.revealed_for_factions.append(int(rf))
 	ctx.sync_all_presences()
 
 	ctx.command_history.clear()

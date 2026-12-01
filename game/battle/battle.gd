@@ -19,6 +19,7 @@ const DRAG_THRESHOLD_PX: float = 6.0
 @onready var unit_inspector: UnitInspectorPanel = $ScreenHudCanvasLayer/UnitInspector
 @onready var command_dock: CommandDock = $ScreenHudCanvasLayer/CommandDock
 @onready var recruit_modal: RecruitModal = $ScreenHudCanvasLayer/RecruitModal
+@onready var tactic_modal: TacticModal = $ScreenHudCanvasLayer/TacticModal
 @onready var modals: BattleModalsLayer = $ScreenHudCanvasLayer/BattleModals
 
 var _press_pos: Vector2 = Vector2.ZERO
@@ -66,6 +67,7 @@ func _wire_signals() -> void:
 			if map_view != null and session.get_context() != null:
 				map_view.refresh_fog(session.get_context().map_state, fid)
 		)
+		session.camera_lock_changed.connect(func(_locked: bool) -> void: _sync_ui_input_lock())
 		session.battle_ended.connect(_on_battle_ended)
 
 	if fsm != null:
@@ -73,8 +75,13 @@ func _wire_signals() -> void:
 		fsm.highlights_changed.connect(_on_highlights_changed)
 		fsm.hex_inspected.connect(_on_hex_inspected)
 		fsm.facility_recruit_requested.connect(_on_facility_recruit_requested)
+		fsm.modal_cancel_requested.connect(_on_modal_cancel_requested)
 
 	if camera != null:
+		camera.right_click_cancelled.connect(func() -> void:
+			if fsm != null:
+				fsm.handle_cancel()
+		)
 		camera.strategic_zoom_changed.connect(func(is_strat: bool) -> void:
 			if unit_layer != null:
 				unit_layer.set_strategic_zoom(is_strat)
@@ -95,9 +102,11 @@ func _wire_signals() -> void:
 		)
 		command_dock.city_pressed.connect(_on_command_dock_city_pressed)
 		command_dock.reinforce_pressed.connect(_on_command_dock_reinforce_pressed)
+		command_dock.plunder_pressed.connect(_on_command_dock_plunder_pressed)
+		command_dock.tactic_pressed.connect(_on_command_dock_tactic_pressed)
 		command_dock.briefing_pressed.connect(func() -> void:
 			if modals != null and session != null and session.get_context() != null:
-				modals.show_briefing(session.get_context().stage_def)
+				modals.show_briefing(session.get_context().stage_def, "ĐÓNG")
 		)
 		command_dock.skill_pressed.connect(func() -> void: fsm.trigger_skill_targeting())
 		command_dock.undo_pressed.connect(func() -> void: fsm.undo_move())
@@ -118,7 +127,12 @@ func _wire_signals() -> void:
 		)
 
 	if modals != null:
-		modals.save_requested.connect(func() -> void: session.save_session_snapshot())
+		modals.modal_state_changed.connect(func(_open: bool) -> void: _sync_ui_input_lock())
+		modals.save_requested.connect(func() -> void:
+			var saved: bool = session.save_session_snapshot()
+			if modals.has_method(&"show_save_feedback"):
+				modals.call(&"show_save_feedback", saved)
+		)
 		modals.replay_battle_requested.connect(func() -> void:
 			var sid: int = session.get_context().stage_def.stage_id if session.get_context() != null and session.get_context().stage_def != null else 10101
 			session.start_battle(sid, 1258)
@@ -127,14 +141,62 @@ func _wire_signals() -> void:
 			if SceneRouter != null:
 				SceneRouter.go_to_main_menu()
 		)
+		modals.return_to_campaign_requested.connect(func() -> void:
+			if SceneRouter != null:
+				SceneRouter.go_to_campaign()
+		)
+	if unit_inspector != null:
+		unit_inspector.opened.connect(_sync_ui_input_lock)
+		unit_inspector.closed.connect(_sync_ui_input_lock)
+	if recruit_modal != null:
+		recruit_modal.closed.connect(_sync_ui_input_lock)
+		recruit_modal.visibility_changed.connect(_sync_ui_input_lock)
+	if tactic_modal != null:
+		tactic_modal.tactic_applied.connect(func(_tid: int) -> void:
+			_refresh_hud()
+			if unit_layer != null and session != null and session.get_context() != null:
+				unit_layer.sync_all_units(session.get_context(), map_view, session.get_player_faction_id())
+		)
+		tactic_modal.closed.connect(_sync_ui_input_lock)
+		tactic_modal.visibility_changed.connect(_sync_ui_input_lock)
+
+
+func _is_any_ui_modal_open() -> bool:
+	if modals != null and modals.active_modal != BattleModalsLayer.ActiveModal.NONE:
+		return true
+	if unit_inspector != null and unit_inspector.visible:
+		return true
+	if recruit_modal != null and recruit_modal.visible:
+		return true
+	if tactic_modal != null and tactic_modal.visible:
+		return true
+	return false
+
+
+func _sync_ui_input_lock() -> void:
+	var blocked: bool = _is_any_ui_modal_open()
+	if fsm != null:
+		fsm.set_process_unhandled_input(not blocked)
+	if camera != null:
+		var ai_locked: bool = session != null and session.is_camera_locked()
+		camera.set_camera_locked(blocked or ai_locked)
+
+
+func _on_modal_cancel_requested() -> void:
+	if tactic_modal != null and tactic_modal.visible:
+		tactic_modal.close_modal()
+	elif recruit_modal != null and recruit_modal.visible:
+		recruit_modal.close_modal()
+	elif unit_inspector != null and unit_inspector.visible:
+		unit_inspector.close_inspector()
+	elif modals != null and modals.active_modal == BattleModalsLayer.ActiveModal.PAUSE:
+		modals.close_all()
+	elif modals != null and modals.active_modal == BattleModalsLayer.ActiveModal.NONE:
+		_on_pause_requested()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if modals != null and modals.active_modal != BattleModalsLayer.ActiveModal.NONE:
-		return
-	if unit_inspector != null and unit_inspector.visible:
-		return
-	if recruit_modal != null and recruit_modal.visible:
+	if _is_any_ui_modal_open():
 		return
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
@@ -198,6 +260,8 @@ func _on_battle_ended(winner_fid: int, reason: String, stars: int) -> void:
 	_refresh_hud()
 	if recruit_modal != null:
 		recruit_modal.close_modal()
+	if tactic_modal != null:
+		tactic_modal.close_modal()
 	if modals != null:
 		var is_win: bool = winner_fid == session.get_player_faction_id()
 		modals.show_result(is_win, reason, stars)
@@ -225,3 +289,21 @@ func _on_command_dock_reinforce_pressed() -> void:
 	if sel_u != null and bool(BattleEconomy.can_replenish(ctx, player_fid, sel_u).get("ok", false)):
 		session.submit_command(BattleEconomyCommands.ReplenishCommand.new(player_fid, sel_u.unit_id))
 		_refresh_hud()
+
+
+func _on_command_dock_plunder_pressed() -> void:
+	if session == null or session.get_context() == null or fsm == null or fsm.selected_unit_id < 0:
+		return
+	var ctx: BattleContext = session.get_context()
+	var player_fid: int = session.get_player_faction_id()
+	var sel_u: BattleUnit = ctx.get_unit(fsm.selected_unit_id)
+	var rob_hex: Vector2i = BattleTechAndTactics.find_first_robbable_hex(ctx, player_fid, sel_u)
+	if sel_u != null and rob_hex != Vector2i(-999, -999):
+		session.submit_command(BattleEconomyCommands.RobAreaIncomeCommand.new(player_fid, sel_u.unit_id, rob_hex))
+		fsm.reset_to_idle()
+		_refresh_hud()
+
+
+func _on_command_dock_tactic_pressed() -> void:
+	if tactic_modal != null and session != null and session.get_context() != null:
+		tactic_modal.open_for_context(session.get_context(), session)

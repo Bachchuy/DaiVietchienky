@@ -31,11 +31,13 @@ class MarchCommand extends BattleCommand:
 			return {"ok": false, "reason": "Unit is null or dead"}
 		if u.faction_id != actor_faction_id or u.faction_id != ctx.get_active_faction_id():
 			return {"ok": false, "reason": "Unit does not belong to active faction"}
-		if u.has_acted or not u.combat_state.can_march() or u.current_mp <= 0:
+		if u.has_acted or u.has_moved or not u.combat_state.can_march() or u.current_mp <= 0:
 			return {"ok": false, "reason": "Unit cannot march"}
 		var allies: Array[int] = ctx.get_allied_factions(u.faction_id)
+		var friendly_stakes: Array[int] = [u.faction_id]
+		friendly_stakes.append_array(allies)
 		var presence: BattleMapState.MapUnitPresence = ctx.map_state.get_unit(u.unit_id)
-		var reach: Dictionary = ctx.navigator.compute_reachable_hexes(ctx.map_state, presence, u.current_mp, allies)
+		var reach: Dictionary = ctx.navigator.compute_reachable_hexes(ctx.map_state, presence, u.current_mp, allies, friendly_stakes)
 		var reachable: Array[Vector2i] = reach.get("reachable", []) as Array[Vector2i]
 		if not reachable.has(dest_hex):
 			return {"ok": false, "reason": "Destination hex %s is not reachable" % str(dest_hex)}
@@ -56,8 +58,10 @@ class MarchCommand extends BattleCommand:
 		_prev_is_embarked = u.is_embarked
 		var enemies_before: Dictionary = _collect_visible_enemy_ids(ctx, u.faction_id, allies)
 
-		var planned: Array[Vector2i] = ctx.navigator.find_tactical_path(ctx.map_state, presence, dest_hex, u.current_mp, allies)
-		var march_res: Dictionary = ctx.navigator.resolve_march_path(ctx.map_state, presence, planned, u.current_mp, allies)
+		var friendly_stakes: Array[int] = [u.faction_id]
+		friendly_stakes.append_array(allies)
+		var planned: Array[Vector2i] = ctx.navigator.find_tactical_path(ctx.map_state, presence, dest_hex, u.current_mp, allies, friendly_stakes)
+		var march_res: Dictionary = ctx.navigator.resolve_march_path(ctx.map_state, presence, planned, u.current_mp, allies, friendly_stakes)
 		var final_hex: Vector2i = march_res["final_hex"] as Vector2i
 		if final_hex.x != u.hex.x:
 			u.facing_dir = 1 if final_hex.x > u.hex.x else -1
@@ -248,20 +252,37 @@ class CastSkillCommand extends BattleCommand:
 		if not bool(check.get("ok", false)):
 			return check
 		var u: BattleUnit = ctx.get_unit(unit_id)
+		var skill_id: StringName = u.general_def.unique_skill_id
 		var allies: Array[int] = ctx.get_allied_factions(u.faction_id)
 		var buffed_ids: Array[int] = []
+		var debuffed_ids: Array[int] = []
 		var radius: int = maxi(1, u.general_def.aura_radius_hex)
 		for ally: BattleUnit in ctx.get_all_units():
 			if ally != null and ally.is_alive() and (ally.faction_id == u.faction_id or allies.has(ally.faction_id)):
 				if HexMath.hex_distance(u.hex, ally.hex) <= radius:
 					ally.combat_state.shift_morale(1)
+					if skill_id == &"ho_gia_than_chinh":
+						ally.heal_hp(BattleUnit.pct_round(ally.single_max_hp, 15))
+					elif skill_id == &"ho_tong_dot_vay":
+						ally.combat_state.chaos_turns = 0
+						if ally.unit_id != u.unit_id and not ally.has_acted:
+							ally.current_mp += 2
 					buffed_ids.append(ally.unit_id)
+					ctx.sync_unit_presence(ally)
+		if skill_id == &"thiet_ky_vu_hoi":
+			for enemy: BattleUnit in ctx.get_all_units():
+				if enemy != null and enemy.is_alive() and enemy.faction_id != u.faction_id and not allies.has(enemy.faction_id):
+					var ep: BattleMapState.MapUnitPresence = ctx.map_state.get_unit(enemy.unit_id)
+					if ctx.map_state.is_unit_visible_to(ep, u.faction_id, allies) and HexMath.hex_distance(u.hex, enemy.hex) <= 2:
+						enemy.combat_state.shift_morale(-1)
+						debuffed_ids.append(enemy.unit_id)
+						ctx.sync_unit_presence(enemy)
 
 		u.skill_cooldown_remaining = maxi(1, u.general_def.skill_cooldown)
 		u.has_acted = true
 		u.current_mp = 0
 		ctx.sync_unit_presence(u)
-		return {"ok": true, "skill_id": str(u.general_def.unique_skill_id), "buffed_unit_ids": buffed_ids}
+		return {"ok": true, "skill_id": str(skill_id), "buffed_unit_ids": buffed_ids, "debuffed_unit_ids": debuffed_ids}
 
 	func to_dict() -> Dictionary:
 		return {"type": "cast_skill", "faction_id": actor_faction_id, "unit_id": unit_id, "target": [target_hex.x, target_hex.y]}
@@ -342,5 +363,19 @@ static func from_dict(d: Dictionary) -> BattleCommand:
 		"build_sub":
 			var bsx: Array = d.get("hex", [0, 0]) as Array
 			return BattleEconomyCommands.BuildSubBuildingCommand.new(fid, Vector2i(int(bsx[0]), int(bsx[1])), int(d.get("district", 0)), int(d.get("sub", 0)))
+		"rob_area_income":
+			var rbx: Array = d.get("hex", [0, 0]) as Array
+			return BattleEconomyCommands.RobAreaIncomeCommand.new(fid, int(d.get("unit_id", 0)), Vector2i(int(rbx[0]), int(rbx[1])))
+		"trade":
+			var trx: Array = d.get("hex", [0, 0]) as Array
+			return BattleEconomyCommands.TradeCommand.new(fid, Vector2i(int(trx[0]), int(trx[1])), StringName(str(d.get("mode", "buy_food"))), int(d.get("batches", 1)))
+		"apply_tactic":
+			var atx: Array = d.get("hex", [0, 0]) as Array
+			return BattleEconomyCommands.ApplyTacticCommand.new(fid, int(d.get("tactic_id", 0)), Vector2i(int(atx[0]), int(atx[1])))
+		"unlock_tech":
+			return BattleEconomyCommands.UnlockBattleTechCommand.new(fid, StringName(str(d.get("track", ""))))
+		"repair_facility":
+			var rfx: Array = d.get("hex", [0, 0]) as Array
+			return BattleEconomyCommands.RepairFacilityCommand.new(fid, Vector2i(int(rfx[0]), int(rfx[1])))
 		_:
 			return null

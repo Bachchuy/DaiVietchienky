@@ -114,6 +114,12 @@ func test_e2e_main_menu_to_battle_loop_and_result_modal() -> void:
 	push_click_control(bld_btn)
 	await pump_frames(2)
 	assert_button_reachable(battle.recruit_modal.recruit_tab_button, Vector2.ZERO, "FacilityModal.RecruitTab")
+	push_click_control(battle.recruit_modal.market_tech_tab_button)
+	await pump_frames(1)
+	assert_true(battle.recruit_modal.market_tech_view.visible, "Market/Tech tab must open CityMarketTechView")
+	var tech_btn: Button = battle.recruit_modal.market_tech_view.get_first_tech_button()
+	assert_not_null(tech_btn)
+	assert_button_reachable(tech_btn, Vector2.ZERO, "FacilityModal.TechBtn")
 	push_click_control(battle.recruit_modal.recruit_tab_button)
 	await pump_frames(2)
 	var rec_btn: Button = battle.recruit_modal.get_first_recruit_button()
@@ -136,6 +142,16 @@ func test_e2e_main_menu_to_battle_loop_and_result_modal() -> void:
 	assert_eq(spawned_u.num_stacks, 2, "Reinforcing garrisoned unit inside City must add +1 stack")
 	push_click_control(battle.recruit_modal.close_button)
 	await pump_frames(1)
+
+	# Smoke-check TacticModal via CommandDock.TacticButton
+	assert_true(battle.command_dock.tactic_button.visible, "Economy mode must show CommandDock.TacticButton")
+	assert_button_reachable(battle.command_dock.tactic_button, Vector2.ZERO, "CommandDock.Tactic")
+	push_click_control(battle.command_dock.tactic_button)
+	await pump_frames(2)
+	assert_true(battle.tactic_modal.visible, "Clicking TacticButton must open TacticModal")
+	push_click_control(battle.tactic_modal._close_btn)
+	await pump_frames(1)
+	assert_false(battle.tactic_modal.visible)
 
 	# 3. Enable fast_ai and click End Turn via TopBar & CommandDock
 	assert_button_reachable(battle.top_bar.fast_ai_button, Vector2.ZERO, "TopBar.FastAi")

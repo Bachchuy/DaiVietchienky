@@ -2,9 +2,16 @@ class_name BattleEconomy
 extends RefCounted
 ## Battlefield Economy Engine: City Levels, 5 EasyTech Districts + 10 Sub-Buildings, Coin/Food/Tech, Recruit & Replenish.
 
-const MAX_CITY_LEVEL: int = 4
+const MAX_CITY_LEVEL: int = 5
 const MAX_DISTRICT_LEVEL: int = 3
 const DISTRICT_COUNT: int = 5
+const TRADE_BUY_COIN_COST: int = 60
+const TRADE_BUY_FOOD_GAIN: int = 100
+const TRADE_SELL_FOOD_COST: int = 100
+const TRADE_SELL_COIN_GAIN: int = 50
+const REPAIR_COIN_COST: int = 30
+const REPAIR_TECH_COST: int = 5
+const REPAIR_HP_GAIN: int = 60
 
 const DISTRICTS: Array[Dictionary] = [
 	{
@@ -12,12 +19,11 @@ const DISTRICTS: Array[Dictionary] = [
 		"name": "Khu Thương Nghiệp",
 		"desc": "Mở mang phố thị, tăng nguồn thu Vàng cho thành trì.",
 		"bonus_text": "🪙 Vàng +%d/lượt   |   🏰 Hồi thành +%d%%",
-		"tex": "res://assets_placeholder/gc_rome/facilities/facility_market.tres",
 		"coin_cost": 80, "tech_cost": 8,
 		"coin_per_lvl": 12, "food_per_lvl": 0, "tech_per_lvl": 0,
 		"subs": [
-			{"id": &"library", "name": "Thư Viện / Giảng Võ", "desc": "Tăng +50% sản lượng Kỹ nghệ của thành.", "tex": "res://assets_placeholder/gc_rome/facilities/facility_academy.tres", "coin_cost": 80, "tech_cost": 10},
-			{"id": &"mint", "name": "Tiền Trang / Xưởng Đúc", "desc": "Tăng +25% sản lượng Vàng của thành.", "tex": "res://assets_placeholder/gc_rome/facilities/city_tier_3.tres", "coin_cost": 80, "tech_cost": 10},
+			{"id": &"library", "name": "Thư Viện / Giảng Võ", "desc": "Tăng +50% sản lượng Kỹ nghệ của thành.", "coin_cost": 80, "tech_cost": 10},
+			{"id": &"mint", "name": "Tiền Trang / Xưởng Đúc", "desc": "Tăng +25% sản lượng Vàng của thành.", "coin_cost": 80, "tech_cost": 10},
 		],
 	},
 	{
@@ -25,12 +31,11 @@ const DISTRICTS: Array[Dictionary] = [
 		"name": "Khu Công Xưởng",
 		"desc": "Đúc binh khí, khai thác công nghệ & rèn luyện quân.",
 		"bonus_text": "⚙ Kỹ nghệ +%d/lượt   |   🏰 Hồi thành +%d%%",
-		"tex": "res://assets_placeholder/gc_rome/facilities/facility_mine.tres",
 		"coin_cost": 80, "tech_cost": 8,
 		"coin_per_lvl": 0, "food_per_lvl": 0, "tech_per_lvl": 8,
 		"subs": [
-			{"id": &"quarry", "name": "Xưởng Rèn / Mỏ Đá", "desc": "Tăng +40% sản lượng Kỹ nghệ của thành.", "tex": "res://assets_placeholder/gc_rome/facilities/city_tier_2.tres", "coin_cost": 80, "tech_cost": 10},
-			{"id": &"arena", "name": "Thao Trường", "desc": "Quân đồn trú trong thành nhận +10 EXP mỗi lượt.", "tex": "res://assets_placeholder/gc_rome/facilities/city_landmark.tres", "coin_cost": 90, "tech_cost": 10},
+			{"id": &"quarry", "name": "Xưởng Rèn / Mỏ Đá", "desc": "Tăng +40% sản lượng Kỹ nghệ của thành.", "coin_cost": 80, "tech_cost": 10},
+			{"id": &"arena", "name": "Thao Trường", "desc": "Quân đồn trú trong thành nhận +10 EXP mỗi lượt.", "coin_cost": 90, "tech_cost": 10},
 		],
 	},
 	{
@@ -38,12 +43,11 @@ const DISTRICTS: Array[Dictionary] = [
 		"name": "Khu Quân Doanh",
 		"desc": "Chiêu mộ bộ binh và giảm chi phí tuyển quân tại thành.",
 		"bonus_text": "⚔ Giảm 10% giá tuyển Bộ binh   |   🏰 Hồi thành +%d%%",
-		"tex": "res://assets_placeholder/gc_rome/facilities/camp_east_asian.tres",
 		"coin_cost": 80, "tech_cost": 8,
 		"coin_per_lvl": 0, "food_per_lvl": 0, "tech_per_lvl": 0,
 		"subs": [
-			{"id": &"stables", "name": "Trại Kỵ / Tượng Binh", "desc": "Cường hóa Kỵ & Tượng binh tuyển tại đây (+15% HP, -15% giá).", "tex": "res://assets_placeholder/gc_rome/facilities/camp_nomad.tres", "coin_cost": 90, "tech_cost": 10},
-			{"id": &"archery_range", "name": "Trường Bắn Nỏ", "desc": "Cường hóa Cung Nỏ tuyển tại đây (+15% HP, -15% giá).", "tex": "res://assets_placeholder/gc_rome/facilities/fort_tier_2.tres", "coin_cost": 90, "tech_cost": 10},
+			{"id": &"stables", "name": "Trại Kỵ / Tượng Binh", "desc": "Cường hóa Kỵ & Tượng binh tuyển tại đây (+15% HP, -15% giá).", "coin_cost": 90, "tech_cost": 10},
+			{"id": &"archery_range", "name": "Trường Bắn Nỏ", "desc": "Cường hóa Cung Nỏ tuyển tại đây (+15% HP, -15% giá).", "coin_cost": 90, "tech_cost": 10},
 		],
 	},
 	{
@@ -51,12 +55,11 @@ const DISTRICTS: Array[Dictionary] = [
 		"name": "Khu Dân Cư & Điền Trang",
 		"desc": "Khai khẩn quân điền, tăng lượng Lương thực dự trữ.",
 		"bonus_text": "🌾 Lương +%d/lượt   |   🏰 Hồi thành +%d%%",
-		"tex": "res://assets_placeholder/gc_rome/facilities/facility_farm.tres",
 		"coin_cost": 80, "tech_cost": 8,
 		"coin_per_lvl": 0, "food_per_lvl": 40, "tech_per_lvl": 0,
 		"subs": [
-			{"id": &"tax_hall", "name": "Thuế Quán", "desc": "Tăng bậc thuế, cộng thêm +20 Vàng mỗi lượt.", "tex": "res://assets_placeholder/gc_rome/facilities/city_tier_4.tres", "coin_cost": 80, "tech_cost": 10},
-			{"id": &"granary", "name": "Kho Lương Điền", "desc": "Tăng +50% sản lượng Lương thực của thành.", "tex": "res://assets_placeholder/gc_rome/facilities/city_tier_1.tres", "coin_cost": 80, "tech_cost": 10},
+			{"id": &"tax_hall", "name": "Thuế Quán", "desc": "Tăng bậc thuế, cộng thêm +20 Vàng mỗi lượt.", "coin_cost": 80, "tech_cost": 10},
+			{"id": &"granary", "name": "Kho Lương Điền", "desc": "Tăng +50% sản lượng Lương thực của thành.", "coin_cost": 80, "tech_cost": 10},
 		],
 	},
 	{
@@ -64,12 +67,11 @@ const DISTRICTS: Array[Dictionary] = [
 		"name": "Khu Phòng Thủ",
 		"desc": "Củng cố tường lũy và tăng sức đánh cho quân giữ thành.",
 		"bonus_text": "⚔ Công đồn trú +%d%%   |   🏰 Hồi thành +%d%%",
-		"tex": "res://assets_placeholder/gc_rome/facilities/fort_tier_1.tres",
 		"coin_cost": 60, "tech_cost": 8,
 		"coin_per_lvl": 0, "food_per_lvl": 0, "tech_per_lvl": 0,
 		"subs": [
-			{"id": &"citadel", "name": "Nội Thành / Vọng Lâu", "desc": "Giảm 10% sát thương địch đánh vào thành & quân giữ thành.", "tex": "res://assets_placeholder/gc_rome/facilities/fort_tier_3.tres", "coin_cost": 90, "tech_cost": 12},
-			{"id": &"temple", "name": "Đền Miếu", "desc": "Quân đồn trú hồi thêm +5% HP mỗi lượt.", "tex": "res://assets_placeholder/gc_rome/facilities/city_landmark.tres", "coin_cost": 80, "tech_cost": 10},
+			{"id": &"citadel", "name": "Nội Thành / Vọng Lâu", "desc": "Giảm 10% sát thương địch đánh vào thành & quân giữ thành.", "coin_cost": 90, "tech_cost": 12},
+			{"id": &"temple", "name": "Đền Miếu", "desc": "Quân đồn trú hồi thêm +5% HP mỗi lượt.", "coin_cost": 80, "tech_cost": 10},
 		],
 	},
 ]
@@ -337,3 +339,40 @@ static func can_replenish(ctx: BattleContext, faction_id: int, unit: BattleUnit)
 	if int(fd.get("coin", 0)) < int(cost["coin"]) or int(fd.get("food", 0)) < int(cost["food"]):
 		return {"ok": false, "reason": "Insufficient Coin or Food"}
 	return {"ok": true, "reason": "", "cost": cost}
+
+
+static func can_trade(ctx: BattleContext, faction_id: int, hex: Vector2i, trade_mode: StringName = &"buy_food", batches: int = 1) -> Dictionary:
+	if ctx == null or not ctx.enable_economy or ctx.get_active_faction_id() != faction_id or batches <= 0:
+		return {"ok": false, "reason": "Trade unavailable"}
+	var fac: BattleMapState.FacilityInstance = ctx.map_state.get_facility_at(hex)
+	if fac == null or fac.owner_faction_id != faction_id:
+		return {"ok": false, "reason": "Not a friendly facility"}
+	var has_market_access: bool = fac.facility_type == &"Market" or (fac.is_military and int(_slot(fac, 0).get("lvl", 0)) >= 1)
+	if not has_market_access:
+		return {"ok": false, "reason": "Requires Market or Commercial District"}
+	var fd: Dictionary = ctx.factions.get(faction_id, {}) as Dictionary
+	if trade_mode == &"buy_food":
+		var cost_c: int = TRADE_BUY_COIN_COST * batches
+		if int(fd.get("coin", 0)) < cost_c:
+			return {"ok": false, "reason": "Insufficient Coin"}
+		return {"ok": true, "reason": "", "coin_delta": -cost_c, "food_delta": TRADE_BUY_FOOD_GAIN * batches}
+	elif trade_mode == &"sell_food":
+		var cost_f: int = TRADE_SELL_FOOD_COST * batches
+		if int(fd.get("food", 0)) < cost_f:
+			return {"ok": false, "reason": "Insufficient Food"}
+		return {"ok": true, "reason": "", "coin_delta": TRADE_SELL_COIN_GAIN * batches, "food_delta": -cost_f}
+	return {"ok": false, "reason": "Unknown trade mode"}
+
+
+static func can_repair_facility(ctx: BattleContext, faction_id: int, hex: Vector2i) -> Dictionary:
+	if ctx == null or not ctx.enable_economy or ctx.get_active_faction_id() != faction_id:
+		return {"ok": false, "reason": "Cannot repair"}
+	var fac: BattleMapState.FacilityInstance = ctx.map_state.get_facility_at(hex)
+	if fac == null or fac.owner_faction_id != faction_id or not fac.is_military or fac.max_hp <= 0:
+		return {"ok": false, "reason": "Invalid military facility"}
+	if fac.building_hp >= fac.max_hp:
+		return {"ok": false, "reason": "Facility already at full HP"}
+	var fd: Dictionary = ctx.factions.get(faction_id, {}) as Dictionary
+	if int(fd.get("coin", 0)) < REPAIR_COIN_COST or int(fd.get("tech", 0)) < REPAIR_TECH_COST:
+		return {"ok": false, "reason": "Insufficient Coin or Tech"}
+	return {"ok": true, "reason": "", "cost": {"coin": REPAIR_COIN_COST, "tech": REPAIR_TECH_COST}, "heal": REPAIR_HP_GAIN}

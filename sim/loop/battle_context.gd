@@ -76,6 +76,8 @@ func init_from_stage(p_stage: StageDef, p_reg: DataRegistry, seed_val: int = 125
 			"food": sf.start_food,
 			"tech": sf.start_tech,
 			"mana": sf.start_mana,
+			"tech_levels": {"weapons": 0, "armor": 0, "logistics": 0},
+			"tactic_cooldowns": {},
 			"allies": [],
 		}
 		turn_order.append(sf.faction_id)
@@ -218,11 +220,15 @@ func compute_state_fingerprint() -> String:
 		return str(a.facility_instance_id) < str(b.facility_instance_id)
 	)
 	for fac: BattleMapState.FacilityInstance in facs:
-		parts.append("fac:%s=%d:%d:L%d" % [str(fac.facility_instance_id), fac.owner_faction_id, fac.building_hp, fac.city_level])
+		parts.append("fac:%s=%d:%d:L%d:u%d" % [str(fac.facility_instance_id), fac.owner_faction_id, fac.building_hp, fac.city_level, fac.turns_unrobbed])
 	if enable_economy:
 		var sorted_fids: Array = factions.keys()
 		sorted_fids.sort()
 		for fid_v: Variant in sorted_fids:
 			var fd: Dictionary = factions[fid_v] as Dictionary
-			parts.append("eco%d=%d:%d:%d" % [int(fid_v), int(fd.get("coin", 0)), int(fd.get("food", 0)), int(fd.get("tech", 0))])
+			var tl: Dictionary = fd.get("tech_levels", {}) as Dictionary
+			parts.append("eco%d=%d:%d:%d:%d:t%d/%d/%d" % [
+				int(fid_v), int(fd.get("coin", 0)), int(fd.get("food", 0)), int(fd.get("tech", 0)), int(fd.get("mana", 0)),
+				int(tl.get("weapons", 0)), int(tl.get("armor", 0)), int(tl.get("logistics", 0)),
+			])
 	return "|".join(parts)

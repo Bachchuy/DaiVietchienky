@@ -61,6 +61,20 @@ layout_mode = 2
 tooltip_text = "Tuyển thêm +1 chồng quân cho đơn vị này"
 text = "+1 ĐỘI"
 
+[node name="PlunderButton" type="Button" parent="CenterRow"]
+visible = false
+custom_minimum_size = Vector2(82, 60)
+layout_mode = 2
+tooltip_text = "Cướp lương / tài nguyên công trình địch"
+text = "🔥 CƯỚP"
+
+[node name="TacticButton" type="Button" parent="CenterRow"]
+visible = false
+custom_minimum_size = Vector2(84, 60)
+layout_mode = 2
+tooltip_text = "Mưu lược Quân sư toàn phe (Mana)"
+text = "✨ KẾ"
+
 [node name="InspectButton" type="Button" parent="CenterRow"]
 custom_minimum_size = Vector2(64, 60)
 layout_mode = 2

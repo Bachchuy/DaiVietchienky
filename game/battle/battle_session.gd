@@ -38,6 +38,7 @@ var _camera_locked: bool = false
 func _ready() -> void:
 	save_manager = BattleSaveManager.new(save_dir)
 	controller.on_event_callback = _on_controller_event
+	set_process(false)
 
 
 func _process(delta: float) -> void:
@@ -59,11 +60,17 @@ func start_battle_with_stage(stage: StageDef, p_registry: DataRegistry, seed_val
 	save_manager = BattleSaveManager.new(save_dir)
 	controller = BattleGameController.new()
 	controller.on_event_callback = _on_controller_event
+	if not stage.ai_difficulty.is_empty():
+		ai_difficulty = StringName(stage.ai_difficulty)
 	_is_ai_running = false
 	_ai_wait_timer = 0.0
+	set_process(false)
 	_set_camera_locked(false)
 
 	controller.start_battle(stage, p_registry, seed_val)
+	if stage.enable_economy:
+		var prof: Dictionary = save_manager.load_player_profile()
+		VeteranCorps.apply_to_context(prof, controller.ctx)
 	battle_started.emit(stage, controller.ctx)
 	map_highlights_dirty.emit()
 	fog_updated.emit(get_player_faction_id())
@@ -86,6 +93,7 @@ func load_saved_battle(custom_registry: DataRegistry = null) -> bool:
 	controller.on_event_callback = _on_controller_event
 	_is_ai_running = false
 	_ai_wait_timer = 0.0
+	set_process(false)
 	_set_camera_locked(false)
 
 	battle_started.emit(loaded_ctx.stage_def, loaded_ctx)
@@ -230,6 +238,7 @@ func _begin_ai_turn() -> void:
 	ai_planner.begin_faction_turn(controller.ctx, active_fid)
 	_is_ai_running = true
 	_ai_wait_timer = 0.0
+	set_process(true)
 	_set_camera_locked(not fast_ai)
 	ai_turn_started.emit(active_fid)
 	if fast_ai:
@@ -258,10 +267,15 @@ func _finish_ai_turn(finished_fid: int = 0) -> void:
 	var fid: int = finished_fid if finished_fid > 0 else (controller.ctx.get_active_faction_id() if controller.ctx != null else 0)
 	_is_ai_running = false
 	_ai_wait_timer = 0.0
+	set_process(false)
 	_set_camera_locked(false)
 	ai_turn_finished.emit(fid)
 	if not is_player_turn() and not is_battle_over() and controller.ctx.get_active_faction_id() != fid:
 		_begin_ai_turn()
+
+
+func is_camera_locked() -> bool:
+	return _camera_locked
 
 
 func _set_camera_locked(locked: bool) -> void:
@@ -293,4 +307,14 @@ func _on_controller_event(event_name: StringName, payload: Dictionary) -> void:
 		&"battle_ended":
 			_is_ai_running = false
 			_set_camera_locked(false)
-			battle_ended.emit(int(payload.get("winner", 0)), str(payload.get("reason", "")), int(payload.get("stars", 0)))
+			var winner_fid: int = int(payload.get("winner", 0))
+			var stars_val: int = int(payload.get("stars", 0))
+			if winner_fid == get_player_faction_id() and controller.ctx != null and controller.ctx.stage_def != null:
+				var prof: Dictionary = save_manager.load_player_profile()
+				var stages_map: Dictionary = prof.get("stage_stars", {}) as Dictionary
+				var sid_key: String = str(controller.ctx.stage_def.stage_id)
+				stages_map[sid_key] = maxi(int(stages_map.get(sid_key, 0)), stars_val)
+				prof["stage_stars"] = stages_map
+				prof = VeteranCorps.record_stage_victory(prof, controller.ctx)
+				save_manager.save_player_profile(prof)
+			battle_ended.emit(winner_fid, str(payload.get("reason", "")), stars_val)

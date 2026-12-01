@@ -53,7 +53,7 @@ static func calc_effective_attack_range(
 	var gar_atk_pct: int = 0
 	if fac_here != null and fac_here.owner_faction_id == unit.faction_id and fac_here.building_slots.size() > 4:
 		gar_atk_pct = int(fac_here.building_slots[4].get("lvl", 0)) * 5
-	var f: float = (float(str_rate + gen_str_bonus) / 100.0) * (float(morale_atk_rate) / 100.0) * (1.0 + float(aura_atk_pct + gar_atk_pct) / 100.0)
+	var f: float = (float(str_rate + gen_str_bonus) / 100.0) * (float(morale_atk_rate) / 100.0) * (1.0 + float(aura_atk_pct + gar_atk_pct + unit.tactic_atk_pct) / 100.0)
 	var terrain: int = map.get_terrain(unit.hex) if map != null else BattleMapState.TerrainType.PLAINS
 	var transport_mult: float = 0.50 if (unit.is_embarked and tr.domain != TroopDef.Domain.NAVAL and BattleMapState.is_water_terrain(terrain)) else 1.0
 	var cmd_mult: float = unit.general_def.get_branch_mult(tr.command_branch) if unit.general_def != null else 1.0
@@ -95,7 +95,7 @@ static func calc_effective_defense(unit: BattleUnit, map: BattleMapState, regist
 	var terrain: int = map.get_terrain(unit.hex) if map != null else BattleMapState.TerrainType.PLAINS
 	var has_fond: bool = (unit.troop_def.fond_terrain == terrain) or (unit.general_def != null and unit.general_def.fond_terrain == terrain)
 	var stack_def_pct: int = maxi(0, unit.num_stacks - 1) * 5
-	var def_pct_bonus: int = morale_def_pct + (15 if has_fond else 0) + stack_def_pct + unit.passive_def_pct
+	var def_pct_bonus: int = morale_def_pct + (15 if has_fond else 0) + stack_def_pct + unit.passive_def_pct + unit.tactic_def_pct
 	return maxi(0, d_0 + BattleUnit.pct_round(d_0, def_pct_bonus))
 
 
@@ -183,7 +183,7 @@ static func calc_damage_to_army(params: Dictionary) -> int:
 
 	var core: float = crit_mult * f_d * dmg_rate * tac_mult * atk_dmg_mult * block_mult * atk_roll + float(params.get("flat_damage", 0)) - float(params.get("flat_block", 0))
 	var fac_red: int = int(params.get("facility_red_pct", 0)) if (not is_counter and bool(params.get("has_active_wall", false))) else 0
-	var env_red: int = clampi(int(params.get("terrain_red_pct", 0)) + fac_red + int(params.get("wonder_red_pct", 0)), 0, 80)
+	var env_red: int = clampi(int(params.get("terrain_red_pct", 0)) + fac_red + int(params.get("wonder_red_pct", 0)), -50, 80)
 	var dmg: float = (1.0 - float(env_red) / 100.0) * core
 
 	if bool(params.get("in_military_facility", false)) and not is_counter:
