@@ -7,6 +7,8 @@ signal dialogue_closed()
 signal save_requested()
 signal replay_battle_requested()
 signal return_to_menu_requested()
+signal return_to_campaign_requested()
+signal modal_state_changed(is_open: bool)
 
 enum ActiveModal { NONE, BRIEFING, DIALOGUE, PAUSE, RESULT }
 
@@ -15,8 +17,20 @@ enum ActiveModal { NONE, BRIEFING, DIALOGUE, PAUSE, RESULT }
 @onready var pause_modal: ModalFrame = $PauseModal
 @onready var result_modal: ModalFrame = $ResultModal
 
+const REASON_LABELS: Dictionary = {
+	"defeat_general_and_hold": "Hạ chủ tướng địch và giữ vững cứ điểm",
+	"all_enemies_defeated": "Tiêu diệt toàn bộ quân địch",
+	"hold_and_kill_ratio": "Giữ vững trận địa và đạt tỷ lệ tiêu diệt",
+	"lose_facility": "Mất cứ điểm trọng yếu",
+	"general_defeated": "Chủ tướng trận vong",
+	"player_wiped_out": "Toàn quân bị tiêu diệt",
+	"max_rounds_reached": "Hết số hiệp quy định",
+}
+
 var active_modal: ActiveModal = ActiveModal.NONE
 var pause_replay_button: Button = null
+var _save_feedback_label: Label = null
+var _result_campaign_button: Button = null
 var _reduce_flash_check: CheckBox = null
 var _no_shake_check: CheckBox = null
 var _dialogue_queue: Array[Dictionary] = []
@@ -33,6 +47,10 @@ func _ready() -> void:
 		pause_modal.confirmed.connect(close_all)
 		pause_modal.cancelled.connect(_on_pause_exit)
 		_build_pause_controls()
+	if briefing_modal != null:
+		briefing_modal.cancelled.connect(_on_briefing_done)
+	if dialogue_modal != null:
+		dialogue_modal.cancelled.connect(_on_dialogue_done)
 	if result_modal != null:
 		result_modal.confirmed.connect(func() -> void:
 			close_all()
@@ -42,6 +60,16 @@ func _ready() -> void:
 			close_all()
 			return_to_menu_requested.emit()
 		)
+		if result_modal.extra_slot != null:
+			_result_campaign_button = Button.new()
+			_result_campaign_button.text = "VỀ CHIẾN DỊCH"
+			_result_campaign_button.custom_minimum_size = Vector2(200, 38)
+			_result_campaign_button.pressed.connect(func() -> void:
+				AudioService.play_ui_click()
+				close_all()
+				return_to_campaign_requested.emit()
+			)
+			result_modal.extra_slot.add_child(_result_campaign_button)
 
 
 func _build_pause_controls() -> void:
@@ -71,6 +99,11 @@ func _build_pause_controls() -> void:
 	)
 	pause_modal.extra_slot.add_child(save_btn)
 
+	_save_feedback_label = Label.new()
+	_save_feedback_label.visible = false
+	_save_feedback_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pause_modal.extra_slot.add_child(_save_feedback_label)
+
 	_reduce_flash_check = CheckBox.new()
 	_reduce_flash_check.text = "Giảm chớp sáng (Reduce Flashing)"
 	_reduce_flash_check.button_pressed = AudioService.reduce_flashing
@@ -84,7 +117,7 @@ func _build_pause_controls() -> void:
 	pause_modal.extra_slot.add_child(_no_shake_check)
 
 
-func show_briefing(stage: StageDef) -> void:
+func show_briefing(stage: StageDef, confirm_text: String = "XUẤT TRẬN") -> void:
 	close_all()
 	if stage == null or briefing_modal == null:
 		return
@@ -99,7 +132,8 @@ func show_briefing(stage: StageDef) -> void:
 			lines.append("• " + dc.description)
 	visible = true
 	active_modal = ActiveModal.BRIEFING
-	briefing_modal.open_modal(stage.stage_name, "\n".join(lines), "XUẤT TRẬN", "")
+	briefing_modal.open_modal(stage.stage_name, "\n".join(lines), confirm_text, "")
+	modal_state_changed.emit(true)
 
 
 func show_dialogue(speaker_name: String, text: String, portrait: Texture2D = null) -> void:
@@ -126,6 +160,7 @@ func _present_dialogue(speaker_name: String, text: String, portrait: Texture2D) 
 	visible = true
 	active_modal = ActiveModal.DIALOGUE
 	dialogue_modal.open_modal(speaker_name, text, "TIẾP TỤC", "")
+	modal_state_changed.emit(true)
 
 
 func show_pause() -> void:
@@ -139,25 +174,41 @@ func show_pause() -> void:
 	visible = true
 	active_modal = ActiveModal.PAUSE
 	pause_modal.open_modal("TẠM DỪNG TRẬN ĐẤU", "Chọn Lưu trận, Chơi lại, điều chỉnh trợ năng hoặc trở về Menu chính.", "TIẾP TỤC", "VỀ MENU")
+	modal_state_changed.emit(true)
+
+
+func show_save_feedback(ok: bool) -> void:
+	if _save_feedback_label == null:
+		return
+	_save_feedback_label.text = "✓ Đã lưu tiến trình trận đấu!" if ok else "✕ Lưu trận đấu thất bại"
+	_save_feedback_label.add_theme_color_override("font_color", Color(0.42, 0.92, 0.52) if ok else Color(0.95, 0.36, 0.34))
+	_save_feedback_label.visible = true
 
 
 func show_result(is_victory: bool, reason: String, stars: int) -> void:
 	close_all()
 	if result_modal == null:
 		return
+	var reason_text: String = str(REASON_LABELS.get(reason, reason))
 	var title: String = "CHIẾN THẮNG! (%d ★)" % stars if is_victory else "THẤT BẠI"
-	var body: String = "Kết quả: %s\nĐánh giá: %d / 3 sao" % [reason, stars]
+	var body: String = "Kết quả: %s\nĐánh giá: %d / 3 sao" % [reason_text, stars]
 	visible = true
 	active_modal = ActiveModal.RESULT
 	result_modal.open_modal(title, body, "CHƠI LẠI", "VỀ MENU")
+	modal_state_changed.emit(true)
 
 
 func close_all() -> void:
+	if _save_feedback_label != null:
+		_save_feedback_label.visible = false
 	for m: ModalFrame in [briefing_modal, dialogue_modal, pause_modal, result_modal]:
 		if m != null:
 			m.close_modal()
+	var was_open: bool = active_modal != ActiveModal.NONE
 	active_modal = ActiveModal.NONE
 	visible = false
+	if was_open:
+		modal_state_changed.emit(false)
 
 
 func _on_briefing_done() -> void:

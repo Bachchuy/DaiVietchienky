@@ -1,0 +1,122 @@
+﻿=== ORPHAN SCRIPTS (0 external path or class_name refs) ===
+Total .gd scanned: 97
+Zero-ref .gd count: 19
+
+tests/run_tests.gd	class_name=
+tests/test_ai_decision_matrix.gd	class_name=
+tests/test_battle_commands_and_replay.gd	class_name=
+tests/test_battle_game_controller.gd	class_name=
+tests/test_battle_map_state.gd	class_name=
+tests/test_battle_smoke_e2e.gd	class_name=
+tests/test_combat_resolver.gd	class_name=
+tests/test_data_resources.gd	class_name=
+tests/test_economy.gd	class_name=
+tests/test_hex_math.gd	class_name=
+tests/test_hex_navigator.gd	class_name=
+tests/test_morale_engine.gd	class_name=
+tests/test_placeholder_assets.gd	class_name=
+tests/test_save_load.gd	class_name=
+tests/test_scenario_events_and_victory.gd	class_name=
+tests/test_stress_sim_core.gd	class_name=
+tools/build_placeholder_tres.gd	class_name=
+tools/build_seed_data_tres.gd	class_name=
+tools/build_vnciv_map_resources.gd	class_name=
+
+=== ALL SCRIPTS REF SUMMARY ===
+0	(path=0, cls=0)	tests/run_tests.gd	
+0	(path=0, cls=0)	tests/test_ai_decision_matrix.gd	
+0	(path=0, cls=0)	tests/test_battle_commands_and_replay.gd	
+0	(path=0, cls=0)	tests/test_battle_game_controller.gd	
+0	(path=0, cls=0)	tests/test_battle_map_state.gd	
+0	(path=0, cls=0)	tests/test_battle_smoke_e2e.gd	
+0	(path=0, cls=0)	tests/test_combat_resolver.gd	
+0	(path=0, cls=0)	tests/test_data_resources.gd	
+0	(path=0, cls=0)	tests/test_economy.gd	
+0	(path=0, cls=0)	tests/test_hex_math.gd	
+0	(path=0, cls=0)	tests/test_hex_navigator.gd	
+0	(path=0, cls=0)	tests/test_morale_engine.gd	
+0	(path=0, cls=0)	tests/test_placeholder_assets.gd	
+0	(path=0, cls=0)	tests/test_save_load.gd	
+0	(path=0, cls=0)	tests/test_scenario_events_and_victory.gd	
+0	(path=0, cls=0)	tests/test_stress_sim_core.gd	
+0	(path=0, cls=0)	tools/build_placeholder_tres.gd	
+0	(path=0, cls=0)	tools/build_seed_data_tres.gd	
+0	(path=0, cls=0)	tools/build_vnciv_map_resources.gd	
+1	(path=1, cls=0)	autoload/audio_service.gd	
+1	(path=1, cls=0)	autoload/scene_router.gd	
+1	(path=0, cls=1)	game/battle/map/map_terrain_composer.gd	MapTerrainComposer
+1	(path=1, cls=0)	scenes/map_preview.gd	
+2	(path=0, cls=2)	game/battle/battle_input_rules.gd	BattleInputRules
+2	(path=0, cls=2)	game/battle/map/hex_geometry_builder.gd	HexGeometryBuilder
+2	(path=1, cls=1)	game/battle/map/map_banner_layer.gd	MapBannerLayer
+2	(path=1, cls=1)	game/battle/map/map_edge_clouds.gd	MapEdgeClouds
+2	(path=1, cls=1)	game/battle/map/map_fog_painter.gd	MapFogPainter
+2	(path=1, cls=1)	game/battle/map/map_ground_painter.gd	MapGroundPainter
+2	(path=1, cls=1)	game/battle/map/map_prop_layer.gd	MapPropLayer
+2	(path=1, cls=1)	game/battle/map/map_vector_layers.gd	MapVectorLayers
+2	(path=1, cls=1)	scenes/main_menu.gd	MainMenuScreen
+2	(path=0, cls=2)	sim/ai/ai_utility_scorer.gd	AIUtilityScorer
+2	(path=0, cls=2)	sim/map/hex_grid_navigator.gd	HexGridNavigator
+2	(path=0, cls=2)	sim/scenario/scenario_victory_evaluator.gd	ScenarioVictoryEvaluator
+2	(path=1, cls=1)	ui/battle_hud/top_bar.gd	BattleTopBar
+2	(path=1, cls=1)	ui/battle_hud/unit_inspector.gd	UnitInspectorPanel
+2	(path=1, cls=1)	ui/campaign/strategic_arrow_overlay.gd	StrategicArrowOverlay
+3	(path=1, cls=2)	game/battle/battle.gd	BattleScreen
+3	(path=1, cls=2)	game/battle/battle_fx_bridge.gd	BattleFxBridge
+3	(path=1, cls=2)	game/battle/units/unit_layer.gd	BattleUnitLayer
+3	(path=0, cls=3)	sim/ai/ai_faction_turn_planner.gd	AIFactionTurnPlanner
+3	(path=0, cls=3)	sim/ai/scenario_director.gd	ScenarioDirector
+3	(path=0, cls=3)	sim/combat/seeded_rng.gd	SeededRng
+3	(path=0, cls=3)	sim/scenario/scenario_event_manager.gd	ScenarioEventManager
+3	(path=1, cls=2)	ui/battle_hud/battle_modals.gd	BattleModalsLayer
+3	(path=1, cls=2)	ui/battle_hud/city_construction_view.gd	CityConstructionView
+3	(path=1, cls=2)	ui/campaign/campaign_screen.gd	CampaignScreen
+3	(path=1, cls=2)	ui/campaign/stage_briefing_screen.gd	StageBriefingScreen
+4	(path=2, cls=2)	data/defs/strength_band_def.gd	StrengthBandDef
+4	(path=1, cls=3)	game/battle/effects/battle_audio_manager.gd	BattleAudioManager
+4	(path=1, cls=3)	game/battle/effects/combat_juice_helper.gd	CombatJuiceHelper
+4	(path=0, cls=4)	sim/ai/ai_visible_map_view.gd	AIVisibleMapView
+4	(path=0, cls=4)	sim/combat/morale_engine.gd	MoraleEngine
+4	(path=0, cls=4)	sim/save/battle_save_manager.gd	BattleSaveManager
+4	(path=1, cls=3)	ui/battle_hud/recruit_modal.gd	RecruitModal
+5	(path=2, cls=3)	data/defs/named_area_def.gd	NamedAreaDef
+5	(path=2, cls=3)	data/defs/tactic_def.gd	TacticDef
+5	(path=1, cls=4)	game/battle/battle_input_fsm.gd	BattleInputFSM
+5	(path=0, cls=5)	sim/combat/combat_resolver.gd	CombatResolver
+5	(path=0, cls=5)	sim/economy/battle_economy_commands.gd	BattleEconomyCommands
+5	(path=1, cls=4)	ui/battle_hud/command_dock.gd	CommandDock
+5	(path=1, cls=4)	ui/common/modal_frame.gd	ModalFrame
+6	(path=2, cls=4)	data/defs/dialogue_line_def.gd	DialogueLineDef
+6	(path=2, cls=4)	data/defs/morale_level_def.gd	MoraleLevelDef
+6	(path=2, cls=4)	data/defs/stage_faction_def.gd	StageFactionDef
+6	(path=2, cls=4)	data/defs/strength_table_def.gd	StrengthTableDef
+6	(path=2, cls=4)	data/defs/terrain_override_def.gd	TerrainOverrideDef
+6	(path=2, cls=4)	data/defs/unit_level_step_def.gd	UnitLevelStepDef
+6	(path=1, cls=5)	game/battle/units/unit_view.gd	UnitView
+7	(path=2, cls=5)	data/defs/stage_facility_def.gd	StageFacilityDef
+7	(path=0, cls=7)	sim/commands/battle_command.gd	BattleCommand
+7	(path=0, cls=7)	sim/economy/battle_economy.gd	BattleEconomy
+8	(path=2, cls=6)	data/defs/morale_table_def.gd	MoraleTableDef
+8	(path=2, cls=6)	data/defs/scenario_event_def.gd	ScenarioEventDef
+8	(path=2, cls=6)	data/defs/stage_condition_def.gd	StageConditionDef
+8	(path=2, cls=6)	data/defs/unit_placement_def.gd	UnitPlacementDef
+8	(path=0, cls=8)	data/defs/world_map_def.gd	WorldMapDef
+8	(path=1, cls=7)	game/battle/map/battle_map_view.gd	BattleMapView
+9	(path=1, cls=8)	game/battle/battle_session.gd	BattleSession
+9	(path=0, cls=9)	sim/loop/battle_game_controller.gd	BattleGameController
+10	(path=4, cls=6)	game/battle/battle_camera_controller.gd	BattleCameraController
+11	(path=5, cls=6)	data/defs/codex_entry_def.gd	CodexEntryDef
+11	(path=0, cls=11)	sim/combat/unit_combat_state.gd	UnitCombatState
+12	(path=2, cls=10)	data/defs/unit_level_table_def.gd	UnitLevelTableDef
+13	(path=0, cls=13)	sim/commands/battle_commands.gd	BattleCommands
+14	(path=5, cls=9)	data/defs/ai_archetype_def.gd	AIArchetypeDef
+16	(path=0, cls=16)	tests/gd_test_case.gd	GdTestCase
+26	(path=0, cls=26)	sim/loop/battle_context.gd	BattleContext
+27	(path=7, cls=20)	data/defs/general_def.gd	GeneralDef
+27	(path=0, cls=27)	sim/math/hex_math.gd	HexMath
+28	(path=11, cls=17)	data/defs/facility_def.gd	FacilityDef
+29	(path=1, cls=28)	data/defs/data_registry.gd	DataRegistry
+33	(path=2, cls=31)	data/defs/stage_def.gd	StageDef
+34	(path=0, cls=34)	sim/combat/battle_unit.gd	BattleUnit
+37	(path=0, cls=37)	sim/map/battle_map_state.gd	BattleMapState
+48	(path=13, cls=35)	data/defs/troop_def.gd	TroopDef

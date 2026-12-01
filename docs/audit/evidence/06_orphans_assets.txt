@@ -1,0 +1,290 @@
+﻿=== ASSET USAGE IN assets_placeholder/ AND assets_clean/ ===
+Total asset files (excl .import/.uid): 280
+Total asset bytes: 22946517 (21.88 MB)
+Used asset files (direct text/uid ref in .gd/.tscn/.tres): 102
+Orphan/unreferenced asset files: 178
+Orphan bytes: 2529337 (2.41 MB)
+
+--- USED ASSETS ---
+1	assets_placeholder/gc_rome/audio/bgm_battle.mp3	10296818
+1	assets_placeholder/gc_rome/audio/sfx_bow_1.wav	10044
+1	assets_placeholder/gc_rome/audio/sfx_bow_2.wav	16582
+1	assets_placeholder/gc_rome/audio/sfx_bow_3.wav	33680
+6	assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav	32302
+1	assets_placeholder/gc_rome/audio/sfx_chaos.wav	33050
+1	assets_placeholder/gc_rome/audio/sfx_defeat.wav	131816
+2	assets_placeholder/gc_rome/audio/sfx_fire_burn.wav	44044
+3	assets_placeholder/gc_rome/audio/sfx_horn.wav	63870
+6	assets_placeholder/gc_rome/audio/sfx_infantry_move.wav	9970
+1	assets_placeholder/gc_rome/audio/sfx_level_up.wav	10044
+5	assets_placeholder/gc_rome/audio/sfx_melee_spear_rand.tres	655
+4	assets_placeholder/gc_rome/audio/sfx_melee_sword_rand.tres	657
+1	assets_placeholder/gc_rome/audio/sfx_morale_up.wav	23784
+5	assets_placeholder/gc_rome/audio/sfx_naval_move.wav	8298
+1	assets_placeholder/gc_rome/audio/sfx_occupy.wav	5996
+4	assets_placeholder/gc_rome/audio/sfx_ranged_bow_rand.tres	650
+4	assets_placeholder/gc_rome/audio/sfx_ship_hit.wav	16008
+3	assets_placeholder/gc_rome/audio/sfx_siege_fire.wav	19750
+1	assets_placeholder/gc_rome/audio/sfx_spear_1.wav	16398
+1	assets_placeholder/gc_rome/audio/sfx_spear_2.wav	16672
+1	assets_placeholder/gc_rome/audio/sfx_spear_3.wav	30330
+1	assets_placeholder/gc_rome/audio/sfx_sword_1.wav	21990
+1	assets_placeholder/gc_rome/audio/sfx_sword_2.wav	2378
+1	assets_placeholder/gc_rome/audio/sfx_sword_3.wav	4460
+1	assets_placeholder/gc_rome/audio/sfx_ui_cancel.wav	4850
+1	assets_placeholder/gc_rome/audio/sfx_ui_click.wav	5556
+1	assets_placeholder/gc_rome/audio/sfx_victory.wav	192674
+3	assets_placeholder/gc_rome/facilities/camp_east_asian.tres	238
+1	assets_placeholder/gc_rome/facilities/camp_nomad.tres	240
+1	assets_placeholder/gc_rome/facilities/city_landmark.tres	237
+3	assets_placeholder/gc_rome/facilities/city_tier_1.tres	236
+1	assets_placeholder/gc_rome/facilities/city_tier_2.tres	238
+1	assets_placeholder/gc_rome/facilities/city_tier_3.tres	238
+1	assets_placeholder/gc_rome/facilities/city_tier_4.tres	238
+2	assets_placeholder/gc_rome/facilities/dock_ship_1.tres	239
+15	assets_placeholder/gc_rome/facilities/facilities_atlas.webp	243116
+4	assets_placeholder/gc_rome/facilities/facility_academy.tres	238
+4	assets_placeholder/gc_rome/facilities/facility_farm.tres	238
+3	assets_placeholder/gc_rome/facilities/facility_market.tres	238
+3	assets_placeholder/gc_rome/facilities/facility_mine.tres	239
+3	assets_placeholder/gc_rome/facilities/fort_tier_1.tres	239
+1	assets_placeholder/gc_rome/facilities/fort_tier_2.tres	239
+1	assets_placeholder/gc_rome/facilities/fort_tier_3.tres	239
+7	assets_placeholder/gc_rome/portraits/portrait_01.webp	37278
+3	assets_placeholder/gc_rome/portraits/portrait_02.webp	37356
+2	assets_placeholder/gc_rome/portraits/portrait_04.webp	43388
+2	assets_placeholder/gc_rome/portraits/portrait_05.webp	38210
+2	assets_placeholder/gc_rome/portraits/portrait_08.webp	32830
+69	assets_placeholder/gc_rome/terrain/terrain_atlas.webp	582226
+5	assets_placeholder/gc_rome/ui/button_action.tres	548
+3	assets_placeholder/gc_rome/ui/button_primary.tres	547
+1	assets_placeholder/gc_rome/ui/panel_hud.tres	549
+3	assets_placeholder/gc_rome/ui/panel_modal.tres	551
+1	assets_placeholder/gc_rome/ui/panel_unit_info.tres	553
+8	assets_placeholder/gc_rome/ui/skill_icons_atlas.webp	130590
+1	assets_placeholder/gc_rome/ui/status_01.tres	228
+1	assets_placeholder/gc_rome/ui/status_02.tres	231
+1	assets_placeholder/gc_rome/ui/status_03.tres	230
+8	assets_placeholder/gc_rome/ui/status_icons_atlas.webp	76930
+2	assets_placeholder/gc_rome/ui/tactic_01.tres	230
+6	assets_placeholder/gc_rome/ui/tactic_cards_atlas.webp	216974
+3	assets_placeholder/gc_rome/ui/ui_atlas_1.webp	114578
+2	assets_placeholder/gc_rome/ui/ui_atlas_3.webp	271854
+1	assets_placeholder/gc_rome/units/archer_bow_sheet.webp	256358
+2	assets_placeholder/gc_rome/units/archer_crossbow_frames.tres	8271
+1	assets_placeholder/gc_rome/units/archer_crossbow_sheet.webp	272564
+2	assets_placeholder/gc_rome/units/cavalry_archer_frames.tres	8270
+1	assets_placeholder/gc_rome/units/cavalry_archer_sheet.webp	694456
+2	assets_placeholder/gc_rome/units/cavalry_elephant_frames.tres	8272
+1	assets_placeholder/gc_rome/units/cavalry_elephant_sheet.webp	864146
+2	assets_placeholder/gc_rome/units/cavalry_heavy_frames.tres	8268
+1	assets_placeholder/gc_rome/units/cavalry_heavy_sheet.webp	720098
+2	assets_placeholder/gc_rome/units/cavalry_light_frames.tres	8217
+1	assets_placeholder/gc_rome/units/cavalry_light_sheet.webp	648276
+1	assets_placeholder/gc_rome/units/infantry_heavy_sheet.webp	385614
+4	assets_placeholder/gc_rome/units/infantry_spearman_frames.tres	8273
+1	assets_placeholder/gc_rome/units/infantry_spearman_sheet.webp	266144
+2	assets_placeholder/gc_rome/units/infantry_swordsman_frames.tres	8222
+1	assets_placeholder/gc_rome/units/infantry_swordsman_sheet.webp	318362
+4	assets_placeholder/gc_rome/units/navy_galley_frames.tres	7487
+1	assets_placeholder/gc_rome/units/navy_galley_sheet.webp	598984
+2	assets_placeholder/gc_rome/units/navy_heavy_ship_frames.tres	7491
+1	assets_placeholder/gc_rome/units/navy_heavy_ship_sheet.webp	705916
+2	assets_placeholder/gc_rome/units/navy_light_boat_frames.tres	7439
+1	assets_placeholder/gc_rome/units/navy_light_boat_sheet.webp	391430
+1	assets_placeholder/gc_rome/units/siege_ballista_sheet.webp	251434
+2	assets_placeholder/gc_rome/units/siege_catapult_frames.tres	5934
+1	assets_placeholder/gc_rome/units/siege_catapult_sheet.webp	188572
+1	assets_placeholder/gc_rome/units/unit_common_anims.tres	2004
+2	assets_clean/daiviet/map/daiviet_overlay_tileset.tres	471
+2	assets_clean/daiviet/map/daiviet_terrain_tileset.tres	4604
+2	assets_clean/daiviet/map/hex_overlays_atlas.png	4752
+2	assets_clean/daiviet/map/terrain_hex_atlas.png	25050
+2	assets_clean/daiviet/portraits/le_phu_tran.png	402875
+2	assets_clean/daiviet/portraits/tran_thai_tong.png	377334
+1	assets_clean/emblems/dai_nguyen_emblem.png	29162
+2	assets_clean/emblems/dai_viet_emblem.png	25711
+1	assets_clean/hexcrown/tiles/map_elements.png	4368
+1	assets_clean/hexcrown/tiles/tileset_atlas.png	4527
+1	assets_clean/shaders/faction_tint.gdshader	1358
+1	assets_clean/shaders/water_flow.gdshader	569
+
+--- ORPHAN ASSETS (first 300) ---
+assets_placeholder/gc_rome/audio/sfx_build.wav	10262	uid://nak413hf1pxr
+assets_placeholder/gc_rome/audio/sfx_morale_down.wav	23784	uid://bu1cop6g1fl3d
+assets_placeholder/gc_rome/portraits/portrait_03.webp	43352	uid://l30k6rwaa2rq
+assets_placeholder/gc_rome/portraits/portrait_06.webp	26510	uid://djn11uuwy17qe
+assets_placeholder/gc_rome/portraits/portrait_07.webp	35780	uid://cx2xr7x25xcli
+assets_placeholder/gc_rome/portraits/portrait_09.webp	38824	uid://c1sepddxlywcm
+assets_placeholder/gc_rome/portraits/portrait_10.webp	27584	uid://chkioko87npfg
+assets_placeholder/gc_rome/portraits/portrait_11.webp	47896	uid://cghjx1044e2u0
+assets_placeholder/gc_rome/portraits/portrait_12.webp	33346	uid://bhl1na8twea2r
+assets_placeholder/gc_rome/terrain/escarpment_1.tres	234	
+assets_placeholder/gc_rome/terrain/escarpment_2.tres	234	
+assets_placeholder/gc_rome/terrain/escarpment_3.tres	234	
+assets_placeholder/gc_rome/terrain/fog_overlay.webp	8244	uid://c61hnx21cnyg1
+assets_placeholder/gc_rome/terrain/foothill_1.tres	234	
+assets_placeholder/gc_rome/terrain/foothill_2.tres	230	
+assets_placeholder/gc_rome/terrain/foothill_3.tres	234	
+assets_placeholder/gc_rome/terrain/foothill_green_1.tres	232	
+assets_placeholder/gc_rome/terrain/foothill_green_2.tres	231	
+assets_placeholder/gc_rome/terrain/forest_1.tres	232	
+assets_placeholder/gc_rome/terrain/forest_2.tres	234	
+assets_placeholder/gc_rome/terrain/forest_3.tres	230	
+assets_placeholder/gc_rome/terrain/forest_belt_1.tres	231	
+assets_placeholder/gc_rome/terrain/forest_belt_2.tres	233	
+assets_placeholder/gc_rome/terrain/forest_belt_pine.tres	233	
+assets_placeholder/gc_rome/terrain/forest_belt_tropical.tres	234	
+assets_placeholder/gc_rome/terrain/forest_canopy_1.tres	234	
+assets_placeholder/gc_rome/terrain/forest_canopy_2.tres	234	
+assets_placeholder/gc_rome/terrain/forest_tall_1.tres	233	
+assets_placeholder/gc_rome/terrain/forest_tall_2.tres	233	
+assets_placeholder/gc_rome/terrain/forest_tropical_1.tres	232	
+assets_placeholder/gc_rome/terrain/forest_tropical_2.tres	232	
+assets_placeholder/gc_rome/terrain/grove_1.tres	233	
+assets_placeholder/gc_rome/terrain/grove_2.tres	233	
+assets_placeholder/gc_rome/terrain/grove_3.tres	232	
+assets_placeholder/gc_rome/terrain/grove_4.tres	233	
+assets_placeholder/gc_rome/terrain/grove_5.tres	232	
+assets_placeholder/gc_rome/terrain/grove_6.tres	233	
+assets_placeholder/gc_rome/terrain/grove_green_1.tres	234	
+assets_placeholder/gc_rome/terrain/grove_pine.tres	233	
+assets_placeholder/gc_rome/terrain/hill_bowl_1.tres	234	
+assets_placeholder/gc_rome/terrain/hill_bowl_2.tres	234	
+assets_placeholder/gc_rome/terrain/hill_bowl_green_1.tres	234	
+assets_placeholder/gc_rome/terrain/hill_high_1.tres	234	
+assets_placeholder/gc_rome/terrain/hill_high_2.tres	234	
+assets_placeholder/gc_rome/terrain/hill_med_1.tres	234	
+assets_placeholder/gc_rome/terrain/hill_med_2.tres	234	
+assets_placeholder/gc_rome/terrain/hill_med_green_1.tres	234	
+assets_placeholder/gc_rome/terrain/hill_med_green_2.tres	234	
+assets_placeholder/gc_rome/terrain/karst_outcrop_1.tres	234	
+assets_placeholder/gc_rome/terrain/karst_outcrop_2.tres	234	
+assets_placeholder/gc_rome/terrain/karst_peak_1.tres	232	
+assets_placeholder/gc_rome/terrain/karst_peak_2.tres	232	
+assets_placeholder/gc_rome/terrain/karst_range_1.tres	234	
+assets_placeholder/gc_rome/terrain/karst_range_2.tres	234	
+assets_placeholder/gc_rome/terrain/mountain_cluster_2.tres	234	
+assets_placeholder/gc_rome/terrain/mountain_lush_1.tres	232	
+assets_placeholder/gc_rome/terrain/mountain_lush_2.tres	234	
+assets_placeholder/gc_rome/terrain/mountain_peak_2.tres	234	
+assets_placeholder/gc_rome/terrain/mountain_range_1.tres	232	
+assets_placeholder/gc_rome/terrain/mountain_range_2.tres	234	
+assets_placeholder/gc_rome/terrain/plateau_stone_1.tres	232	
+assets_placeholder/gc_rome/terrain/plateau_stone_2.tres	234	
+assets_placeholder/gc_rome/terrain/reef_1.tres	230	
+assets_placeholder/gc_rome/terrain/reef_2.tres	232	
+assets_placeholder/gc_rome/terrain/reef_3.tres	233	
+assets_placeholder/gc_rome/terrain/reef_4.tres	233	
+assets_placeholder/gc_rome/terrain/rock_low_1.tres	232	
+assets_placeholder/gc_rome/terrain/swamp_1.tres	232	
+assets_placeholder/gc_rome/terrain/swamp_2.tres	232	
+assets_placeholder/gc_rome/terrain/swamp_3.tres	232	
+assets_placeholder/gc_rome/terrain/tree_single_1.tres	233	
+assets_placeholder/gc_rome/terrain/tree_single_2.tres	233	
+assets_placeholder/gc_rome/terrain/tree_single_3.tres	231	
+assets_placeholder/gc_rome/terrain/tuft_1.tres	232	
+assets_placeholder/gc_rome/terrain/tuft_2.tres	232	
+assets_placeholder/gc_rome/terrain/tuft_3.tres	232	
+assets_placeholder/gc_rome/terrain/tuft_4.tres	232	
+assets_placeholder/gc_rome/terrain/tuft_tropical.tres	234	
+assets_placeholder/gc_rome/terrain/whirlpool_1.tres	233	
+assets_placeholder/gc_rome/ui/skill_01.tres	229	
+assets_placeholder/gc_rome/ui/skill_02.tres	231	
+assets_placeholder/gc_rome/ui/skill_03.tres	233	
+assets_placeholder/gc_rome/ui/skill_04.tres	231	
+assets_placeholder/gc_rome/ui/skill_05.tres	233	
+assets_placeholder/gc_rome/ui/skill_06.tres	233	
+assets_placeholder/gc_rome/ui/skill_07.tres	233	
+assets_placeholder/gc_rome/ui/skill_08.tres	233	
+assets_placeholder/gc_rome/ui/status_04.tres	232	
+assets_placeholder/gc_rome/ui/status_05.tres	231	
+assets_placeholder/gc_rome/ui/status_06.tres	232	
+assets_placeholder/gc_rome/ui/status_07.tres	232	
+assets_placeholder/gc_rome/ui/status_08.tres	232	
+assets_placeholder/gc_rome/ui/tactic_02.tres	232	
+assets_placeholder/gc_rome/ui/tactic_03.tres	234	
+assets_placeholder/gc_rome/ui/tactic_04.tres	232	
+assets_placeholder/gc_rome/ui/tactic_05.tres	234	
+assets_placeholder/gc_rome/ui/tactic_06.tres	232	
+assets_placeholder/gc_rome/ui/ui_atlas_2.webp	221918	uid://d3icv7gtwk84u
+assets_placeholder/gc_rome/units/archer_bow_frames.tres	8266	
+assets_placeholder/gc_rome/units/infantry_heavy_frames.tres	8269	
+assets_placeholder/gc_rome/units/siege_ballista_frames.tres	5883	
+assets_clean/audio/bgm_bach_dang_ambient.wav	35324	uid://dsyihv5eglgo4
+assets_clean/audio/sfx_arrow_shot.wav	7982	uid://bccyvt3xs2jsf
+assets_clean/audio/sfx_fire_ignite.wav	11510	uid://bctkgbo4024p8
+assets_clean/audio/sfx_horn_charge.wav	19888	uid://dc6hwuap7q3yo
+assets_clean/audio/sfx_sword_hit.wav	9746	uid://bigh64volluk0
+assets_clean/audio/sfx_ui_click.wav	2690	uid://c1n44fwrw67df
+assets_clean/audio/sfx_water_splash.wav	12392	uid://c0jtycpfnpkji
+assets_clean/gpt_bach_dang/manifests/asset_manifest.template.toml	2128	
+assets_clean/gpt_bach_dang/manifests/dv_mong_dong.toml	679	
+assets_clean/gpt_bach_dang/processed/units/dv_mong_dong.png	30155	uid://dmgvnk8hkdvwv
+assets_clean/gpt_bach_dang/source_ai/dv_mong_dong_source.png	546965	uid://dcyv0efjhkxst
+assets_clean/hexcrown/audio/combat/bow_hit.mp3	37440	uid://bhrjmp7vd06i4
+assets_clean/hexcrown/audio/combat/bow_stretch.mp3	11040	uid://sm71843rrr0w
+assets_clean/hexcrown/audio/combat/impact_heavy_0.ogg	6570	uid://c4ng3xlbn3ipn
+assets_clean/hexcrown/audio/combat/impact_heavy_1.ogg	6689	uid://bsuoyl0nwukss
+assets_clean/hexcrown/audio/combat/impact_medium_0.ogg	5351	uid://e143iumpi8sg
+assets_clean/hexcrown/audio/combat/impact_medium_1.ogg	5506	uid://buq6rbikx0qyh
+assets_clean/hexcrown/audio/combat/sword_slice_1.mp3	70217	uid://cg80nkupd7c35
+assets_clean/hexcrown/audio/combat/sword_slice_2.mp3	70217	uid://b1h1n47qih5od
+assets_clean/hexcrown/audio/footstep/footstep_grass_0.ogg	8290	uid://b5rccdg2v3xhw
+assets_clean/hexcrown/audio/footstep/footstep_grass_1.ogg	8313	uid://ctlrcnbmnqfmg
+assets_clean/hexcrown/audio/footstep/footstep_wood_0.ogg	5949	uid://bpt1pmoxchejs
+assets_clean/hexcrown/audio/footstep/footstep_wood_1.ogg	5929	uid://c2evuq4y6j6a5
+assets_clean/hexcrown/audio/ui/click_1.ogg	4983	uid://tbyxilnnxa5a
+assets_clean/hexcrown/audio/ui/click_2.ogg	4656	uid://bbht2wd0ox82v
+assets_clean/hexcrown/audio/ui/mouse_click.ogg	4686	uid://ncwdycqidfkf
+assets_clean/hexcrown/audio/ui/mouse_release.ogg	4775	uid://cq3cf8qq40814
+assets_clean/hexcrown/audio/ui/switch_error.ogg	6477	uid://cgn3wvthrmt65
+assets_clean/hexcrown/audio/ui/switch_spawn.ogg	7633	uid://ryj6wtssj5wu
+assets_clean/hexcrown/audio/ui/switch_tab_1.ogg	4588	uid://d4lth52373gb5
+assets_clean/hexcrown/audio/ui/switch_tab_2.ogg	4467	uid://c8oot54pdvqwd
+assets_clean/hexcrown/audio/ui/switch_turn.ogg	8180	uid://dhapn8evt8q50
+assets_clean/hexcrown/buildings/blue/archery.png	10177	uid://b4sgsgo0hgv18
+assets_clean/hexcrown/buildings/blue/barracks.png	9968	uid://cegqkkojqndj
+assets_clean/hexcrown/buildings/blue/castle.png	17136	uid://kic3tskesc3o
+assets_clean/hexcrown/buildings/blue/house_1.png	5312	uid://bsswpm636h6h0
+assets_clean/hexcrown/buildings/blue/house_2.png	5938	uid://b245tvam3f8ka
+assets_clean/hexcrown/buildings/blue/house_3.png	4390	uid://bg12r4fo14j7e
+assets_clean/hexcrown/buildings/blue/monastery.png	11326	uid://co13dgnjseeyl
+assets_clean/hexcrown/buildings/blue/tower.png	6535	uid://dr3dxcukbj1i5
+assets_clean/hexcrown/buildings/red/archery.png	10052	uid://ba0kyyo112mg7
+assets_clean/hexcrown/buildings/red/barracks.png	9876	uid://c2rhllta78413
+assets_clean/hexcrown/buildings/red/castle.png	16914	uid://dk014auc0gofy
+assets_clean/hexcrown/buildings/red/house_1.png	5307	uid://dlqnlygyvnm5
+assets_clean/hexcrown/buildings/red/house_2.png	5956	uid://xomiim82thtf
+assets_clean/hexcrown/buildings/red/house_3.png	4429	uid://c3jtr3wwcjtjl
+assets_clean/hexcrown/buildings/red/monastery.png	11058	uid://ctbj20bn6gxy0
+assets_clean/hexcrown/buildings/red/tower.png	6464	uid://c0mhoakk6jdk2
+assets_clean/hexcrown/shaders/faction_tint.gdshader	4243	uid://bve0cm4s8lm5o
+assets_clean/hexcrown/shaders/pulse_highlight.gdshader	867	uid://gxoquyvogc7w
+assets_clean/hexcrown/shaders/territory_border.gdshader	1203	uid://dd3fp4lnw5j5b
+assets_clean/hexcrown/tiles/hexcrown_hex_tileset.tres	2209	
+assets_clean/hexcrown/tiles/hex_tiles_sheet.png	33666	uid://fcycw1ctv1jn
+assets_clean/hexcrown/units/mini_archer_man.png	6172	uid://cjoidlg704qh4
+assets_clean/hexcrown/units/mini_arch_mage.png	11580	uid://bk68mjtexry33
+assets_clean/hexcrown/units/mini_cavalier_man.png	8911	uid://dpt7l6aq8nrhq
+assets_clean/hexcrown/units/mini_crossbow_man.png	5517	uid://b8g7f33lwp52k
+assets_clean/hexcrown/units/mini_halberd_man.png	4683	uid://d4euo61qks0vv
+assets_clean/hexcrown/units/mini_horse_man.png	8744	uid://cnnalh7a4bipu
+assets_clean/hexcrown/units/mini_king_man.png	6751	uid://c50f3mruaatdw
+assets_clean/hexcrown/units/mini_mage.png	9069	uid://cygdim6npls2c
+assets_clean/hexcrown/units/mini_prince_man.png	4759	uid://bl8404hcexb8r
+assets_clean/hexcrown/units/mini_shield_man.png	4478	uid://wybwnluek2ua
+assets_clean/hexcrown/units/mini_spear_man.png	4049	uid://dj5w6ubptl3ba
+assets_clean/hexcrown/units/mini_sword_man.png	4153	uid://beehhbs7u3x06
+assets_clean/icons/token_archer.svg	426	uid://1h5s03ohuiga
+assets_clean/icons/token_cavalry.svg	342	uid://cjj05fgjpebdh
+assets_clean/icons/token_infantry.svg	530	uid://bgjj631vas2bg
+assets_clean/icons/token_naval.svg	316	uid://brqm4o2ncvvyi
+assets_clean/maps/bach_dang_stakes.png	183192	uid://c3iydffnvaxpb
+assets_clean/maps/stage_10101_bach_dang_bg.webp	94482	uid://cfycfgq6a3k12
+assets_clean/shaders/hit_flash.gdshader	334	uid://crf1je5nkpv80
+assets_clean/units/spearman_demo/part_arm_spear.png	38667	uid://bh70ros0pafdj
+assets_clean/units/spearman_demo/part_leg_l.png	30557	uid://eb0rm5we58c1
+assets_clean/units/spearman_demo/part_leg_r.png	28344	uid://cxe3d6atp8uuu
+assets_clean/units/spearman_demo/part_torso.png	104668	uid://c8050lpqoesp0
+assets_clean/units/spearman_demo/spearman_clean.png	254004	uid://b6d1c0pa5quu4

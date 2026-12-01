@@ -269,7 +269,7 @@ func bind_battle_map(map_state: BattleMapState, stage: StageDef = null, master_m
 			_dock_cells[odd_f] = true
 
 	_paint_terrain_cells()
-	_rebuild_vectors([], false, 1.35)
+	_rebuild_vectors(crop_rivers, false, 1.35)
 	_rebuild_props(fac_cells, true)
 	_paint_grid()
 	edge_clouds.build(get_map_world_rect(), 115.0)

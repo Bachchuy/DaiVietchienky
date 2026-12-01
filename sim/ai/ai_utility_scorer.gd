@@ -288,28 +288,41 @@ static func _estimate_exchange(
 		view: AIVisibleMapView,
 		ctx: BattleContext
 ) -> Dictionary:
+	if attacker == null or attacker.troop_def == null:
+		return {"dmg_to_def": 0, "dmg_to_wall": 0, "retal_dmg": 0}
+	var orig_hex: Vector2i = attacker.hex
+	var orig_emb: bool = attacker.is_embarked
+	attacker.hex = origin_hex
+	attacker.is_embarked = BattleMapState.is_water_terrain(view.get_terrain(origin_hex)) and attacker.troop_def.domain != TroopDef.Domain.NAVAL
+
 	var atk_range: Vector2i = CombatResolver.calc_effective_attack_range(attacker, ctx.map_state, ctx.registry)
 	var atk_mid: float = 0.5 * float(atk_range.x + atk_range.y)
 	var dmg_to_def: int = 0
 	var dmg_to_wall: int = 0
 	var retal_dmg: int = 0
+	var target_hex: Vector2i = defender.hex if defender != null else (fac.hex if fac != null else origin_hex)
+	var sit: Dictionary = CombatResolver.calc_situational_damage_mult(attacker, defender, target_hex, ctx.map_state)
 
 	if defender != null and defender.is_alive() and defender.troop_def != null:
 		var def_eff: int = CombatResolver.calc_effective_defense(defender, ctx.map_state, ctx.registry)
 		var dmg_rate: int = CombatResolver.get_damage_rate(attacker.troop_def.attack_mode, defender.troop_def.defense_mode)
 		var has_wall: bool = fac != null and fac.has_active_wall()
+		var t_red: int = int(sit["terrain_red"]) if bool(sit["override_terrain_red"]) else BattleMapState.get_terrain_reduction_pct(view.get_terrain(defender.hex), defender.troop_def.domain)
 		var params: Dictionary = {
 			"is_counter": false, "eff_def": def_eff, "dmg_rate": dmg_rate,
 			"tac_mult": 1.20 if defender.combat_state.is_chaos() else 1.0,
-			"atk_roll": atk_mid, "terrain_red_pct": BattleMapState.get_terrain_reduction_pct(view.get_terrain(defender.hex), defender.troop_def.domain),
+			"atk_dmg_mult": float(sit["dmg_mult"]), "atk_roll": atk_mid, "terrain_red_pct": t_red,
 			"facility_red_pct": fac.facility_red_pct if fac != null else 0,
 			"has_active_wall": has_wall, "in_military_facility": fac != null and fac.is_military,
+			"vs_city_army": 0 if attacker.is_embarked else attacker.troop_def.vs_city_army,
 		}
 		dmg_to_def = CombatResolver.calc_damage_to_army(params)
 
 		var dist: int = HexMath.hex_distance(origin_hex, defender.hex)
+		var ambush_blocked: bool = attacker.troop_def.has_feature("ambush_forest") and view.get_terrain(origin_hex) == BattleMapState.TerrainType.FOREST
 		var can_counter: bool = (
-			dmg_to_def < defender.cur_hp
+			not ambush_blocked
+			and dmg_to_def < defender.cur_hp
 			and defender.combat_state.can_attack()
 			and defender.troop_def.counter_percent > 0
 			and not attacker.troop_def.has_feature("no_retaliation")
@@ -320,14 +333,20 @@ static func _estimate_exchange(
 			var ret_mid: float = 0.5 * float(ret_range.x + ret_range.y)
 			var atk_def: int = CombatResolver.calc_effective_defense(attacker, ctx.map_state, ctx.registry)
 			var ret_rate: int = CombatResolver.get_damage_rate(defender.troop_def.attack_mode, attacker.troop_def.defense_mode)
+			var c_sit: Dictionary = CombatResolver.calc_situational_damage_mult(defender, attacker, origin_hex, ctx.map_state)
+			var c_t_red: int = int(c_sit["terrain_red"]) if bool(c_sit["override_terrain_red"]) else BattleMapState.get_terrain_reduction_pct(view.get_terrain(origin_hex), attacker.troop_def.domain)
 			retal_dmg = CombatResolver.calc_damage_to_army({
 				"is_counter": true, "eff_def": atk_def, "dmg_rate": ret_rate,
+				"atk_dmg_mult": float(c_sit["dmg_mult"]),
 				"atk_roll": ret_mid, "counter_percent": defender.troop_def.counter_percent,
-				"terrain_red_pct": BattleMapState.get_terrain_reduction_pct(view.get_terrain(origin_hex), attacker.troop_def.domain),
+				"terrain_red_pct": c_t_red,
 			})
 	elif fac != null and fac.is_military and fac.has_active_wall():
 		dmg_to_wall = CombatResolver.calc_damage_to_building({
 			"building_def": fac.defense, "attack_mode": attacker.troop_def.attack_mode,
-			"atk_roll": atk_mid, "has_garrison": false,
+			"atk_dmg_mult": float(sit["dmg_mult"]), "atk_roll": atk_mid, "has_garrison": false,
+			"vs_city_wall": attacker.troop_def.vs_city_wall,
 		})
+	attacker.hex = orig_hex
+	attacker.is_embarked = orig_emb
 	return {"dmg_to_def": dmg_to_def, "dmg_to_wall": dmg_to_wall, "retal_dmg": retal_dmg}

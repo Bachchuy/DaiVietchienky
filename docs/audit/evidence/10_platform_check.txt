@@ -1,0 +1,7 @@
+﻿export_templates_dir_exists=True
+export_templates_subdirs=4.7.2.stable
+has_4_7_2_stable=True
+ANDROID_HOME_set=False
+ANDROID_SDK_ROOT_set=False
+JAVA_HOME_set=True
+editor_settings_keystore_configured=False

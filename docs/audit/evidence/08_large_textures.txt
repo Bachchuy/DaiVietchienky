@@ -1,0 +1,22 @@
+﻿=== LARGE TEXTURES (>=2048px or >1MB) ===
+Total image files checked: 81
+Large textures count: 1
+
+512x2072	24.5KB	assets_clean/daiviet/map/terrain_hex_atlas.png
+
+=== TOP 15 LARGEST BY FILE SIZE ===
+0x0	843.9KB	assets_placeholder/gc_rome/units/cavalry_elephant_sheet.webp
+0x0	703.2KB	assets_placeholder/gc_rome/units/cavalry_heavy_sheet.webp
+0x0	689.4KB	assets_placeholder/gc_rome/units/navy_heavy_ship_sheet.webp
+0x0	678.2KB	assets_placeholder/gc_rome/units/cavalry_archer_sheet.webp
+0x0	633.1KB	assets_placeholder/gc_rome/units/cavalry_light_sheet.webp
+0x0	584.9KB	assets_placeholder/gc_rome/units/navy_galley_sheet.webp
+0x0	568.6KB	assets_placeholder/gc_rome/terrain/terrain_atlas.webp
+1254x1254	534.1KB	assets_clean/gpt_bach_dang/source_ai/dv_mong_dong_source.png
+512x512	393.4KB	assets_clean/daiviet/portraits/le_phu_tran.png
+0x0	382.3KB	assets_placeholder/gc_rome/units/navy_light_boat_sheet.webp
+0x0	376.6KB	assets_placeholder/gc_rome/units/infantry_heavy_sheet.webp
+512x512	368.5KB	assets_clean/daiviet/portraits/tran_thai_tong.png
+0x0	310.9KB	assets_placeholder/gc_rome/units/infantry_swordsman_sheet.webp
+0x0	266.2KB	assets_placeholder/gc_rome/units/archer_crossbow_sheet.webp
+0x0	265.5KB	assets_placeholder/gc_rome/ui/ui_atlas_3.webp

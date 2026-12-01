@@ -4,9 +4,11 @@ extends Camera2D
 
 signal strategic_zoom_changed(is_strategic: bool)
 signal lod_changed(lod_tier: StringName, zoom_value: float)
+signal right_click_cancelled()
 
 const STRATEGIC_ZOOM_THRESHOLD: float = 0.65
 const HEX_PIXEL_RADIUS: float = 74.0
+const DRAG_THRESHOLD_PX: float = 6.0
 
 @export var min_zoom: float = 0.08
 @export var max_zoom: float = 1.45
@@ -25,6 +27,11 @@ var _world_bounds: Rect2 = Rect2(0, 0, 2048, 2048)
 var _has_bounds: bool = false
 var _is_dragging: bool = false
 var _drag_button: int = -1
+var _drag_moved: bool = false
+var _drag_accum_px: float = 0.0
+var _touches: Dictionary = {}
+var _prev_pinch_dist: float = 0.0
+var _focus_tween: Tween = null
 var _is_strategic: bool = false
 var _current_lod: StringName = &"near"
 var _trauma: float = 0.0
@@ -87,13 +94,20 @@ func set_zoom_immediate(z: float) -> void:
 	_sync_zoom_signals(_target_zoom)
 
 
-func focus_world_position(world_pos: Vector2, target_zoom: float = -1.0) -> void:
+func focus_world_position(world_pos: Vector2, target_zoom: float = -1.0, instant: bool = true) -> void:
+	if _focus_tween != null and _focus_tween.is_valid():
+		_focus_tween.kill()
 	_base_position = world_pos
 	if target_zoom > 0.0:
 		_target_zoom = clampf(target_zoom, _get_min_zoom(), max_zoom)
-		zoom = Vector2(_target_zoom, _target_zoom)
+		if instant:
+			zoom = Vector2(_target_zoom, _target_zoom)
 	_clamp_base_position()
-	position = _base_position
+	if instant or not is_inside_tree():
+		position = _base_position
+	else:
+		_focus_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		_focus_tween.tween_property(self, "position", _base_position, 0.24)
 	_sync_zoom_signals(zoom.x)
 
 
@@ -114,6 +128,10 @@ func set_camera_locked(locked: bool) -> void:
 	if camera_locked:
 		_is_dragging = false
 		_drag_button = -1
+		_drag_moved = false
+		_drag_accum_px = 0.0
+		_touches.clear()
+		_prev_pinch_dist = 0.0
 
 
 func add_trauma(amount: float) -> void:
@@ -138,25 +156,67 @@ static func compute_lod_for_zoom(zoom_val: float) -> StringName:
 func _unhandled_input(event: InputEvent) -> void:
 	if camera_locked:
 		return
+	var vp: Viewport = get_viewport()
 	if event is InputEventMouseButton:
 		var mb: InputEventMouseButton = event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
 			_zoom_at_cursor(_target_zoom * zoom_step, mb.position)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
 			_zoom_at_cursor(_target_zoom / zoom_step, mb.position)
-		elif mb.button_index == MOUSE_BUTTON_RIGHT:
-			_is_dragging = mb.pressed
-			_drag_button = MOUSE_BUTTON_RIGHT if mb.pressed else -1
-			var vp: Viewport = get_viewport()
+		elif mb.button_index == MOUSE_BUTTON_MIDDLE or mb.button_index == MOUSE_BUTTON_RIGHT:
+			if mb.pressed:
+				_is_dragging = true
+				_drag_button = mb.button_index
+				_drag_moved = false
+				_drag_accum_px = 0.0
+			else:
+				var was_rc_click: bool = (_drag_button == MOUSE_BUTTON_RIGHT and not _drag_moved)
+				_is_dragging = false
+				_drag_button = -1
+				_drag_moved = false
+				_drag_accum_px = 0.0
+				if was_rc_click:
+					right_click_cancelled.emit()
 			if vp != null:
 				vp.set_input_as_handled()
 	elif event is InputEventMouseMotion and _is_dragging:
 		var mm: InputEventMouseMotion = event as InputEventMouseMotion
-		_base_position -= mm.relative / maxf(zoom.x, 0.01)
-		_clamp_base_position()
-		var vp_m: Viewport = get_viewport()
-		if vp_m != null:
-			vp_m.set_input_as_handled()
+		_drag_accum_px += mm.relative.length()
+		if _drag_button != MOUSE_BUTTON_RIGHT or _drag_accum_px >= DRAG_THRESHOLD_PX:
+			_drag_moved = true
+			_base_position -= mm.relative / maxf(zoom.x, 0.01)
+			_clamp_base_position()
+		if vp != null:
+			vp.set_input_as_handled()
+	elif event is InputEventScreenTouch:
+		var st: InputEventScreenTouch = event as InputEventScreenTouch
+		if st.pressed:
+			_touches[st.index] = st.position
+		else:
+			_touches.erase(st.index)
+		if _touches.size() == 2:
+			var pts: Array = _touches.values()
+			_prev_pinch_dist = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
+		else:
+			_prev_pinch_dist = 0.0
+	elif event is InputEventScreenDrag:
+		var sd: InputEventScreenDrag = event as InputEventScreenDrag
+		_touches[sd.index] = sd.position
+		if _touches.size() >= 2:
+			var pts2: Array = _touches.values()
+			var p0: Vector2 = pts2[0] as Vector2
+			var p1: Vector2 = pts2[1] as Vector2
+			var dist: float = p0.distance_to(p1)
+			if _prev_pinch_dist > 10.0 and dist > 10.0:
+				_zoom_at_cursor(_target_zoom * (dist / _prev_pinch_dist), (p0 + p1) * 0.5)
+			_prev_pinch_dist = dist
+			if vp != null:
+				vp.set_input_as_handled()
+		elif _touches.size() == 1 and sd.relative.length() >= 1.5:
+			_base_position -= sd.relative / maxf(zoom.x, 0.01)
+			_clamp_base_position()
+			if vp != null:
+				vp.set_input_as_handled()
 
 
 func _zoom_at_cursor(new_zoom: float, screen_pos: Vector2) -> void:

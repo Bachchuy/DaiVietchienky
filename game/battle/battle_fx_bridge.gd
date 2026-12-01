@@ -53,15 +53,11 @@ func _on_faction_turn_started(_round: int, _fid: int, is_player: bool) -> void:
 		audio_mgr.set_bgm_state(&"calm" if is_player else &"combat")
 
 
-func _on_march_undone(res: Dictionary) -> void:
+func _on_march_undone(_res: Dictionary) -> void:
 	if unit_layer == null or session == null or map_view == null:
 		return
 	var ctx: BattleContext = session.get_context()
-	for uv: UnitView in unit_layer._unit_views.values():
-		if is_instance_valid(uv) and uv.is_moving():
-			var u: BattleUnit = ctx.get_unit(uv.bound_unit_id)
-			var snap_pt: Vector2 = map_view.axial_to_pixel(u.hex) if u != null else Vector2.INF
-			uv.stop_move_tween(snap_pt)
+	unit_layer.stop_all_move_tweens(ctx, map_view)
 	unit_layer.sync_all_units(ctx, map_view, session.get_player_faction_id())
 
 
@@ -88,20 +84,29 @@ func _on_command_executed(cmd_type: StringName, res: Dictionary) -> void:
 			if bool(res.get("captured_facility", false)):
 				juice.spawn_floating_text(pos, "CHIẾM ĐỒN!", Color(1.0, 0.9, 0.35, 1.0))
 		if audio_mgr != null:
-			audio_mgr.play_battle_sfx(&"capture" if bool(res.get("captured_facility", false)) else &"march_infantry", pos)
+			var move_u: BattleUnit = ctx.get_unit(uid)
+			if bool(res.get("captured_facility", false)):
+				audio_mgr.play_battle_sfx(&"capture", pos)
+			elif move_u != null and move_u.troop_def != null and move_u.troop_def.move_sound != null:
+				audio_mgr.play_stream_at(move_u.troop_def.move_sound, pos)
+			else:
+				audio_mgr.play_battle_sfx(_move_sfx_key(move_u), pos)
 		if bool(res.get("captured_facility", false)):
 			map_view.refresh_facilities(ctx.map_state)
 
 	elif cmd_type == &"attack":
 		var atk_id: int = int(res.get("attacker_id", 0))
+		var def_id: int = int(res.get("defender_id", 0))
 		var atk_uv: UnitView = unit_layer.get_unit_view(atk_id) if unit_layer != null else null
 		if atk_uv != null and atk_uv.is_moving():
 			var atk_u: BattleUnit = ctx.get_unit(atk_id)
 			var snap_pt: Vector2 = map_view.axial_to_pixel(atk_u.hex) if atk_u != null else Vector2.INF
 			atk_uv.stop_move_tween(snap_pt)
+		var dying_def_uv: UnitView = unit_layer.detach_dying_view(def_id) if (unit_layer != null and bool(res.get("defender_killed", false))) else null
+		var dying_atk_uv: UnitView = unit_layer.detach_dying_view(atk_id) if (unit_layer != null and bool(res.get("attacker_killed", false))) else null
 		if unit_layer != null:
 			unit_layer.sync_all_units(ctx, map_view, session.get_player_faction_id())
-		_handle_attack_fx(res)
+		_handle_attack_fx(res, dying_atk_uv, dying_def_uv)
 
 	elif cmd_type == &"cast_skill":
 		if unit_layer != null:
@@ -138,15 +143,16 @@ func _on_command_executed(cmd_type: StringName, res: Dictionary) -> void:
 			unit_layer.sync_all_units(ctx, map_view, session.get_player_faction_id())
 
 
-func _handle_attack_fx(res: Dictionary) -> void:
+func _handle_attack_fx(res: Dictionary, dying_atk_uv: UnitView = null, dying_def_uv: UnitView = null) -> void:
 	var dmg_def: int = int(res.get("damage_to_defender", 0))
 	var b_dmg: int = int(res.get("building_damage", 0))
 	var is_crit: bool = bool(res.get("is_crit", false))
 	var def_id: int = int(res.get("defender_id", 0))
 	var atk_id: int = int(res.get("attacker_id", 0))
-	var atk_uv: UnitView = unit_layer.get_unit_view(atk_id) if unit_layer != null else null
-	var def_uv: UnitView = unit_layer.get_unit_view(def_id) if unit_layer != null else null
-	var target_pos: Vector2 = def_uv.position if def_uv != null else (atk_uv.position if atk_uv != null else Vector2.ZERO)
+	var atk_uv: UnitView = dying_atk_uv if dying_atk_uv != null else (unit_layer.get_unit_view(atk_id) if unit_layer != null else null)
+	var def_uv: UnitView = dying_def_uv if dying_def_uv != null else (unit_layer.get_unit_view(def_id) if unit_layer != null else null)
+	var target_hex_v: Variant = res.get("target_hex", null)
+	var target_pos: Vector2 = map_view.axial_to_pixel(target_hex_v as Vector2i) if (map_view != null and target_hex_v is Vector2i) else (def_uv.position if def_uv != null else (atk_uv.position if atk_uv != null else Vector2.ZERO))
 
 	if atk_uv != null:
 		atk_uv.play_unit_anim(&"attack")
@@ -181,21 +187,32 @@ func _handle_attack_fx(res: Dictionary) -> void:
 				audio_mgr.play_battle_sfx(&"level_up", atk_uv.position)
 
 	if audio_mgr != null:
-		audio_mgr.play_battle_sfx(&"attack_sword", target_pos)
+		var atk_u_sfx: BattleUnit = session.get_context().get_unit(atk_id) if (session != null and session.get_context() != null) else null
+		if atk_u_sfx != null and atk_u_sfx.troop_def != null and atk_u_sfx.troop_def.attack_sound != null:
+			audio_mgr.play_stream_at(atk_u_sfx.troop_def.attack_sound, target_pos)
+		else:
+			audio_mgr.play_battle_sfx(_attack_sfx_key(atk_u_sfx), target_pos)
+
+	if dying_def_uv != null:
+		dying_def_uv.play_death_and_free()
 
 	var counter_dmg: int = int(res.get("counter_damage", 0))
 	if bool(res.get("retaliated", false)) and counter_dmg > 0 and is_inside_tree():
 		var atk_pos: Vector2 = atk_uv.position if atk_uv != null else target_pos
 		var tw: Tween = create_tween()
 		tw.tween_interval(0.18)
-		tw.tween_callback(_play_retaliation_fx.bind(atk_id, def_id, counter_dmg, atk_pos))
+		tw.tween_callback(_play_retaliation_fx.bind(atk_id, def_id, counter_dmg, atk_pos, dying_atk_uv))
+	elif dying_atk_uv != null:
+		dying_atk_uv.play_death_and_free()
 
 
-func _play_retaliation_fx(atk_id: int, def_id: int, counter_dmg: int, fallback_pos: Vector2) -> void:
+func _play_retaliation_fx(atk_id: int, def_id: int, counter_dmg: int, fallback_pos: Vector2, dying_atk_uv: UnitView = null) -> void:
 	if not is_inside_tree() or unit_layer == null:
+		if dying_atk_uv != null and is_instance_valid(dying_atk_uv):
+			dying_atk_uv.queue_free()
 		return
 	var def_uv: UnitView = unit_layer.get_unit_view(def_id)
-	var atk_uv: UnitView = unit_layer.get_unit_view(atk_id)
+	var atk_uv: UnitView = dying_atk_uv if (dying_atk_uv != null and is_instance_valid(dying_atk_uv)) else unit_layer.get_unit_view(atk_id)
 	var atk_pos: Vector2 = atk_uv.position if atk_uv != null else fallback_pos
 	if def_uv != null:
 		def_uv.play_unit_anim(&"attack")
@@ -206,7 +223,34 @@ func _play_retaliation_fx(atk_id: int, def_id: int, counter_dmg: int, fallback_p
 			juice.emit_particles(&"metal_sparks", atk_uv.position)
 			juice.spawn_floating_text(atk_uv.position + Vector2(0.0, -14.0), "-%d Phản" % counter_dmg, Color(1.0, 0.48, 0.24, 1.0))
 	if audio_mgr != null:
-		audio_mgr.play_battle_sfx(&"attack_sword", atk_pos)
+		var def_u_sfx: BattleUnit = session.get_context().get_unit(def_id) if (session != null and session.get_context() != null) else null
+		if def_u_sfx != null and def_u_sfx.troop_def != null and def_u_sfx.troop_def.attack_sound != null:
+			audio_mgr.play_stream_at(def_u_sfx.troop_def.attack_sound, atk_pos)
+		else:
+			audio_mgr.play_battle_sfx(_attack_sfx_key(def_u_sfx), atk_pos)
+	if dying_atk_uv != null and is_instance_valid(dying_atk_uv):
+		dying_atk_uv.play_death_and_free()
+
+
+func _attack_sfx_key(u: BattleUnit) -> StringName:
+	if u == null or u.troop_def == null:
+		return &"attack_sword"
+	if u.is_embarked or u.troop_def.domain == TroopDef.Domain.NAVAL:
+		return &"attack_naval"
+	match u.troop_def.command_branch:
+		TroopDef.CommandBranch.ARCHERY: return &"attack_bow"
+		TroopDef.CommandBranch.SIEGE: return &"attack_siege"
+		_: return &"attack_spear"
+
+
+func _move_sfx_key(u: BattleUnit) -> StringName:
+	if u == null or u.troop_def == null:
+		return &"march_infantry"
+	if u.is_embarked or u.troop_def.domain == TroopDef.Domain.NAVAL:
+		return &"march_naval"
+	if u.troop_def.command_branch == TroopDef.CommandBranch.CAVALRY:
+		return &"march_cavalry"
+	return &"march_infantry"
 
 
 func _on_scenario_action(act: Dictionary) -> void:

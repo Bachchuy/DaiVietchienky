@@ -16,12 +16,16 @@ const SFX_VICTORY_PATH := "res://assets_placeholder/gc_rome/audio/sfx_victory.wa
 const SFX_DEFEAT_PATH := "res://assets_placeholder/gc_rome/audio/sfx_defeat.wav"
 const SFX_INF_MOVE_PATH := "res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav"
 const SFX_CAV_MOVE_PATH := "res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav"
+const SFX_NAVAL_MOVE_PATH := "res://assets_placeholder/gc_rome/audio/sfx_naval_move.wav"
+const SFX_SHIP_HIT_PATH := "res://assets_placeholder/gc_rome/audio/sfx_ship_hit.wav"
+const GLOBAL_STINGER_KEYS: Array[StringName] = [&"victory", &"defeat", &"cast_skill", &"horn", &"level_up", &"morale_up"]
 
 @export var stage_year: int = 1258
 @export var auto_start_bgm: bool = true
 
 var bgm_player: AudioStreamPlayer = null
 var sfx_poly_player: AudioStreamPlayer2D = null
+var stinger_player: AudioStreamPlayer = null
 var interactive_bgm: AudioStreamInteractive = null
 var polyphonic_sfx: AudioStreamPolyphonic = null
 var current_bgm_clip: StringName = &"calm"
@@ -86,6 +90,12 @@ func _setup_polyphonic_sfx() -> void:
 	polyphonic_sfx.polyphony = 24
 	sfx_poly_player.stream = polyphonic_sfx
 	add_child(sfx_poly_player)
+	if stinger_player == null:
+		stinger_player = AudioStreamPlayer.new()
+		stinger_player.name = "GlobalStingerPlayer"
+		stinger_player.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
+		stinger_player.volume_db = -2.0
+		add_child(stinger_player)
 
 
 func set_bgm_state(state_name: StringName) -> void:
@@ -112,6 +122,26 @@ func play_battle_sfx(event_key: StringName, world_pos: Vector2 = Vector2.ZERO) -
 		return false
 	if AudioServer.get_driver_name() == "Dummy":
 		return true
+	if GLOBAL_STINGER_KEYS.has(event_key) and stinger_player != null:
+		stinger_player.stream = stream
+		stinger_player.play()
+		return true
+	sfx_poly_player.position = world_pos
+	if not sfx_poly_player.playing:
+		sfx_poly_player.play()
+	var pb: AudioStreamPlayback = sfx_poly_player.get_stream_playback()
+	if pb is AudioStreamPlaybackPolyphonic:
+		var sid: int = (pb as AudioStreamPlaybackPolyphonic).play_stream(stream, 0.0, -3.0, 1.0)
+		_active_sfx_ids.append(sid)
+		return true
+	return false
+
+
+func play_stream_at(stream: AudioStream, world_pos: Vector2 = Vector2.ZERO) -> bool:
+	if stream == null or sfx_poly_player == null:
+		return false
+	if AudioServer.get_driver_name() == "Dummy":
+		return true
 	sfx_poly_player.position = world_pos
 	if not sfx_poly_player.playing:
 		sfx_poly_player.play()
@@ -130,8 +160,10 @@ func _resolve_sfx_stream(event_key: StringName) -> AudioStream:
 		&"attack_sword": path = SFX_MELEE_SWORD_PATH
 		&"attack_bow": path = SFX_RANGED_BOW_PATH
 		&"attack_siege": path = SFX_SIEGE_PATH
+		&"attack_naval": path = SFX_SHIP_HIT_PATH
 		&"march_infantry": path = SFX_INF_MOVE_PATH
 		&"march_cavalry": path = SFX_CAV_MOVE_PATH
+		&"march_naval": path = SFX_NAVAL_MOVE_PATH
 		&"horn", &"cast_skill": path = SFX_HORN_PATH
 		&"occupy", &"capture": path = SFX_OCCUPY_PATH
 		&"level_up": path = SFX_LEVEL_UP_PATH

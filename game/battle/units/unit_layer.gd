@@ -66,6 +66,22 @@ func get_unit_view(unit_id: int) -> UnitView:
 	return _unit_views.get(unit_id, null) as UnitView
 
 
+func detach_dying_view(unit_id: int) -> UnitView:
+	var uv: UnitView = _unit_views.get(unit_id, null) as UnitView
+	if uv != null:
+		_unit_views.erase(unit_id)
+	return uv if is_instance_valid(uv) else null
+
+
+func stop_all_move_tweens(ctx: BattleContext, map_view: BattleMapView) -> void:
+	for uv_var: Variant in _unit_views.values():
+		var uv: UnitView = uv_var as UnitView
+		if is_instance_valid(uv) and uv.is_moving():
+			var u: BattleUnit = ctx.get_unit(uv.bound_unit_id) if ctx != null else null
+			var snap_pt: Vector2 = map_view.axial_to_pixel(u.hex) if (u != null and map_view != null) else Vector2.INF
+			uv.stop_move_tween(snap_pt)
+
+
 func get_visible_unit_count() -> int:
 	var count: int = 0
 	for uv_var: Variant in _unit_views.values():

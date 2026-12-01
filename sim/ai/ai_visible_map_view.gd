@@ -57,7 +57,11 @@ func get_terrain(hex: Vector2i) -> int:
 
 
 func get_facility_at(hex: Vector2i) -> BattleMapState.FacilityInstance:
-	return _facilities_by_hex.get(hex, null) as BattleMapState.FacilityInstance
+	var fac: BattleMapState.FacilityInstance = _facilities_by_hex.get(hex, null) as BattleMapState.FacilityInstance
+	if fac != null and _ctx != null and _ctx.map_state.enable_fog and not fac.is_objective:
+		if _ctx.map_state.get_fog_state(faction_id, hex) == BattleMapState.FogState.UNEXPLORED:
+			return null
+	return fac
 
 
 func get_visible_unit_at(hex: Vector2i) -> BattleUnit:
@@ -107,7 +111,9 @@ func get_reachable_hexes(unit: BattleUnit) -> Array[Vector2i]:
 	var p: BattleMapState.MapUnitPresence = _ctx.map_state.get_unit(unit.unit_id)
 	if p == null:
 		return out
-	var reach: Dictionary = _ctx.navigator.compute_reachable_hexes(_ctx.map_state, p, unit.current_mp, allies)
+	var friendly_stakes: Array[int] = [unit.faction_id]
+	friendly_stakes.append_array(allies)
+	var reach: Dictionary = _ctx.navigator.compute_reachable_hexes(_ctx.map_state, p, unit.current_mp, allies, friendly_stakes)
 	var raw_reach: Array[Vector2i] = reach.get("reachable", []) as Array[Vector2i]
 	for h: Vector2i in raw_reach:
 		# Do not intentionally plan a stop on an occupied visible unit hex.

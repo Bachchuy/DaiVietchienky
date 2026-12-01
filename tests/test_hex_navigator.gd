@@ -177,3 +177,41 @@ func test_high_mountain_ridge_forces_pass_detour_and_blocks_goal() -> void:
 
 	var bad_path: Array[Vector2i] = nav.find_strategic_path(map, u, blocked_hex)
 	assert_eq(bad_path.size(), 0, "Empty HIGH_MOUNTAIN goal must yield empty strategic path")
+
+
+func test_ambush_backtrack_skips_ally_strategic_impassable_and_double_march_blocked() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var inf: TroopDef = reg.get_troop(40101)
+	var map := BattleMapState.new()
+	map.init_empty(8, 3, BattleMapState.TerrainType.PLAINS, true)
+	map.set_terrain(HexMath.odd_r_to_axial(Vector2i(3, 1)), BattleMapState.TerrainType.SHALLOW_RIVER)
+	map.set_terrain(HexMath.odd_r_to_axial(Vector2i(5, 1)), BattleMapState.TerrainType.HIGH_MOUNTAIN)
+	var nav := HexGridNavigator.new()
+	nav.sync_graph(map)
+
+	var mover := _make_unit(1, 1, Vector2i(1, 1), inf)
+	var ally := _make_unit(2, 1, Vector2i(2, 1), inf)
+	var ally_river := _make_unit(3, 1, Vector2i(3, 1), inf)
+	var mtn_unit := _make_unit(4, 2, Vector2i(5, 1), inf)
+	map.register_unit(mover)
+	map.register_unit(ally)
+	map.register_unit(ally_river)
+	map.register_unit(mtn_unit)
+	map.recompute_fog(1)
+
+	var planned: Array[Vector2i] = [mover.hex, ally.hex, ally_river.hex]
+	var res: Dictionary = nav.resolve_march_path(map, mover, planned, 8)
+	assert_eq(res["final_hex"] as Vector2i, mover.hex, "GPL-08: Stop-hex backtrack must skip all ally-occupied hexes")
+
+	var mtn_path: Array[Vector2i] = nav.find_strategic_path(map, mover, mtn_unit.hex)
+	assert_eq(mtn_path.size(), 0, "GPL-05: Strategic path must never target an IMPASSABLE hex")
+
+	var ctrl := BattleGameController.new()
+	ctrl.start_battle(reg.get_stage(10101), reg, 88)
+	var u105: BattleUnit = ctrl.ctx.get_unit(105)
+	var first_dest: Vector2i = HexMath.odd_r_to_axial(Vector2i(4, 4))
+	ctrl.ctx.map_state.set_terrain(first_dest, BattleMapState.TerrainType.PLAINS)
+	var r1: Dictionary = ctrl.submit_command(BattleCommands.MarchCommand.new(1, 105, first_dest))
+	if bool(r1.get("ok", false)) and u105.current_mp > 0:
+		var r2: Dictionary = ctrl.submit_command(BattleCommands.MarchCommand.new(1, 105, u105.hex + Vector2i(1, 0)))
+		assert_false(bool(r2.get("ok", false)), "Second MarchCommand in same turn must be rejected when has_moved")

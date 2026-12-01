@@ -31,3 +31,7 @@ __pycache__/
 *.pyc
 tools/_cache/
 tools/_build_vnciv_map_manifest.json
+
+# Local Repomix cache/output
+.repomix/
+repomix-output.xml

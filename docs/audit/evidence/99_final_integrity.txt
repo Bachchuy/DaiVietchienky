@@ -1,0 +1,14 @@
+﻿=== FINAL INTEGRITY VERIFICATION ===
+Timestamp: 2026-12-01T15:46:15.4381890+07:00
+Baseline count: 789
+Current tracked count: 789 (regular files=788, gitlink_dirs=1)
+Hash differences count: 0
+git diff --name-only count: 0
+git diff --cached --name-only count: 0
+
+--- HASH DIFFS ---
+
+--- GIT STATUS PORCELAIN ---
+?? .repomix/
+?? docs/audit/
+?? repomix-output.xml

@@ -7,6 +7,25 @@ signal replenish_done()
 
 const ROMAN_LEVELS: Array[String] = ["0", "I", "II", "III"]
 const EMBL_DV := "res://assets_clean/emblems/dai_viet_emblem.png"
+const DISTRICT_ICON_PATHS: Dictionary = {
+	&"commercial": "res://assets_placeholder/gc_rome/facilities/facility_market.tres",
+	&"library": "res://assets_placeholder/gc_rome/facilities/facility_academy.tres",
+	&"mint": "res://assets_placeholder/gc_rome/facilities/city_tier_3.tres",
+	&"industrial": "res://assets_placeholder/gc_rome/facilities/facility_mine.tres",
+	&"quarry": "res://assets_placeholder/gc_rome/facilities/city_tier_2.tres",
+	&"arena": "res://assets_placeholder/gc_rome/facilities/city_landmark.tres",
+	&"military_camp": "res://assets_placeholder/gc_rome/facilities/camp_east_asian.tres",
+	&"stables": "res://assets_placeholder/gc_rome/facilities/camp_nomad.tres",
+	&"archery_range": "res://assets_placeholder/gc_rome/facilities/fort_tier_2.tres",
+	&"residential": "res://assets_placeholder/gc_rome/facilities/facility_farm.tres",
+	&"tax_hall": "res://assets_placeholder/gc_rome/facilities/city_tier_4.tres",
+	&"granary": "res://assets_placeholder/gc_rome/facilities/city_tier_1.tres",
+	&"defense_area": "res://assets_placeholder/gc_rome/facilities/fort_tier_1.tres",
+	&"citadel": "res://assets_placeholder/gc_rome/facilities/fort_tier_3.tres",
+	&"temple": "res://assets_placeholder/gc_rome/facilities/city_landmark.tres",
+}
+
+var _icon_cache: Dictionary = {}
 
 var _ctx: BattleContext = null
 var _session: BattleSession = null
@@ -80,7 +99,7 @@ func refresh() -> void:
 	_lvl_badge.modulate = Color(0.55, 0.96, 0.42, 1.0) if lvl > 0 else Color(0.75, 0.75, 0.78, 1.0)
 	_dist_name_lbl.text = str(d["name"])
 	_dist_desc_lbl.text = str(d["desc"])
-	_dist_tex.texture = ResourceLoader.load(str(d["tex"])) as Texture2D if ResourceLoader.exists(str(d["tex"])) else null
+	_dist_tex.texture = _load_district_icon(d.get("id", &"") as StringName)
 
 	var next_lvl: int = mini(BattleEconomy.MAX_DISTRICT_LEVEL, maxi(1, lvl + (0 if lvl >= BattleEconomy.MAX_DISTRICT_LEVEL else 1)))
 	var b_txt: String = str(d["bonus_text"])
@@ -101,11 +120,20 @@ func refresh() -> void:
 	_sync_selection_and_action(player_fid, lvl, sl)
 
 
+func _load_district_icon(item_id: StringName) -> Texture2D:
+	if _icon_cache.has(item_id):
+		return _icon_cache[item_id] as Texture2D
+	var p: String = str(DISTRICT_ICON_PATHS.get(item_id, ""))
+	var tex: Texture2D = ResourceLoader.load(p) as Texture2D if (not p.is_empty() and ResourceLoader.exists(p)) else null
+	_icon_cache[item_id] = tex
+	return tex
+
+
 func _sync_sub_card(sub: Dictionary, is_built: bool, n_lbl: Label, d_lbl: Label, tex_rect: TextureRect) -> void:
 	n_lbl.text = "%s%s" % [str(sub["name"]), "  [ĐÃ XÂY]" if is_built else ""]
 	n_lbl.add_theme_color_override("font_color", Color(0.46, 0.96, 0.45, 1.0) if is_built else Color(1.0, 0.90, 0.56, 1.0))
 	d_lbl.text = str(sub["desc"])
-	tex_rect.texture = ResourceLoader.load(str(sub["tex"])) as Texture2D if ResourceLoader.exists(str(sub["tex"])) else null
+	tex_rect.texture = _load_district_icon(sub.get("id", &"") as StringName)
 	tex_rect.modulate = Color(1.0, 1.0, 1.0, 0.95) if is_built else Color(0.45, 0.44, 0.42, 0.88)
 
 
