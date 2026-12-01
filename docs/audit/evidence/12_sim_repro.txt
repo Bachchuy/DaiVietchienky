@@ -1,0 +1,5 @@
+=== SIM BUG REPRODUCTION REPORT ===
+[REPRO-A] ambushed=false is_vis_before=true h1=(0, 7) u102_hex=(0, 7) final_hex=(1, 7) stacked_on_ally=false
+[REPRO-A2] submit_ok=false u101_hex=(-1, 7) u102_hex=(0, 7) same_hex=false map_unit_at_h1_id=102
+[REPRO-B] red_plains=0 red_swamp=-10 red_shallow=-10 red_staked=-15 | dmg_plains=90 dmg_swamp=100 dmg_shallow=100 dmg_staked=104 | all_equal=false
+[REPRO-C] spawned_id=209 round=2 active_fid=1 current_mp=6 has_moved=false has_acted=false

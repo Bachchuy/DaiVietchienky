@@ -49,6 +49,7 @@ func test_stage_10101_round4_forest_ambush_and_save_no_retrigger() -> void:
 	assert_true(u106.hex != target_ax)
 	assert_true(HexMath.hex_distance(target_ax, u106.hex) <= 6, "Spawn hex must be within ring 6")
 	assert_eq(u106.combat_state.morale, UnitCombatState.MoraleLevel.HIGH, "Le Phu Tran ambush unit 106 must surge to HIGH morale")
+	assert_gt(u106.current_mp, 0, "GPL-02: Spawned Round 4 unit u106 must receive turn MP > 0")
 	assert_eq(ctrl.ctx.get_unit(108).combat_state.morale, UnitCombatState.MoraleLevel.HIGH, "Nearby east wing unit 108 must surge to HIGH morale")
 
 	# Verify AreaEffect hit enemy morale and BOTH PlayDialogue (1009 & 9004) + CameraFocus outputs were emitted
@@ -218,3 +219,25 @@ func test_four_defeat_causes() -> void:
 	assert_true(c4.ctx.is_battle_over)
 	assert_eq(c4.ctx.result_reason, "max_rounds_reached")
 	assert_eq(c4.ctx.achieved_stars, 0)
+
+
+func test_after_action_event_locks_march_undo() -> void:
+	var pair: Array = _load_10101()
+	var reg: DataRegistry = pair[0] as DataRegistry
+	var stage: StageDef = (pair[1] as StageDef).duplicate() as StageDef
+	var evt := ScenarioEventDef.new()
+	evt.event_id = &"evt_lock_undo"
+	evt.trigger_round = 1
+	evt.trigger_phase = &"AfterAction"
+	evt.once = true
+	evt.conditions = ["round>=1"]
+	evt.actions = [{"type": "AlterTerrain", "hex": Vector2i(1, 1), "terrain": BattleMapState.TerrainType.PLAINS}]
+	stage.scripted_events = [evt]
+	var ctrl := BattleGameController.new()
+	ctrl.start_battle(stage, reg, 17)
+	var u105: BattleUnit = ctrl.ctx.get_unit(105)
+	var step_hex: Vector2i = u105.hex + Vector2i(1, 0)
+	ctrl.ctx.map_state.set_terrain(step_hex, BattleMapState.TerrainType.PLAINS)
+	var res: Dictionary = ctrl.submit_command(BattleCommands.MarchCommand.new(1, 105, step_hex))
+	assert_true(bool(res.get("ok", false)))
+	assert_false(ctrl.can_undo_last_march(), "GPL-06: AfterAction event firing must lock march undo")

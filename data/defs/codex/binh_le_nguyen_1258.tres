@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="CodexEntryDef" format=3]
 
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_01.webp" id="1_kkhp4"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/portraits/tran_thai_tong.png" id="1_kkhp4"]
 [ext_resource type="Script" path="res://data/defs/codex_entry_def.gd" id="2_aanwg"]
 
 [resource]

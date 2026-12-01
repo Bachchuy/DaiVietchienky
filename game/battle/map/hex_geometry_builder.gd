@@ -185,12 +185,12 @@ static func build_territory_borders(
 				continue
 			var center: Vector2 = center_fn.call(c, r) as Vector2
 			var corners: PackedVector2Array = get_hex_corners(center, tile_size)
-			for d: int in range(3):
+			for d: int in range(6):
 				var nb: Vector2i = get_neighbor_odd_r(c, r, d)
 				var nb_reg: int = 0
 				if nb.x >= 0 and nb.x < cols and nb.y >= 0 and nb.y < rows:
 					nb_reg = int(region_fn.call(nb.x, nb.y))
-				if nb_reg != reg:
+				if nb_reg != reg and (nb_reg <= 1 or d < 3):
 					segments.append([corners[d], corners[(d + 1) % 6]])
 
 	var chains: Array[Dictionary] = chain_segments(segments)

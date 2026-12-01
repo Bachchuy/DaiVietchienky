@@ -20,6 +20,7 @@ float fbm(vec2 p) {
 }
 void fragment() {
 	float raw = texture(TEXTURE, UV).a;
+	if (raw <= 0.001) { discard; }
 	float wisp = fbm(world_pos / 110.0);
 	float mist = fbm(world_pos / 48.0 + vec2(5.2, 11.7));
 	float shifted = clamp(raw + (wisp - 0.5) * 0.22 + (mist - 0.5) * 0.08, 0.0, 1.0);

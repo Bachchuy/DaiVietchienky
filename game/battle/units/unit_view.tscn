@@ -14,7 +14,7 @@ shader_parameter/flash_modifier = 0.0
 shader_parameter/flash_color = Color(1, 1, 1, 1)
 
 [node name="UnitView" type="Node2D"]
-z_index = 36
+z_index = 0
 script = ExtResource("1_uview")
 
 [node name="VisualPivot" type="Node2D" parent="."]

@@ -1,16 +1,17 @@
 # Đại Việt Chiến Kỳ (Dai Viet Chronicles)
 
-Dự án game chiến thuật theo lượt quân sự lịch sử Việt Nam (**Turn-Based Hex Wargame**), tái hiện các chiến dịch tiêu biểu từ thời dựng nước & Bắc thuộc đến thế kỷ XVIII (khởi đầu với Vertical Slice **Slice-01: Đại Chiến Bạch Đằng 1288**).
+Dự án game chiến thuật theo lượt quân sự lịch sử Việt Nam (**Turn-Based Hex Wargame**), tái hiện các chiến dịch tiêu biểu xuyên suốt lịch sử Việt Nam (khởi đầu với Vertical Slice **Slice-01: Bình Lệ Nguyên 1258 — `stage_id: 10101`**, mở rộng sang Chương III Đại Chiến Bạch Đằng 1288).
 
 ---
 
 ## Công Nghệ & Nền Tảng Mục Tiêu
 
-- **Engine:** Godot 4.7
-- **Ngôn ngữ:** Thuần GDScript 2.0 (Static Typing)
+- **Engine:** Godot 4.7.2
+- **Ngôn ngữ:** Thuần GDScript 2.0 (Static Typing, trần `<= 400` dòng/script)
 - **Renderer:** `gl_compatibility` (GL Compatibility)
 - **Nền tảng phát hành mục tiêu:** Web (HTML5 / WebAssembly) & Android (phát triển và kiểm thử trên Windows Desktop)
 - **Hiệu năng mục tiêu:** 60 FPS ổn định
+- **Kiểm thử nhanh (headless):** `.\godot.cmd --headless --script res://tests/run_tests.gd` (xem thêm `AGENTS.md` cho `--suite=`, `--assets`, `--stress`)
 
 ---
 
@@ -18,16 +19,17 @@ Dự án game chiến thuật theo lượt quân sự lịch sử Việt Nam (**
 
 ```text
 VietNamHistoryStrategy/
-├── project.godot                              # Cấu hình dự án Godot 4.7 (GL Compatibility)
-├── AGENTS.md                                  # Quy chuẩn kỹ thuật & quy trình kiểm chứng cho AI/Developer
-├── README.md                                  # Tổng quan dự án & hướng dẫn sử dụng kho tài liệu
-├── .agents/                                   # Cấu hình MCP và bộ Skills hỗ trợ phát triển Godot
-├── Assets/                                    # Kho tài nguyên tham chiếu/placeholder cục bộ (Audio, UI, Shaders, Effects)
-└── docs/                                      # Hệ thống tài liệu thiết kế (GDD v4.0)
-    ├── gdd/00_index.md                        # Bản đồ chỉ mục điều hướng 18 module GDD v4.0
-    ├── assets/ASSET_CATALOG.md                # Sổ tay kiểm kê tài nguyên & lộ trình thay thế bản quyền 100%
-    ├── archive/                               # Lưu trữ GDD v3.5 cũ (SUPERSEDED)
-    └── build_master_gdd.py                    # Script Python tổng hợp GDD v4.0 thành 1 tệp duy nhất
+├── project.godot                              # Cấu hình dự án Godot 4.7.2 (GL Compatibility)
+├── AGENTS.md                                  # Quy chuẩn kỹ thuật & bảng định tuyến --suite=
+├── README.md                                  # Tổng quan dự án & hướng dẫn chạy test
+├── data/                                      # Custom Resources (.tres) & DataRegistry
+├── sim/                                       # Pure RefCounted simulation (Combat, Hex, AI, Scenario, Economy, Save)
+├── game/                                      # BattleSession, BattleInputFSM, Map/Unit Presentation & Audio/FX
+├── ui/                                        # Theme, ModalFrame, BattleHUD, CampaignScreen
+├── assets_placeholder/gc_rome/                # Asset tạm (Pha 0–4), giữ lại để thay thế dần ở Pha 5–6
+├── assets_clean/                              # Shader & asset Đại Việt sạch (Pha 5+)
+├── tests/                                     # Bộ kiểm thử GdTestCase (fast suite + --assets + --stress)
+└── docs/                                      # GDD v4.0, báo cáo kiểm toán (docs/audit/) & tools
 ```
 
 ---

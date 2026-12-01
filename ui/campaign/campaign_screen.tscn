@@ -103,7 +103,7 @@ offset_top = 268.0
 offset_right = 660.0
 offset_bottom = 316.0
 disabled = true
-text = "🔒 02 · Đông Bộ Đầu (Sắp mở)"
+text = "🔒 02 · Phù Lỗ (Sắp mở)"
 
 [node name="ChapterSidebar" type="PanelContainer" parent="HudLayer"]
 anchors_preset = 11

@@ -14,6 +14,9 @@ var _faction_id: int = 0
 var _ready_unit_ids: Array[int] = []
 var _pending_commands: Array[Dictionary] = []
 var _turn_finished: bool = true
+var _cached_view: AIVisibleMapView = null
+var _cached_director: ScenarioDirector = null
+var _view_dirty: bool = true
 
 
 func begin_faction_turn(ctx: BattleContext, faction_id: int) -> void:
@@ -21,6 +24,9 @@ func begin_faction_turn(ctx: BattleContext, faction_id: int) -> void:
 	_ready_unit_ids.clear()
 	_pending_commands.clear()
 	_turn_finished = false
+	_cached_view = null
+	_cached_director = null
+	_view_dirty = true
 	if ctx == null:
 		_turn_finished = true
 		return
@@ -72,6 +78,8 @@ func execute_next_step(ctrl: BattleGameController) -> Dictionary:
 	var kind: StringName = item["action_kind"] as StringName
 	var focus_hex: Vector2i = item["focus_hex"] as Vector2i
 	var res: Dictionary = ctrl.submit_command(cmd)
+	if bool(res.get("ok", false)) and not (cmd is BattleCommands.WaitCommand):
+		_view_dirty = true
 
 	# If a march was intercepted by ambush or stopped early, drop any queued follow-up attack for that unit.
 	if cmd is BattleCommands.MarchCommand:
@@ -81,6 +89,10 @@ func execute_next_step(ctrl: BattleGameController) -> Dictionary:
 			stopped_short = true
 		if stopped_short:
 			_pending_commands.clear()
+			if bool(res.get("ok", false)):
+				var u: BattleUnit = ctrl.ctx.get_unit(march_cmd.unit_id)
+				if u != null and u.is_alive() and not u.has_acted and not _ready_unit_ids.has(march_cmd.unit_id):
+					_ready_unit_ids.push_front(march_cmd.unit_id)
 
 	var step_delay: float = get_delay_for_command(cmd, kind)
 	if cmd is BattleCommands.MarchCommand and not fast_ai:
@@ -118,10 +130,12 @@ func _enqueue_next_unit_plan(ctx: BattleContext) -> void:
 		var u: BattleUnit = ctx.get_unit(uid)
 		if u == null or not u.is_alive() or u.has_acted or u.faction_id != _faction_id:
 			continue
-		var view: AIVisibleMapView = AIVisibleMapView.build(ctx, _faction_id)
-		var director: ScenarioDirector = ScenarioDirector.build(ctx, view)
+		if _view_dirty or _cached_view == null or _cached_director == null:
+			_cached_view = AIVisibleMapView.build(ctx, _faction_id)
+			_cached_director = ScenarioDirector.build(ctx, _cached_view)
+			_view_dirty = false
 		var plan: Dictionary = AIUtilityScorer.choose_best_plan_for_unit(
-			u, ctx, view, director, difficulty, archetype_override
+			u, ctx, _cached_view, _cached_director, difficulty, archetype_override
 		)
 		u.last_ai_behavior = plan["behavior"] as StringName
 		var cmds: Array = plan.get("commands", []) as Array

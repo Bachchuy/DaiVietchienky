@@ -37,17 +37,28 @@ func test_battle_session_round_trip_matches_fingerprint_and_rng() -> void:
 	ctrl.submit_command(BattleCommands.MarchCommand.new(1, 105, HexMath.odd_r_to_axial(Vector2i(7, 5))))
 	ctrl.submit_command(BattleCommands.AttackCommand.new(1, 105, HexMath.odd_r_to_axial(Vector2i(8, 5))))
 	ctrl.submit_command(BattleCommands.EndTurnCommand.new(1))
-	# Force stack shrink & building damage for thorough serialization check
-	ctrl.ctx.get_unit(101).apply_damage(180)
+	# Force stack shrink, modifier parity fields, & building damage for thorough serialization check
+	var u101: BattleUnit = ctrl.ctx.get_unit(101)
+	u101.apply_damage(180)
+	u101.tech_attack = 4
+	u101.flat_attack = 3
+	u101.exp_mult = 1.25
 	ctrl.ctx.map_state.get_facility_by_id(&"fort_binh_le").apply_building_damage(45)
 
 	var expected_fp: String = ctrl.ctx.compute_state_fingerprint()
 	var mgr := BattleSaveManager.new(TEST_SAVE_DIR)
+	assert_false(BattleSaveManager.has_battle_save(TEST_SAVE_DIR))
 	assert_true(mgr.save_battle_session(ctrl.ctx), "Must save battle_session.json")
+	assert_true(BattleSaveManager.has_battle_save(TEST_SAVE_DIR))
 
 	var loaded_ctx := BattleContext.new()
 	assert_true(mgr.load_battle_session(loaded_ctx, reg), "Must load battle_session.json")
 	assert_eq(loaded_ctx.compute_state_fingerprint(), expected_fp, "Loaded BattleContext must match fingerprint 100%")
+	var loaded_u101: BattleUnit = loaded_ctx.get_unit(101)
+	assert_eq(loaded_u101.max_stacks, u101.max_stacks, "ARC-06: max_stacks must persist across save/load")
+	assert_eq(loaded_u101.tech_attack, 4, "ARC-06: tech_attack must persist across save/load")
+	assert_eq(loaded_u101.flat_attack, 3, "ARC-06: flat_attack must persist across save/load")
+	assert_true(is_equal_approx(loaded_u101.exp_mult, 1.25), "ARC-06: exp_mult must persist across save/load")
 
 	# Subsequent RNG draws must match bit-for-bit
 	for _i: int in range(5):

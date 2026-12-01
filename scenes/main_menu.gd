@@ -45,8 +45,7 @@ func _ready() -> void:
 func _refresh_continue_button() -> void:
 	if continue_button == null:
 		return
-	var has_save: bool = FileAccess.file_exists("user://saves/battle_session.json") or FileAccess.file_exists("user://saves/battle_session.json.bak")
-	continue_button.disabled = not has_save
+	continue_button.disabled = not BattleSaveManager.has_battle_save()
 
 
 func _build_settings_modal() -> void:

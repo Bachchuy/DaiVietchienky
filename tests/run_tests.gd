@@ -18,7 +18,16 @@ const SUITE_ALIASES: Dictionary = {
 	"ai": ["ai"],
 	"scenario": ["scenario"],
 	"economy": ["economy"],
+	"fsm": ["battle_ui_and_fx", "smoke"],
+	"session": ["battle_ui_and_fx", "smoke"],
+	"hud": ["battle_ui_and_fx", "smoke"],
 	"smoke": ["smoke"],
+	"camera": ["battle_ui_and_fx"],
+	"juice": ["battle_ui_and_fx"],
+	"map_view": ["battle_ui_and_fx"],
+	"unit_view": ["battle_ui_and_fx"],
+	"slice01": ["ai", "scenario", "smoke"],
+	"tran_campaign": ["battle_ui_and_fx", "smoke"],
 	"release_export": ["release_export", "asset_ip"],
 }
 

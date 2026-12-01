@@ -5,6 +5,10 @@ const PH := "res://assets_placeholder/gc_rome"
 
 
 func _initialize() -> void:
+	if not OS.get_cmdline_user_args().has("--force"):
+		push_warning("build_seed_data_tres.gd is legacy P1-T1 seed generator; data/*.tres is now Editor-First SSOT. Pass -- --force to overwrite.")
+		quit(0)
+		return
 	for dir_path: String in [
 		"res://data/defs/troops",
 		"res://data/defs/generals",

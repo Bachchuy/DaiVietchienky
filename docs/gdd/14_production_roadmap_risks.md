@@ -37,7 +37,7 @@ Sau khi dọn sạch mã nguồn v3.5 cũ trên `main`, toàn bộ dự án đư
 
 ## 14.3. Đặc tả Slice-01 (`10101`) & DoD `[D-17]`
 
-* **Slice-01 (`stage_id: 10101` — Bạch Đằng 1288):** `12×10` hex, `10` vòng, `enable_economy = false`, **`enable_fog = true`**, có Trại Vạn Kiếp (`Camp`) & Bến Hiệu Lệnh (`SignalDock (2, 8)` `Dock`). Đầu Vòng 4 chạy `MapPhase_TideFall` (`StakedWater`: `-35% MaxHP`, `MarchDisabled` 2 lượt, `CHAOS` 1 lượt + phục binh).
+* **Slice-01 (`stage_id: 10101` — Bình Lệ Nguyên 1258 theo `DEC-031`):** `16×12` hex, **`enable_fog = true`**, có Lũy Bình Lệ (`fort_binh_le`) & Trại Mông Cổ (`camp_mong_co`). Đầu Vòng 4 chạy phục binh rừng Bình Lệ (`evt_10101_forest_ambush`, Lê Phụ Trần `1009` tiếp viện + sĩ khí). *(Màn thủy chiến Bạch Đằng 1288 chuyển sang `10303` Chương 3).*
 * **Thắng:** Hạ Ô Mã Nhi khi giữ `SignalDock (2, 8)` *(thắng tức thì)* hoặc giữ `SignalDock (2, 8)` hết lượt 10 & diệt `>= 75%` địch. **Thua:** Mất `SignalDock`, hạ Trần Quốc Tuấn, sạch quân ta hoặc quá 10 lượt. **3 Sao:** `1★ Thắng` | `2★ <= 8 lượt` | `3★ Tổn thất HP <= 20%`.
 * **DoD (`[D-17]`):** Tự chơi trọn vẹn không cần dev giải thích; `UnitInspector` & `CombatLog` khớp 100% `sim/`; Replay cùng seed trùng khớp 100%; AI `< 3s` không soft-lock; `>= 60 FPS`; gắn nhãn sử liệu/fixture chuẩn; **`>= 4/5` người chơi ngoài dev** vượt qua Playtest độc lập.
 

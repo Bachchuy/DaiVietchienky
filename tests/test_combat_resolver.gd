@@ -283,3 +283,22 @@ func test_river_embarked_vs_warship_and_five_stack_scaling() -> void:
 	assert_gt(atk5.y, atk1.y)
 	assert_lt(atk5.y, atk1.y * 2, "5-stack attack scales moderately (< 2x of 1-stack)")
 	assert_gt(CombatResolver.calc_effective_defense(u5, map, reg), CombatResolver.calc_effective_defense(u1, map, reg), "5-stack gains moderate defense bonus (+20%)")
+
+
+func test_negative_terrain_penalty_increases_damage() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var inf: TroopDef = reg.get_troop(40101)
+	var map := BattleMapState.new()
+	map.init_empty(6, 5, BattleMapState.TerrainType.PLAINS, false)
+	var swamp_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(3, 2))
+	var plains_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(3, 3))
+	map.set_terrain(swamp_hex, BattleMapState.TerrainType.SWAMP)
+	var rng := SeededRng.new(42)
+
+	var atk1: BattleUnit = _make_unit(1, 1, inf, Vector2i(2, 2), 3, null, reg)
+	var def_swamp: BattleUnit = _make_unit(2, 2, inf, Vector2i(3, 2), 3, null, reg)
+	var atk2: BattleUnit = _make_unit(3, 1, inf, Vector2i(2, 3), 3, null, reg)
+	var def_plains: BattleUnit = _make_unit(4, 2, inf, Vector2i(3, 3), 3, null, reg)
+	var r_swamp: Dictionary = CombatResolver.resolve_attack(atk1, def_swamp, swamp_hex, map, [atk1, def_swamp], reg, rng, {"forced_atk_roll": 60, "forced_crit": false})
+	var r_plains: Dictionary = CombatResolver.resolve_attack(atk2, def_plains, plains_hex, map, [atk2, def_plains], reg, rng, {"forced_atk_roll": 60, "forced_crit": false})
+	assert_gt(int(r_swamp["damage_to_defender"]), int(r_plains["damage_to_defender"]), "GPL-01: Negative terrain penalty (SWAMP -10%) must amplify damage")

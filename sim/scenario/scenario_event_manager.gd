@@ -235,9 +235,17 @@ static func _exec_spawn_reinforcements(ctx: BattleContext, event_id: StringName,
 
 	var unit := BattleUnit.new()
 	unit.setup(uid, faction_id, troop, spawn_hex, stacks, gen, lv_tbl, facing)
+	var morale_tbl: MoraleTableDef = ctx.registry.morale_table if ctx.registry != null else null
+	unit.begin_turn(morale_tbl)
 	if act.has("initial_morale"):
 		unit.combat_state.morale = clampi(int(act.get("initial_morale", UnitCombatState.MoraleLevel.NORMAL)), 0, 3)
+		unit.current_mp = unit.calc_turn_mobility(morale_tbl)
 	ctx.register_unit(unit)
+	var player_fid: int = ctx.stage_def.player_faction_id if ctx.stage_def != null else 1
+	if unit.faction_id == player_fid:
+		ctx.initial_player_total_hp += unit.total_max_hp
+	elif not ctx.get_allied_factions(player_fid).has(unit.faction_id):
+		ctx.initial_enemy_unit_count += 1
 	for fid: int in ctx.turn_order:
 		ctx.map_state.recompute_fog(fid, ctx.get_allied_factions(fid))
 	return {

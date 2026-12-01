@@ -48,7 +48,9 @@ static func compute_reachable_hexes(ctx: BattleContext, unit: BattleUnit) -> Arr
 	if p == null:
 		return out
 	var allies: Array[int] = ctx.get_allied_factions(unit.faction_id)
-	var reach: Dictionary = ctx.navigator.compute_reachable_hexes(ctx.map_state, p, unit.current_mp, allies)
+	var friendly_stakes: Array[int] = [unit.faction_id]
+	friendly_stakes.append_array(allies)
+	var reach: Dictionary = ctx.navigator.compute_reachable_hexes(ctx.map_state, p, unit.current_mp, allies, friendly_stakes)
 	for h: Vector2i in (reach.get("reachable", []) as Array[Vector2i]):
 		var occ: BattleUnit = ctx.get_unit_at(h)
 		if occ != null and occ.is_alive():

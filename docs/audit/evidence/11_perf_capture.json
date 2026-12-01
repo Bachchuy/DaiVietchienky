@@ -1,0 +1,85 @@
+{
+	"ai_turn_timings_ms": [
+		{
+			"fast_ai": false,
+			"frames": 461,
+			"ms": 3033.8,
+			"round": 2
+		},
+		{
+			"fast_ai": true,
+			"frames": 0,
+			"ms": 238.2,
+			"round": 3
+		},
+		{
+			"fast_ai": true,
+			"frames": 0,
+			"ms": 275.9,
+			"round": 4
+		},
+		{
+			"fast_ai": true,
+			"frames": 0,
+			"ms": 210.7,
+			"round": 5
+		},
+		{
+			"fast_ai": true,
+			"frames": 0,
+			"ms": 248.0,
+			"round": 6
+		},
+		{
+			"fast_ai": true,
+			"frames": 0,
+			"ms": 90.1,
+			"round": 6
+		}
+	],
+	"captures": {
+		"01_main_menu": "OK",
+		"02_campaign_screen": "OK",
+		"03_stage_briefing": "OK",
+		"04_battle_briefing_modal": "OK",
+		"05_battle_map_idle": "OK",
+		"06_unit_selected_move_preview": "OK",
+		"07_unit_inspector": "OK",
+		"08_post_move": "OK",
+		"09_facility_modal": "OK",
+		"11_after_turns": "OK"
+	},
+	"environment": "Windows Desktop (NOT Web/Android)",
+	"gameplay_checks": {
+		"attacked_in_turn_1": false,
+		"battle_started": true,
+		"facility_modal_opened": true,
+		"final_round_reached": 6,
+		"is_battle_over": true,
+		"post_move_attack_hexes": 0,
+		"post_move_state": 0,
+		"selected_u102_state": 1,
+		"u102_move_hexes_count": 15,
+		"u102_moved_to": [
+			1,
+			6
+		]
+	},
+	"performance_battle_idle": {
+		"avg_draw_calls": 130.8,
+		"avg_fps": 82.78,
+		"avg_process_ms": 241.292,
+		"max_draw_calls": 131,
+		"max_memory_static_mb": 111.92,
+		"max_node_count": 925,
+		"max_render_objects": 310,
+		"max_texture_mem_mb": 350.49,
+		"platform": "Windows",
+		"renderer": "gl_compatibility",
+		"sample_frames": 180,
+		"viewport_size": [
+			1280,
+			720
+		]
+	}
+}

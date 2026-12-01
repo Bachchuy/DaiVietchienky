@@ -155,3 +155,45 @@ func test_ai_ambush_interception_stops_move_attack() -> void:
 	assert_eq(u203.current_mp, 0)
 	assert_true(u203.hex != dest_beyond, "Ambushed unit must stop before destination")
 	assert_eq(planner._pending_commands.size(), 0, "Planner must drop queued follow-up attack after ambush stop")
+
+
+func test_ai_exchange_respects_origin_terrain_and_hides_unexplored_minor_facility() -> void:
+	var pair: Array = _load_10101()
+	var reg: DataRegistry = pair[0] as DataRegistry
+	var stage: StageDef = pair[1] as StageDef
+	var ctrl := BattleGameController.new()
+	ctrl.start_battle(stage, reg, 314)
+
+	var scout_troop: TroopDef = reg.get_troop(40502) # has ambush_forest
+	var inf_troop: TroopDef = reg.get_troop(40101)
+	var atk := BattleUnit.new()
+	atk.setup(901, 2, scout_troop, HexMath.odd_r_to_axial(Vector2i(4, 4)), 3, null, reg.unit_level_table)
+	var def := BattleUnit.new()
+	def.setup(902, 1, inf_troop, HexMath.odd_r_to_axial(Vector2i(6, 4)), 3, null, reg.unit_level_table)
+	ctrl.ctx.register_unit(atk)
+	ctrl.ctx.register_unit(def)
+
+	var plains_origin: Vector2i = HexMath.odd_r_to_axial(Vector2i(5, 4))
+	var forest_origin: Vector2i = HexMath.odd_r_to_axial(Vector2i(6, 5))
+	var river_origin: Vector2i = HexMath.odd_r_to_axial(Vector2i(5, 5))
+	ctrl.ctx.map_state.set_terrain(plains_origin, BattleMapState.TerrainType.PLAINS)
+	ctrl.ctx.map_state.set_terrain(forest_origin, BattleMapState.TerrainType.FOREST)
+	ctrl.ctx.map_state.set_terrain(river_origin, BattleMapState.TerrainType.SHALLOW_RIVER)
+
+	var view: AIVisibleMapView = AIVisibleMapView.build(ctrl.ctx, 2)
+	var est_plains: Dictionary = AIUtilityScorer._estimate_exchange(atk, plains_origin, def, null, view, ctrl.ctx)
+	var est_forest: Dictionary = AIUtilityScorer._estimate_exchange(atk, forest_origin, def, null, view, ctrl.ctx)
+	var est_river: Dictionary = AIUtilityScorer._estimate_exchange(atk, river_origin, def, null, view, ctrl.ctx)
+	assert_eq(int(est_forest["retal_dmg"]), 0, "GPL-03: ambush_forest on FOREST origin must predict 0 retaliation")
+	assert_lt(int(est_river["dmg_to_def"]), int(est_plains["dmg_to_def"]), "GPL-03: SHALLOW_RIVER origin must apply -50% embarked penalty")
+	assert_false(atk.is_embarked, "_estimate_exchange must restore attacker.is_embarked")
+
+	var minor_fac := BattleMapState.FacilityInstance.new()
+	minor_fac.facility_instance_id = &"hidden_village"
+	minor_fac.hex = HexMath.odd_r_to_axial(Vector2i(16, 10))
+	minor_fac.owner_faction_id = 1
+	minor_fac.is_objective = false
+	ctrl.ctx.map_state._facilities_by_hex[minor_fac.hex] = minor_fac
+	ctrl.ctx.map_state.recompute_fog(2)
+	var view_fog: AIVisibleMapView = AIVisibleMapView.build(ctrl.ctx, 2)
+	assert_null(view_fog.get_facility_at(minor_fac.hex), "Non-objective facility in UNEXPLORED fog must be masked")

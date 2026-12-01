@@ -3,7 +3,7 @@
 
 **Trạng thái:** **GDD v4.0 Active** — Tái cấu trúc phẳng theo khung chuẩn ngành (`00`–`14` + `appendices/`) & Đồng bộ hệ công thức tham chiếu cấu trúc *Great Conqueror: Rome* với hằng số riêng (`DEC-028`, `DEC-029`) ngày 29/11/2026.  
 **Công nghệ & Nền tảng:** **Godot 4.7** | **Thuần GDScript 2.0** (`<= 400 dòng/script`, kiến trúc 4 tầng `data/.tres` $\to$ `sim/` $\to$ `BattleSession` $\to$ `.tscn` + `theme.tres`) | Renderer **`gl_compatibility`** | Mục tiêu: **Web (HTML5/Wasm) + Android** (phát triển & kiểm thử trên Windows Desktop) | **60 FPS**  
-**Phạm vi sản phẩm:** Historical Military Turn-Based Strategy (Single-player; khởi đầu với **Slice-01: Đại Chiến Bạch Đằng 1288 — `stage_id: 10101`**; tầm nhìn dài hạn: **Từ thời dựng nước & Bắc thuộc đến thế kỷ XVIII — Triều Tây Sơn** theo từng *Era Pack*).
+**Phạm vi sản phẩm:** Historical Military Turn-Based Strategy (Single-player; khởi đầu với **Slice-01: Bình Lệ Nguyên 1258 — `stage_id: 10101`**, mở rộng sang Bạch Đằng 1288 ở Chương 3 `10303`; tầm nhìn dài hạn: **Từ thời dựng nước & Bắc thuộc đến thế kỷ XVIII — Triều Tây Sơn** theo từng *Era Pack*).
 
 ---
 

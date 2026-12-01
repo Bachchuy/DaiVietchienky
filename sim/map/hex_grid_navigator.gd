@@ -87,12 +87,12 @@ func is_in_enemy_coc(
 		if fac != null and fac.owner_faction_id != 0 and fac.owner_faction_id != unit.faction_id and not allied_factions.has(fac.owner_faction_id):
 			if fac.facility_type == &"City" or fac.facility_type == &"Fort":
 				var garrison: BattleMapState.MapUnitPresence = map.get_unit_at(nb)
-				var has_enemy_garrison: bool = garrison != null and garrison.is_alive and garrison.faction_id == fac.owner_faction_id
+				var has_enemy_garrison: bool = garrison != null and garrison.is_alive and not garrison.is_chaos and garrison.faction_id == fac.owner_faction_id and map.is_unit_visible_to(garrison, unit.faction_id, allied_factions)
 				if fac.has_active_wall() or has_enemy_garrison:
 					return true
 		if map.get_terrain(nb) == BattleMapState.TerrainType.FORT:
 			var occ: BattleMapState.MapUnitPresence = map.get_unit_at(nb)
-			if occ != null and occ.is_alive and occ.faction_id != unit.faction_id and not allied_factions.has(occ.faction_id):
+			if occ != null and occ.is_alive and not occ.is_chaos and occ.faction_id != unit.faction_id and not allied_factions.has(occ.faction_id) and map.is_unit_visible_to(occ, unit.faction_id, allied_factions):
 				return true
 	return false
 
@@ -157,54 +157,54 @@ func compute_reachable_hexes(
 	costs[start_hex] = 0
 	stopped_map[start_hex] = false
 
-	var open: Array[Vector2i] = [start_hex]
+	var buckets: Array[Array] = []
+	for _bi: int in range(available_mp + 1):
+		buckets.append([])
+	buckets[0].append(start_hex)
 	var closed: Dictionary = {}
 
-	while not open.is_empty():
-		var best_idx: int = 0
-		var best_cost: int = int(costs[open[0]])
-		for i: int in range(1, open.size()):
-			var c: int = int(costs[open[i]])
-			if c < best_cost:
-				best_cost = c
-				best_idx = i
-		var cur: Vector2i = open[best_idx]
-		open.remove_at(best_idx)
-		if closed.has(cur):
-			continue
-		closed[cur] = true
-		if bool(stopped_map.get(cur, false)):
-			continue
-
-		var remaining: int = available_mp - int(costs[cur])
-		if remaining <= 0:
-			continue
-
-		var cur_pid: int = hex_to_point_id(cur)
-		for npid: int in _astar.get_point_connections(cur_pid):
-			var nb: Vector2i = point_id_to_hex(npid)
-			var occ: BattleMapState.MapUnitPresence = map.get_unit_at(nb)
-			if occ != null and occ.is_alive:
-				var is_ally: bool = (occ.faction_id == unit.faction_id) or allied_factions.has(occ.faction_id)
-				if not is_ally and map.is_unit_visible_to(occ, unit.faction_id, allied_factions):
-					continue
-
-			var step: Dictionary = _compute_step_cost(
-				map, cur, nb, unit, remaining, started_in_zoc, cur == start_hex, allied_factions, friendly_stakes
-			)
-			if not bool(step.get("valid", false)):
+	for cur_cost: int in range(available_mp + 1):
+		var bucket: Array = buckets[cur_cost]
+		var idx: int = 0
+		while idx < bucket.size():
+			var cur: Vector2i = bucket[idx] as Vector2i
+			idx += 1
+			if closed.has(cur) or int(costs.get(cur, 999999)) != cur_cost:
+				continue
+			closed[cur] = true
+			if bool(stopped_map.get(cur, false)):
 				continue
 
-			var new_cost: int = int(costs[cur]) + int(step["cost"])
-			var new_stopped: bool = bool(step["stopped"])
-			var old_cost: int = int(costs.get(nb, 999999))
-			var better: bool = new_cost < old_cost or (new_cost == old_cost and bool(stopped_map.get(nb, true)) and not new_stopped)
-			if better:
-				costs[nb] = new_cost
-				parents[nb] = cur
-				stopped_map[nb] = new_stopped
-				if not open.has(nb):
-					open.append(nb)
+			var remaining: int = available_mp - cur_cost
+			if remaining <= 0:
+				continue
+
+			var cur_pid: int = hex_to_point_id(cur)
+			for npid: int in _astar.get_point_connections(cur_pid):
+				var nb: Vector2i = point_id_to_hex(npid)
+				var occ: BattleMapState.MapUnitPresence = map.get_unit_at(nb)
+				if occ != null and occ.is_alive:
+					var is_ally: bool = (occ.faction_id == unit.faction_id) or allied_factions.has(occ.faction_id)
+					if not is_ally and map.is_unit_visible_to(occ, unit.faction_id, allied_factions):
+						continue
+
+				var step: Dictionary = _compute_step_cost(
+					map, cur, nb, unit, remaining, started_in_zoc, cur == start_hex, allied_factions, friendly_stakes
+				)
+				if not bool(step.get("valid", false)):
+					continue
+
+				var new_cost: int = cur_cost + int(step["cost"])
+				if new_cost > available_mp:
+					continue
+				var new_stopped: bool = bool(step["stopped"])
+				var old_cost: int = int(costs.get(nb, 999999))
+				var better: bool = new_cost < old_cost or (new_cost == old_cost and bool(stopped_map.get(nb, true)) and not new_stopped)
+				if better:
+					costs[nb] = new_cost
+					parents[nb] = cur
+					stopped_map[nb] = new_stopped
+					buckets[maxi(cur_cost, new_cost)].append(nb)
 
 	for h_var: Variant in costs.keys():
 		var h: Vector2i = h_var as Vector2i
@@ -276,9 +276,11 @@ func resolve_march_path(
 			var is_ally: bool = (occ.faction_id == unit.faction_id) or allied_factions.has(occ.faction_id)
 			if not is_ally and not map.is_unit_visible_to(occ, unit.faction_id, allied_factions):
 				map.reveal_unit_to_faction(occ.unit_id, unit.faction_id)
+				var stop_idx: int = _last_unoccupied_idx(map, planned_path, i - 1)
+				var safe_hex: Vector2i = planned_path[stop_idx]
 				return {
-					"final_hex": prev_hex,
-					"actual_path": planned_path.slice(0, i),
+					"final_hex": safe_hex,
+					"actual_path": planned_path.slice(0, stop_idx + 1),
 					"ambushed": true,
 					"ambusher_unit_id": occ.unit_id,
 					"remaining_mp": 0,
@@ -301,9 +303,11 @@ func resolve_march_path(
 			rem_mp = 0
 			if in_zoc:
 				entered_zoc = true
+			var stop_idx2: int = _last_unoccupied_idx(map, planned_path, i)
+			var stop_hex2: Vector2i = planned_path[stop_idx2]
 			return {
-				"final_hex": step_hex,
-				"actual_path": planned_path.slice(0, i + 1),
+				"final_hex": stop_hex2,
+				"actual_path": planned_path.slice(0, stop_idx2 + 1),
 				"ambushed": false,
 				"ambusher_unit_id": 0,
 				"remaining_mp": 0,
@@ -321,6 +325,16 @@ func resolve_march_path(
 		"entered_zoc": entered_zoc,
 		"undo_locked": entered_zoc,
 	}
+
+
+func _last_unoccupied_idx(map: BattleMapState, planned_path: Array[Vector2i], max_idx: int) -> int:
+	var idx: int = mini(max_idx, planned_path.size() - 1)
+	while idx > 0:
+		var occ: BattleMapState.MapUnitPresence = map.get_unit_at(planned_path[idx])
+		if occ == null or not occ.is_alive:
+			return idx
+		idx -= 1
+	return 0
 
 
 func find_strategic_path(
@@ -346,7 +360,7 @@ func find_strategic_path(
 				var is_ally: bool = (occ.faction_id == unit.faction_id) or allied_factions.has(occ.faction_id)
 				if not is_ally and map.is_unit_visible_to(occ, unit.faction_id, allied_factions):
 					blocked = true
-		if hex == unit.hex or (hex == goal_hex and (not blocked or map.get_unit_at(goal_hex) != null)):
+		if hex == unit.hex or (hex == goal_hex and not blocked):
 			blocked = false
 			cost = maxi(1, cost)
 		_astar.set_point_disabled(pid, blocked)

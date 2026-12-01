@@ -182,6 +182,10 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 | `res://assets_clean/daiviet/map/daiviet_terrain_tileset.tres` | Godot `TileSet` | Sinh bằng `tools/build_vnciv_map_resources.gd` (`TileSet` Hexagon `128×148`, 3 Custom Data Layers) | Độc quyền dự án (100% sạch) | `TileSet` địa hình chuẩn Godot 4.7 cho Đại bản đồ và các màn chiến thuật. |
 | `res://assets_clean/daiviet/map/daiviet_overlay_tileset.tres` | Godot `TileSet` | Sinh bằng `tools/build_vnciv_map_resources.gd` (`TileSet` Hexagon `128×148`) | Độc quyền dự án (100% sạch) | `TileSet` phủ sương mù và vùng tương tác trên `TileMapLayer`. |
 | `res://data/maps/vietnam_master_map.res` | `WorldMapDef` `.res` | Chuyển đổi từ dữ liệu mở `sycu8/vnciv` (MIT; nguồn gốc Natural Earth, ETOPO 2022, ESA WorldCover, HydroRivers) qua `tools/import_vnciv_world_map.py` | MIT / Public Data (có ghi công) | Đại bản đồ Việt Nam `171×247` (5 km/ô), 140 sông & địa danh lịch sử để cắt vùng màn chơi. |
+| `res://assets_clean/daiviet/portraits/tran_thai_tong.png` | Raster PNG `512×512` | Chân dung Vua Trần Thái Tông (bản sạch cho `1008_tran_thai_tong.tres` & briefing) | Độc quyền dự án (100% sạch) | Chân dung Trần Thái Tông trong `GeneralDef` & `StageBriefingScreen`. |
+| `res://assets_clean/daiviet/portraits/le_phu_tran.png` | Raster PNG `512×512` | Chân dung Tướng Lê Phụ Trần (bản sạch cho `1009_le_phu_tran.tres` & `MainMenuScreen`) | Độc quyền dự án (100% sạch) | Chân dung Lê Phụ Trần trong `GeneralDef`, `MainMenu` & `DialogueModal`. |
+| `res://assets_clean/daiviet/portraits/tran_quang_khai.png` | Raster PNG `512×512` | Chân dung Chiêu Minh Vương Trần Quang Khải do người dùng cung cấp (tách nền sạch cho `1002_tran_quang_khai.tres`) | Người dùng cung cấp / Độc quyền dự án (100% sạch) | Chân dung Trần Quang Khải trong `GeneralDef`, `UnitInspector`, `StageBriefingScreen` & `DialogueModal`. |
+| `res://assets_clean/shaders/faction_tint.gdshader` | Godot Shader (`canvas_item`) | Tự biên soạn mới (`gl_compatibility` safe) | Độc quyền dự án (100% sạch) | Shader đổi màu phe, làm nét, hit-flash và giảm độ sáng đơn vị đã hành động cho `unit_view.tscn`. |
 
 ---
 

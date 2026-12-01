@@ -23,6 +23,7 @@ void fragment() {
 	vec2 d_min = world_pos - play_rect.xy;
 	vec2 d_max = play_rect.zw - world_pos;
 	float inside = min(min(d_min.x, d_min.y), min(d_max.x, d_max.y));
+	if (inside > feather_px * 1.15) { discard; }
 
 	vec2 q = world_pos / max(feather_px * 1.45, 80.0);
 	float warp = fbm(q + vec2(3.1, 7.4));
