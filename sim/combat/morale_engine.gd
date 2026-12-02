@@ -172,3 +172,34 @@ static func on_unit_killed(
 				changes.append({"unit_id": u.unit_id, "reason": "enemy_general_slain", "morale": m3})
 
 	return changes
+
+
+## Re-evaluates TrappedLevel on enemy units adjacent to a unit's origin or destination hex after marching.
+static func update_adjacent_enemy_trapped(
+		mover: BattleUnit,
+		from_hex: Vector2i,
+		final_hex: Vector2i,
+		map: BattleMapState,
+		all_units: Array[BattleUnit],
+		mover_allies: Array[int],
+		allies_fn: Callable = Callable()
+) -> Dictionary:
+	var updated_units: Array[BattleUnit] = []
+	var newly_chaos_hexes: Array[Vector2i] = []
+	if mover == null or not mover.is_alive():
+		return {"updated_units": updated_units, "chaos_hexes": newly_chaos_hexes}
+
+	for eu: BattleUnit in all_units:
+		if eu == null or not eu.is_alive() or _is_same_side(mover.faction_id, eu.faction_id, mover_allies):
+			continue
+		if HexMath.hex_distance(eu.hex, from_hex) != 1 and HexMath.hex_distance(eu.hex, final_hex) != 1:
+			continue
+		var was_chaos: bool = eu.combat_state.is_chaos()
+		var eu_allies: Array[int] = (allies_fn.call(eu.faction_id) as Array[int]) if allies_fn.is_valid() else ([] as Array[int])
+		var tl: int = evaluate_trapped_level(eu, map, all_units, eu_allies)
+		apply_trapped_effect(eu, tl, false)
+		updated_units.append(eu)
+		if not was_chaos and eu.combat_state.is_chaos():
+			newly_chaos_hexes.append(eu.hex)
+
+	return {"updated_units": updated_units, "chaos_hexes": newly_chaos_hexes}

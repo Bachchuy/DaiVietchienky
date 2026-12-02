@@ -7,6 +7,7 @@ const BRIEFING_SCENE := "res://ui/campaign/stage_briefing_screen.tscn"
 const BATTLE_SCENE := "res://game/battle/battle.tscn"
 
 var pending_stage_id: int = 10101
+var pending_campaign_id: StringName = &"tran_1258"
 var pending_load_save: bool = false
 var pending_seed: int = 1258
 var skip_battle_briefing_modal: bool = false
@@ -18,8 +19,26 @@ func go_to_main_menu() -> void:
 	_change_scene(MAIN_MENU_SCENE)
 
 
-func go_to_campaign() -> void:
+func go_to_campaign(campaign_id: StringName = &"") -> void:
+	if not campaign_id.is_empty():
+		pending_campaign_id = campaign_id
+	else:
+		pending_campaign_id = &"tran_1258"
 	_change_scene(CAMPAIGN_SCENE)
+
+
+func get_next_stage_in_campaign(stage_id: int, reg: DataRegistry = null) -> int:
+	var r: DataRegistry = reg if reg != null else (ResourceLoader.load("res://data/registry.tres") as DataRegistry)
+	if r == null:
+		return 0
+	var cur: StageDef = r.get_stage(stage_id)
+	if cur == null:
+		return 0
+	var list: Array[StageDef] = r.get_stages_by_campaign(cur.campaign_id)
+	for i: int in range(list.size()):
+		if list[i] != null and list[i].stage_id == stage_id and i + 1 < list.size():
+			return list[i + 1].stage_id
+	return 0
 
 
 func go_to_stage_briefing(stage_id: int = 10101) -> void:

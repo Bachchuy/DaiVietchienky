@@ -1,0 +1,252 @@
+[gd_resource type="Resource" script_class="StageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/stage_condition_def.gd" id="1_cond"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line_def.gd" id="2_dlg"]
+[ext_resource type="Script" path="res://data/defs/stage_facility_def.gd" id="3_facil"]
+[ext_resource type="Script" path="res://data/defs/stage_faction_def.gd" id="4_fac"]
+[ext_resource type="Script" path="res://data/defs/unit_placement_def.gd" id="5_unit"]
+[ext_resource type="Script" path="res://data/defs/stage_def.gd" id="6_stage"]
+[ext_resource type="Script" path="res://data/defs/scenario_event_def.gd" id="7_evt"]
+[ext_resource type="Script" path="res://data/defs/terrain_override_def.gd" id="8_terr"]
+[ext_resource type="Script" path="res://data/defs/tutorial_step_def.gd" id="9_tut"]
+
+[sub_resource type="Resource" id="Resource_f1"]
+script = ExtResource("4_fac")
+faction_id = 1
+display_name = "Đại Việt"
+is_player = true
+start_coin = 500
+start_food = 1200
+start_tech = 60
+start_mana = 4
+
+[sub_resource type="Resource" id="Resource_f2"]
+script = ExtResource("4_fac")
+faction_id = 2
+display_name = "Quân Mông Cổ"
+is_player = false
+ai_archetype_id = &"DefensiveGarrison"
+start_coin = 120
+start_food = 600
+start_tech = 20
+
+[sub_resource type="Resource" id="Resource_t_rd1"]
+script = ExtResource("8_terr")
+hex_odd_r = Vector2i(2, 4)
+terrain_type = 7
+
+[sub_resource type="Resource" id="Resource_t_rd2"]
+script = ExtResource("8_terr")
+hex_odd_r = Vector2i(3, 4)
+terrain_type = 7
+
+[sub_resource type="Resource" id="Resource_t_rd3"]
+script = ExtResource("8_terr")
+hex_odd_r = Vector2i(4, 4)
+terrain_type = 7
+
+[sub_resource type="Resource" id="Resource_t_rd4"]
+script = ExtResource("8_terr")
+hex_odd_r = Vector2i(5, 4)
+terrain_type = 7
+
+[sub_resource type="Resource" id="Resource_t_fr1"]
+script = ExtResource("8_terr")
+hex_odd_r = Vector2i(4, 2)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_t_fr2"]
+script = ExtResource("8_terr")
+hex_odd_r = Vector2i(5, 6)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_t_hl1"]
+script = ExtResource("8_terr")
+hex_odd_r = Vector2i(7, 2)
+terrain_type = 2
+
+[sub_resource type="Resource" id="Resource_fac_city"]
+script = ExtResource("3_facil")
+facility_instance_id = &"city_thao_truong"
+facility_type = &"City"
+display_name = "Thành Thao Trường"
+owner_faction_id = 1
+hex_odd_r = Vector2i(1, 4)
+initial_hp = 300
+is_objective = false
+
+[sub_resource type="Resource" id="Resource_fac_camp"]
+script = ExtResource("3_facil")
+facility_instance_id = &"camp_dich_03"
+facility_type = &"Camp"
+display_name = "Tiền Đồn Địch"
+owner_faction_id = 2
+hex_odd_r = Vector2i(6, 4)
+initial_hp = 80
+is_objective = true
+
+[sub_resource type="Resource" id="Resource_u101"]
+script = ExtResource("5_unit")
+unit_id = 101
+faction_id = 1
+troop_id = 40101
+general_id = 1001
+hex_odd_r = Vector2i(2, 4)
+num_stacks = 3
+facing_dir = 1
+
+[sub_resource type="Resource" id="Resource_u102"]
+script = ExtResource("5_unit")
+unit_id = 102
+faction_id = 1
+troop_id = 40103
+hex_odd_r = Vector2i(3, 3)
+num_stacks = 2
+facing_dir = 1
+
+[sub_resource type="Resource" id="Resource_u103"]
+script = ExtResource("5_unit")
+unit_id = 103
+faction_id = 1
+troop_id = 40102
+hex_odd_r = Vector2i(2, 5)
+num_stacks = 2
+facing_dir = 1
+
+[sub_resource type="Resource" id="Resource_u201"]
+script = ExtResource("5_unit")
+unit_id = 201
+faction_id = 2
+troop_id = 40903
+hex_odd_r = Vector2i(6, 4)
+num_stacks = 1
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_u202"]
+script = ExtResource("5_unit")
+unit_id = 202
+faction_id = 2
+troop_id = 40904
+hex_odd_r = Vector2i(8, 2)
+num_stacks = 1
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_vc1"]
+script = ExtResource("1_cond")
+condition_type = &"all_enemies_defeated"
+description = "Chiếm Tiền Đồn Địch và tiêu diệt toàn bộ quân địch"
+
+[sub_resource type="Resource" id="Resource_dc1"]
+script = ExtResource("1_cond")
+condition_type = &"lose_facility"
+target_id = &"city_thao_truong"
+description = "Mất Thành Thao Trường"
+
+[sub_resource type="Resource" id="Resource_sc1"]
+script = ExtResource("1_cond")
+condition_type = &"star_1"
+threshold = 1
+description = "Hoàn thành bài tập"
+
+[sub_resource type="Resource" id="Resource_sc2"]
+script = ExtResource("1_cond")
+condition_type = &"star_2"
+threshold = 7
+description = "Thắng <= 7 vòng"
+
+[sub_resource type="Resource" id="Resource_sc3"]
+script = ExtResource("1_cond")
+condition_type = &"star_3"
+threshold = 45
+description = "Tổn thất HP <= 45%"
+
+[sub_resource type="Resource" id="Resource_dlg1"]
+script = ExtResource("2_dlg")
+dialogue_id = &"tut03_intro"
+speaker_general_id = 1001
+speaker_name = "Hưng Đạo Vương Trần Quốc Tuấn"
+text = "Chiến trường có Sương mù và Hậu cần! Hãy cho Kỵ binh trinh sát mở tầm nhìn, chiêu mộ thêm quân tại Thành, rồi dùng Hịch Tướng Sĩ tiến đánh Tiền Đồn địch."
+
+[sub_resource type="Resource" id="Resource_evt1"]
+script = ExtResource("7_evt")
+event_id = &"evt_tut03_intro"
+trigger_round = 1
+trigger_phase = &"RoundStart"
+actions = Array[Dictionary]([{
+"dialogue_id": "tut03_intro",
+"type": "PlayDialogue"
+}])
+
+[sub_resource type="Resource" id="Resource_step1"]
+script = ExtResource("9_tut")
+step_id = &"tut03_scout"
+title = "1. Trinh sát mở Sương mù"
+instruction = "Chọn Kỵ binh đang có mũi tên vàng và tiến sang phải theo nét đứt để mở rộng tầm nhìn phát hiện Tiền Đồn Địch."
+completion_trigger = "march_executed"
+target_hex_odd_r = Vector2i(3, 3)
+destination_hex_odd_r = Vector2i(4, 3)
+beacon_label = "TRINH SÁT"
+
+[sub_resource type="Resource" id="Resource_step2"]
+script = ExtResource("9_tut")
+step_id = &"tut03_recruit"
+title = "2. Hậu cần & Chiêu mộ tại Thành"
+instruction = "Chạm thẳng vào Thành Thao Trường đang sáng vàng ở phía Tây để chiêu mộ thêm quân hoặc xây dựng công trình."
+completion_trigger = "recruit_or_replenish"
+target_hex_odd_r = Vector2i(1, 4)
+beacon_label = "CHẠM THÀNH"
+
+[sub_resource type="Resource" id="Resource_step3"]
+script = ExtResource("9_tut")
+step_id = &"tut03_tactic"
+title = "3. Kích hoạt Chiến thuật"
+instruction = "Bấm nút ✨ KẾ theo mũi tên phía dưới và dùng Hịch Tướng Sĩ để tăng +1 Sĩ khí cho toàn quân."
+completion_trigger = "tactic_applied"
+highlight_button_id = &"tactic"
+
+[sub_resource type="Resource" id="Resource_step4"]
+script = ExtResource("9_tut")
+step_id = &"tut03_capture"
+title = "4. Công phá & Chiếm cứ điểm"
+instruction = "Đánh sập tường Tiền Đồn Địch dưới mũi tên vàng rồi đưa một đơn vị bước lên ô đó để chiếm cứ điểm!"
+completion_trigger = "facility_captured"
+target_hex_odd_r = Vector2i(6, 4)
+beacon_label = "CHIẾM ĐỒN"
+
+[sub_resource type="Resource" id="Resource_step5"]
+script = ExtResource("9_tut")
+step_id = &"tut03_win"
+title = "5. Hoàn tất khóa huấn luyện"
+instruction = "Tiêu diệt nốt quân địch còn lại để tốt nghiệp Chương 0 và sẵn sàng bước vào Chiến dịch 1258!"
+completion_trigger = "battle_won"
+
+[resource]
+script = ExtResource("6_stage")
+stage_id = 90103
+campaign_id = &"tutorial"
+campaign_name = "Chương 0 · Luyện Quân"
+stage_order = 3
+theater = "land"
+code = &"tutorial_03_kinh_te_suong_mu"
+stage_name = "Bài 03 · Sương Mù, Cứ Điểm & Hậu Cần"
+historical_era = "Thao Trường · Hậu Cần"
+modeling_type = "fixture"
+briefing_summary = "Trinh sát mở Sương mù bằng Kỵ binh, chiêu mộ/xây dựng tại Thành, dùng Chiến thuật Hịch Tướng Sĩ và công phá chiếm Tiền Đồn địch."
+map_width = 10
+map_height = 8
+default_terrain = 0
+max_rounds = 10
+enable_economy = true
+enable_fog = true
+player_faction_id = 1
+ai_difficulty = "easy"
+factions = Array[ExtResource("4_fac")]([SubResource("Resource_f1"), SubResource("Resource_f2")])
+terrain_overrides = Array[ExtResource("8_terr")]([SubResource("Resource_t_rd1"), SubResource("Resource_t_rd2"), SubResource("Resource_t_rd3"), SubResource("Resource_t_rd4"), SubResource("Resource_t_fr1"), SubResource("Resource_t_fr2"), SubResource("Resource_t_hl1")])
+facilities = Array[ExtResource("3_facil")]([SubResource("Resource_fac_city"), SubResource("Resource_fac_camp")])
+placements = Array[ExtResource("5_unit")]([SubResource("Resource_u101"), SubResource("Resource_u102"), SubResource("Resource_u103"), SubResource("Resource_u201"), SubResource("Resource_u202")])
+victory_conditions = Array[ExtResource("1_cond")]([SubResource("Resource_vc1")])
+defeat_conditions = Array[ExtResource("1_cond")]([SubResource("Resource_dc1")])
+star_conditions = Array[ExtResource("1_cond")]([SubResource("Resource_sc1"), SubResource("Resource_sc2"), SubResource("Resource_sc3")])
+scripted_events = Array[ExtResource("7_evt")]([SubResource("Resource_evt1")])
+dialogues = Array[ExtResource("2_dlg")]([SubResource("Resource_dlg1")])
+tutorial_steps = Array[ExtResource("9_tut")]([SubResource("Resource_step1"), SubResource("Resource_step2"), SubResource("Resource_step3"), SubResource("Resource_step4"), SubResource("Resource_step5")])

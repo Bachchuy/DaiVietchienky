@@ -61,7 +61,7 @@ func clear_clouds() -> void:
 	visible = false
 
 
-func build(map_rect: Rect2, feather_px: float = 115.0) -> void:
+func build(map_rect: Rect2, feather_px: float = 115.0, outward_pad: float = -1.0) -> void:
 	if map_rect.size.x <= 0.0 or map_rect.size.y <= 0.0:
 		clear_clouds()
 		return
@@ -70,8 +70,7 @@ func build(map_rect: Rect2, feather_px: float = 115.0) -> void:
 	position = full_rect.position
 	scale = full_rect.size
 
-	var inset: float = minf(feather_px * 0.25, minf(map_rect.size.x, map_rect.size.y) * 0.15)
-	var inner: Rect2 = map_rect.grow(-inset)
+	var inner: Rect2 = map_rect.grow(outward_pad) if outward_pad >= 0.0 else map_rect.grow(-minf(feather_px * 0.25, minf(map_rect.size.x, map_rect.size.y) * 0.15))
 	var mat: ShaderMaterial = material as ShaderMaterial
 	if mat != null:
 		mat.set_shader_parameter(&"play_rect", Vector4(inner.position.x, inner.position.y, inner.end.x, inner.end.y))

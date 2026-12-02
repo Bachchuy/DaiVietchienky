@@ -8,8 +8,9 @@ static func inspect_hex(ctx: BattleContext, hex: Vector2i, player_fid: int) -> D
 		return {"valid": false, "hex": hex, "unit": null, "facility": null, "terrain": 0, "fog": 0}
 	var allies: Array[int] = ctx.get_allied_factions(player_fid)
 	var fog: int = ctx.map_state.get_fog_state(player_fid, hex)
+	var explored: bool = fog != BattleMapState.FogState.UNEXPLORED
 	var fac: BattleMapState.FacilityInstance = null
-	if fog != BattleMapState.FogState.UNEXPLORED:
+	if explored:
 		fac = ctx.map_state.get_facility_at(hex)
 	var raw_unit: BattleUnit = ctx.get_unit_at(hex)
 	var visible_unit: BattleUnit = null
@@ -20,9 +21,10 @@ static func inspect_hex(ctx: BattleContext, hex: Vector2i, player_fid: int) -> D
 	return {
 		"valid": true,
 		"hex": hex,
+		"explored": explored,
 		"unit": visible_unit,
 		"facility": fac,
-		"terrain": ctx.map_state.get_terrain(hex),
+		"terrain": ctx.map_state.get_terrain(hex) if explored else -1,
 		"fog": fog,
 	}
 

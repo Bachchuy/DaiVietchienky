@@ -29,7 +29,7 @@ VietNamHistoryStrategy/
 ├── assets_placeholder/gc_rome/                # Asset tạm (Pha 0–4), giữ lại để thay thế dần ở Pha 5–6
 ├── assets_clean/                              # Shader & asset Đại Việt sạch (Pha 5+)
 ├── tests/                                     # Bộ kiểm thử GdTestCase (fast suite + --assets + --stress)
-└── docs/                                      # GDD v4.0, báo cáo kiểm toán (docs/audit/) & tools
+└── docs/                                      # GDD v4.0 & tools
 ```
 
 ---

@@ -1,10 +1,14 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://dpuj7rrvdx667"]
 
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_primary.tres" id="1_btn_prim"]
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_action.tres" id="2_btn_act"]
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/panel_hud.tres" id="3_panel_hud"]
+[ext_resource type="StyleBox" uid="uid://chp6wkue8hwcb" path="res://assets_placeholder/gc_rome/ui/button_primary.tres" id="1_btn_prim"]
+[ext_resource type="StyleBox" uid="uid://ds7md5c3b2mf8" path="res://assets_placeholder/gc_rome/ui/button_action.tres" id="2_btn_act"]
+[ext_resource type="StyleBox" uid="uid://kxmnehe0wn8q" path="res://assets_placeholder/gc_rome/ui/panel_hud.tres" id="3_panel_hud"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_dis"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
 bg_color = Color(0.24, 0.22, 0.2, 0.72)
 border_width_left = 1
 border_width_top = 1
@@ -15,12 +19,12 @@ corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
 content_margin_left = 10.0
 content_margin_top = 6.0
 content_margin_right = 10.0
 content_margin_bottom = 6.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
 bg_color = Color(0.58, 0.44, 0.24, 0.95)
 border_width_left = 2
 border_width_top = 2
@@ -31,10 +35,6 @@ corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 6.0
 
 [resource]
 default_font_size = 15

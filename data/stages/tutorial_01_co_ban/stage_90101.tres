@@ -1,0 +1,206 @@
+[gd_resource type="Resource" script_class="StageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/stage_condition_def.gd" id="1_cond"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line_def.gd" id="2_dlg"]
+[ext_resource type="Script" path="res://data/defs/stage_faction_def.gd" id="3_fac"]
+[ext_resource type="Script" path="res://data/defs/unit_placement_def.gd" id="4_unit"]
+[ext_resource type="Script" path="res://data/defs/stage_def.gd" id="5_stage"]
+[ext_resource type="Script" path="res://data/defs/scenario_event_def.gd" id="6_evt"]
+[ext_resource type="Script" path="res://data/defs/terrain_override_def.gd" id="7_terr"]
+[ext_resource type="Script" path="res://data/defs/tutorial_step_def.gd" id="8_tut"]
+
+[sub_resource type="Resource" id="Resource_f1"]
+script = ExtResource("3_fac")
+faction_id = 1
+display_name = "Đại Việt"
+is_player = true
+
+[sub_resource type="Resource" id="Resource_f2"]
+script = ExtResource("3_fac")
+faction_id = 2
+display_name = "Quân Mông Cổ"
+is_player = false
+ai_archetype_id = &"DefensiveGarrison"
+
+[sub_resource type="Resource" id="Resource_t_road1"]
+script = ExtResource("7_terr")
+hex_odd_r = Vector2i(2, 3)
+terrain_type = 7
+
+[sub_resource type="Resource" id="Resource_t_road2"]
+script = ExtResource("7_terr")
+hex_odd_r = Vector2i(3, 3)
+terrain_type = 7
+
+[sub_resource type="Resource" id="Resource_t_road3"]
+script = ExtResource("7_terr")
+hex_odd_r = Vector2i(4, 3)
+terrain_type = 7
+
+[sub_resource type="Resource" id="Resource_t_fr1"]
+script = ExtResource("7_terr")
+hex_odd_r = Vector2i(3, 1)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_t_fr2"]
+script = ExtResource("7_terr")
+hex_odd_r = Vector2i(4, 4)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_u101"]
+script = ExtResource("4_unit")
+unit_id = 101
+faction_id = 1
+troop_id = 40101
+hex_odd_r = Vector2i(2, 3)
+num_stacks = 2
+facing_dir = 1
+
+[sub_resource type="Resource" id="Resource_u102"]
+script = ExtResource("4_unit")
+unit_id = 102
+faction_id = 1
+troop_id = 40102
+hex_odd_r = Vector2i(2, 2)
+num_stacks = 2
+facing_dir = 1
+
+[sub_resource type="Resource" id="Resource_u201"]
+script = ExtResource("4_unit")
+unit_id = 201
+faction_id = 2
+troop_id = 40903
+hex_odd_r = Vector2i(4, 3)
+num_stacks = 1
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_u202"]
+script = ExtResource("4_unit")
+unit_id = 202
+faction_id = 2
+troop_id = 40904
+hex_odd_r = Vector2i(6, 2)
+num_stacks = 1
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_vc1"]
+script = ExtResource("1_cond")
+condition_type = &"all_enemies_defeated"
+description = "Tiêu diệt toàn bộ quân địch trên thao trường"
+
+[sub_resource type="Resource" id="Resource_sc1"]
+script = ExtResource("1_cond")
+condition_type = &"star_1"
+threshold = 1
+description = "Hoàn thành bài tập"
+
+[sub_resource type="Resource" id="Resource_sc2"]
+script = ExtResource("1_cond")
+condition_type = &"star_2"
+threshold = 5
+description = "Thắng <= 5 vòng"
+
+[sub_resource type="Resource" id="Resource_sc3"]
+script = ExtResource("1_cond")
+condition_type = &"star_3"
+threshold = 40
+description = "Tổn thất HP <= 40%"
+
+[sub_resource type="Resource" id="Resource_dlg1"]
+script = ExtResource("2_dlg")
+dialogue_id = &"tut01_intro"
+speaker_general_id = 1008
+speaker_name = "Vua Trần Thái Tông"
+text = "Hoan nghênh đến Thao Trường! Hãy làm theo từng bước hướng dẫn ở góc trên-trái để nắm vững cách chọn quân, hành quân và giao chiến."
+
+[sub_resource type="Resource" id="Resource_evt1"]
+script = ExtResource("6_evt")
+event_id = &"evt_tut01_intro"
+trigger_round = 1
+trigger_phase = &"RoundStart"
+actions = Array[Dictionary]([{
+"dialogue_id": "tut01_intro",
+"type": "PlayDialogue"
+}])
+
+[sub_resource type="Resource" id="Resource_step1"]
+script = ExtResource("8_tut")
+step_id = &"tut01_select"
+title = "1. Chọn đơn vị"
+instruction = "Chạm vào đội Thương binh đang có mũi tên vàng để xem vùng di chuyển (ô xanh) và tầm đánh (ô đỏ)."
+completion_trigger = "unit_selected"
+target_hex_odd_r = Vector2i(2, 3)
+beacon_label = "CHỌN QUÂN"
+
+[sub_resource type="Resource" id="Resource_step2"]
+script = ExtResource("8_tut")
+step_id = &"tut01_inspect"
+title = "2. Tra thông tin [!]"
+instruction = "Bấm nút [!] theo mũi tên ở thanh dưới để xem chỉ số thô. Trò chơi không báo trước sát thương nên hãy ước lượng kỹ!"
+completion_trigger = "unit_inspected"
+highlight_button_id = &"inspect"
+
+[sub_resource type="Resource" id="Resource_step3"]
+script = ExtResource("8_tut")
+step_id = &"tut01_march"
+title = "3. Hành quân áp sát"
+instruction = "Chọn quân ta (nếu chưa chọn), rồi chạm vào ô sáng vàng theo mũi tên để tiến sát quân địch. Trước khi đánh có thể bấm HOÀN TÁC nếu đổi ý."
+completion_trigger = "march_executed"
+target_hex_odd_r = Vector2i(3, 3)
+beacon_label = "ĐI TỚI"
+
+[sub_resource type="Resource" id="Resource_step4"]
+script = ExtResource("8_tut")
+step_id = &"tut01_attack"
+title = "4. Tấn công 1 chạm"
+instruction = "Chọn quân ta rồi chạm thẳng vào quân địch dưới mũi tên vàng để đánh! Lưu ý: địch cận chiến sẽ phản kích 75% sát thương."
+completion_trigger = "attack_executed"
+target_hex_odd_r = Vector2i(4, 3)
+beacon_label = "ĐÁNH ĐỊCH"
+
+[sub_resource type="Resource" id="Resource_step5"]
+script = ExtResource("8_tut")
+step_id = &"tut01_ranged"
+title = "5. Bắn tầm xa (Nỏ binh)"
+instruction = "Chọn Nỏ binh (mũi tên vàng), bước sang ô bên phải theo nét đứt rồi bắn địch ở tầm 2 ô — không bị cận chiến phản kích!"
+completion_trigger = "ranged_attack_executed"
+target_hex_odd_r = Vector2i(2, 2)
+destination_hex_odd_r = Vector2i(3, 2)
+beacon_label = "NỎ BINH"
+
+[sub_resource type="Resource" id="Resource_step6"]
+script = ExtResource("8_tut")
+step_id = &"tut01_end_turn"
+title = "6. Kết thúc lượt"
+instruction = "Bấm nút XONG ở góc dưới-phải để phe địch hành động, sau đó tiêu diệt hết địch để thắng Bài 01!"
+completion_trigger = "end_turn"
+highlight_button_id = &"end_turn"
+
+[resource]
+script = ExtResource("5_stage")
+stage_id = 90101
+campaign_id = &"tutorial"
+campaign_name = "Chương 0 · Luyện Quân"
+stage_order = 1
+theater = "land"
+code = &"tutorial_01_co_ban"
+stage_name = "Bài 01 · Hành Quân & Giao Chiến"
+historical_era = "Thao Trường · Cơ Bản"
+modeling_type = "fixture"
+briefing_summary = "Làm quen thao tác cơ bản: chọn quân, tra chỉ số [!], hành quân, tấn công 1 chạm, bắn tầm xa bằng Nỏ binh và kết thúc lượt."
+map_width = 8
+map_height = 6
+default_terrain = 0
+max_rounds = 8
+enable_economy = false
+enable_fog = false
+player_faction_id = 1
+ai_difficulty = "easy"
+factions = Array[ExtResource("3_fac")]([SubResource("Resource_f1"), SubResource("Resource_f2")])
+terrain_overrides = Array[ExtResource("7_terr")]([SubResource("Resource_t_road1"), SubResource("Resource_t_road2"), SubResource("Resource_t_road3"), SubResource("Resource_t_fr1"), SubResource("Resource_t_fr2")])
+placements = Array[ExtResource("4_unit")]([SubResource("Resource_u101"), SubResource("Resource_u102"), SubResource("Resource_u201"), SubResource("Resource_u202")])
+victory_conditions = Array[ExtResource("1_cond")]([SubResource("Resource_vc1")])
+star_conditions = Array[ExtResource("1_cond")]([SubResource("Resource_sc1"), SubResource("Resource_sc2"), SubResource("Resource_sc3")])
+scripted_events = Array[ExtResource("6_evt")]([SubResource("Resource_evt1")])
+dialogues = Array[ExtResource("2_dlg")]([SubResource("Resource_dlg1")])
+tutorial_steps = Array[ExtResource("8_tut")]([SubResource("Resource_step1"), SubResource("Resource_step2"), SubResource("Resource_step3"), SubResource("Resource_step4"), SubResource("Resource_step5"), SubResource("Resource_step6")])

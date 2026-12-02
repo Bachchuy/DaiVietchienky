@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="GeneralDef" format=3]
 
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_04.webp" id="1_41rf2"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/portraits/tran_quoc_tuan.png" id="1_41rf2"]
 [ext_resource type="Script" path="res://data/defs/general_def.gd" id="2_mx7n3"]
 
 [resource]
