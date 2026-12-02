@@ -78,7 +78,7 @@ z_index = 48
 script = ExtResource("9_fog")
 
 [node name="EdgeClouds" type="Sprite2D" parent="."]
-z_index = 50
+z_index = 34
 script = ExtResource("10_clouds")
 
 [node name="BannerLayer" type="CanvasLayer" parent="."]

@@ -90,6 +90,12 @@ class MarchCommand extends BattleCommand:
 
 		var ambushed: bool = bool(march_res["ambushed"])
 		var entered_zoc: bool = bool(march_res["entered_zoc"])
+		var trapped_res: Dictionary = MoraleEngine.update_adjacent_enemy_trapped(
+			u, _from_hex, final_hex, ctx.map_state, ctx.get_all_units(), allies, ctx.get_allied_factions
+		)
+		for eu_v: Variant in (trapped_res.get("updated_units", []) as Array):
+			ctx.sync_unit_presence(eu_v as BattleUnit)
+		var trapped_chaos_hexes: Array = trapped_res.get("chaos_hexes", []) as Array
 		_undoable = (
 			(not u.has_acted)
 			and (not u.has_used_undo_this_turn)
@@ -97,6 +103,7 @@ class MarchCommand extends BattleCommand:
 			and (not revealed_new_enemy)
 			and (not entered_zoc)
 			and (not captured)
+			and trapped_chaos_hexes.is_empty()
 		)
 		return {
 			"ok": true, "unit_id": unit_id, "from_hex": _from_hex, "final_hex": final_hex,
@@ -104,6 +111,7 @@ class MarchCommand extends BattleCommand:
 			"ambusher_unit_id": int(march_res["ambusher_unit_id"]),
 			"entered_zoc": entered_zoc, "captured_facility": captured,
 			"revealed_new_enemy": revealed_new_enemy,
+			"trapped_chaos_hexes": trapped_chaos_hexes,
 			"newly_visible_count": newly_visible.size(), "can_undo": _undoable,
 		}
 

@@ -8,6 +8,7 @@ signal save_requested()
 signal replay_battle_requested()
 signal return_to_menu_requested()
 signal return_to_campaign_requested()
+signal next_stage_requested(stage_id: int)
 signal modal_state_changed(is_open: bool)
 
 enum ActiveModal { NONE, BRIEFING, DIALOGUE, PAUSE, RESULT }
@@ -30,7 +31,9 @@ const REASON_LABELS: Dictionary = {
 var active_modal: ActiveModal = ActiveModal.NONE
 var pause_replay_button: Button = null
 var _save_feedback_label: Label = null
+var _result_next_button: Button = null
 var _result_campaign_button: Button = null
+var _next_stage_id: int = 0
 var _reduce_flash_check: CheckBox = null
 var _no_shake_check: CheckBox = null
 var _dialogue_queue: Array[Dictionary] = []
@@ -61,6 +64,20 @@ func _ready() -> void:
 			return_to_menu_requested.emit()
 		)
 		if result_modal.extra_slot != null:
+			_result_next_button = Button.new()
+			_result_next_button.name = "ResultNextButton"
+			_result_next_button.text = "▶ BÀI TIẾP THEO"
+			_result_next_button.custom_minimum_size = Vector2(200, 40)
+			_result_next_button.visible = false
+			_result_next_button.pressed.connect(func() -> void:
+				AudioService.play_ui_click()
+				var target_sid: int = _next_stage_id
+				close_all()
+				if target_sid > 0:
+					next_stage_requested.emit(target_sid)
+			)
+			result_modal.extra_slot.add_child(_result_next_button)
+
 			_result_campaign_button = Button.new()
 			_result_campaign_button.text = "VỀ CHIẾN DỊCH"
 			_result_campaign_button.custom_minimum_size = Vector2(200, 38)
@@ -185,10 +202,18 @@ func show_save_feedback(ok: bool) -> void:
 	_save_feedback_label.visible = true
 
 
-func show_result(is_victory: bool, reason: String, stars: int) -> void:
+func show_result(is_victory: bool, reason: String, stars: int, is_tutorial: bool = false, next_stage_id: int = 0) -> void:
 	close_all()
 	if result_modal == null:
 		return
+	_next_stage_id = next_stage_id if (is_victory and is_tutorial and next_stage_id > 0) else 0
+	if _result_next_button != null:
+		_result_next_button.visible = (_next_stage_id > 0)
+	if _result_campaign_button != null:
+		if is_tutorial:
+			_result_campaign_button.text = "⚔ VÀO CHIẾN DỊCH 1258" if (is_victory and next_stage_id <= 0) else "VỀ CHƯƠNG 0"
+		else:
+			_result_campaign_button.text = "VỀ CHIẾN DỊCH"
 	var reason_text: String = str(REASON_LABELS.get(reason, reason))
 	var title: String = "CHIẾN THẮNG! (%d ★)" % stars if is_victory else "THẤT BẠI"
 	var body: String = "Kết quả: %s\nĐánh giá: %d / 3 sao" % [reason_text, stars]

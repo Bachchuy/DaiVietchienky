@@ -28,7 +28,8 @@ func sync_all_units(ctx: BattleContext, map_view: BattleMapView, player_faction_
 		active_ids[u.unit_id] = true
 		var uv: UnitView = _get_or_create_view(u.unit_id)
 		var world_pos: Vector2 = Vector2.INF if uv.is_moving() else map_view.axial_to_pixel(u.hex)
-		uv.sync_from_unit(u, player_faction_id, world_pos, battle_live and u.faction_id == active_fid)
+		var is_player_turn_unit: bool = battle_live and active_fid == player_faction_id and u.faction_id == player_faction_id
+		uv.sync_from_unit(u, player_faction_id, world_pos, is_player_turn_unit)
 		uv.set_strategic_mode(_is_strategic_zoom)
 		var p: BattleMapState.MapUnitPresence = ctx.map_state.get_unit(u.unit_id)
 		uv.visible = ctx.map_state.is_unit_visible_to(p, player_faction_id, allies)

@@ -33,6 +33,9 @@
 [ext_resource type="Resource" path="res://data/defs/generals/9001_o_ma_nhi.tres" id="28_2hh2s"]
 [ext_resource type="Resource" path="res://data/defs/tables/morale_table.tres" id="29_o51o8"]
 [ext_resource type="Resource" path="res://data/stages/10101_binh_le_nguyen/stage_10101.tres" id="32_a6it7"]
+[ext_resource type="Resource" path="res://data/stages/tutorial_01_co_ban/stage_90101.tres" id="50_tut01"]
+[ext_resource type="Resource" path="res://data/stages/tutorial_02_chien_thuat/stage_90102.tres" id="51_tut02"]
+[ext_resource type="Resource" path="res://data/stages/tutorial_03_kinh_te_suong_mu/stage_90103.tres" id="52_tut03"]
 [ext_resource type="Resource" path="res://data/defs/tables/strength_table.tres" id="33_waafd"]
 [ext_resource type="Script" path="res://data/defs/tactic_def.gd" id="33_y2q5k"]
 [ext_resource type="Resource" path="res://data/defs/tactics/10001_hich_tuong_si.tres" id="35_rvpjq"]
@@ -59,7 +62,7 @@ facilities = Array[ExtResource("4_m5v3q")]([ExtResource("12_iuxoh"), ExtResource
 tactics = Array[ExtResource("33_y2q5k")]([ExtResource("35_rvpjq")])
 codex_entries = Array[ExtResource("2_5q3dy")]([ExtResource("7_hwjn3"), ExtResource("8_cy60x"), ExtResource("9_8n3ad"), ExtResource("10_7vl38")])
 ai_archetypes = Array[ExtResource("1_jg717")]([ExtResource("2_62euc"), ExtResource("3_vcksc"), ExtResource("4_18bwp"), ExtResource("5_rkd3y")])
-stages = Array[ExtResource("22_f87rs")]([ExtResource("32_a6it7")])
+stages = Array[ExtResource("22_f87rs")]([ExtResource("32_a6it7"), ExtResource("50_tut01"), ExtResource("51_tut02"), ExtResource("52_tut03")])
 strength_table = ExtResource("33_waafd")
 morale_table = ExtResource("29_o51o8")
 unit_level_table = ExtResource("49_7cqgm")

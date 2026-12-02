@@ -122,11 +122,13 @@ func _on_deploy_pressed() -> void:
 	AudioService.play_ui_click()
 	deploy_battle_requested.emit(stage_id)
 	if SceneRouter != null and is_inside_tree() and get_tree().current_scene == self:
-		SceneRouter.go_to_battle(stage_id, false, 1258, true)
+		var seed_val: int = (90100 + _stage.stage_order) if (_stage != null and _stage.is_tutorial()) else 1258
+		SceneRouter.go_to_battle(stage_id, false, seed_val, true)
 
 
 func _on_back_pressed() -> void:
 	AudioService.play_ui_cancel()
 	back_requested.emit()
 	if SceneRouter != null and is_inside_tree() and get_tree().current_scene == self:
-		SceneRouter.go_to_campaign()
+		var target_cid: StringName = _stage.campaign_id if _stage != null else &"tran_1258"
+		SceneRouter.go_to_campaign(target_cid)

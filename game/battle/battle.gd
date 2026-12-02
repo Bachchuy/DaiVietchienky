@@ -20,6 +20,9 @@ const DRAG_THRESHOLD_PX: float = 6.0
 @onready var command_dock: CommandDock = $ScreenHudCanvasLayer/CommandDock
 @onready var recruit_modal: RecruitModal = $ScreenHudCanvasLayer/RecruitModal
 @onready var tactic_modal: TacticModal = $ScreenHudCanvasLayer/TacticModal
+@onready var tutorial_beacon: TutorialHexBeacon = $BattleMap/TutorialHexBeacon
+@onready var tutorial_guide: TutorialGuidePanel = $ScreenHudCanvasLayer/TutorialGuidePanel
+@onready var terrain_info_card: TerrainInfoCard = $ScreenHudCanvasLayer/TerrainInfoCard
 @onready var modals: BattleModalsLayer = $ScreenHudCanvasLayer/BattleModals
 
 var _press_pos: Vector2 = Vector2.ZERO
@@ -71,11 +74,25 @@ func _wire_signals() -> void:
 		session.battle_ended.connect(_on_battle_ended)
 
 	if fsm != null:
-		fsm.selection_changed.connect(func(_uid: int, _st: BattleInputFSM.State) -> void: _refresh_hud())
+		fsm.selection_changed.connect(func(uid: int, _st: BattleInputFSM.State) -> void:
+			if terrain_info_card != null and uid >= 0:
+				terrain_info_card.hide_card()
+			_refresh_hud()
+		)
 		fsm.highlights_changed.connect(_on_highlights_changed)
 		fsm.hex_inspected.connect(_on_hex_inspected)
 		fsm.facility_recruit_requested.connect(_on_facility_recruit_requested)
 		fsm.modal_cancel_requested.connect(_on_modal_cancel_requested)
+
+	if terrain_info_card != null:
+		terrain_info_card.detail_requested.connect(func() -> void:
+			if unit_inspector != null:
+				unit_inspector.open_inspector()
+		)
+		terrain_info_card.dismissed.connect(func() -> void:
+			if fsm != null and fsm.current_state == BattleInputFSM.State.IDLE and map_view != null:
+				map_view.set_highlights([], [], [], Vector2i(-999, -999))
+		)
 
 	if camera != null:
 		camera.right_click_cancelled.connect(func() -> void:
@@ -143,7 +160,18 @@ func _wire_signals() -> void:
 		)
 		modals.return_to_campaign_requested.connect(func() -> void:
 			if SceneRouter != null:
-				SceneRouter.go_to_campaign()
+				var ctx: BattleContext = session.get_context() if session != null else null
+				var st: StageDef = ctx.stage_def if ctx != null else null
+				var target_cid: StringName = &"tran_1258"
+				if st != null and st.is_tutorial():
+					var won_final: bool = ctx.is_battle_over and ctx.winner_faction_id == session.get_player_faction_id() and _find_next_tutorial_stage_id(ctx) <= 0
+					target_cid = &"tran_1258" if won_final else &"tutorial"
+				SceneRouter.go_to_campaign(target_cid)
+		)
+		modals.next_stage_requested.connect(func(next_sid: int) -> void:
+			if session != null and next_sid > 0:
+				show_briefing_on_start = true
+				session.start_battle(next_sid, 90100 + (next_sid % 10))
 		)
 	if unit_inspector != null:
 		unit_inspector.opened.connect(_sync_ui_input_lock)
@@ -189,6 +217,10 @@ func _on_modal_cancel_requested() -> void:
 		recruit_modal.close_modal()
 	elif unit_inspector != null and unit_inspector.visible:
 		unit_inspector.close_inspector()
+	elif terrain_info_card != null and terrain_info_card.visible:
+		terrain_info_card.hide_card()
+		if map_view != null and fsm != null and fsm.current_state == BattleInputFSM.State.IDLE:
+			map_view.set_highlights([], [], [], Vector2i(-999, -999))
 	elif modals != null and modals.active_modal == BattleModalsLayer.ActiveModal.PAUSE:
 		modals.close_all()
 	elif modals != null and modals.active_modal == BattleModalsLayer.ActiveModal.NONE:
@@ -224,6 +256,10 @@ func _on_battle_started(stage_def: StageDef, ctx: BattleContext) -> void:
 	_refresh_hud()
 	if unit_inspector != null:
 		unit_inspector.clear_inspection()
+	if terrain_info_card != null:
+		terrain_info_card.hide_card()
+	if tutorial_guide != null:
+		tutorial_guide.bind_battle(session, fsm, map_view, camera, command_dock, unit_inspector, tactic_modal, tutorial_beacon)
 	if show_briefing_on_start and modals != null and stage_def != null:
 		modals.show_briefing(stage_def)
 
@@ -244,8 +280,19 @@ func _on_highlights_changed(mv: Array[Vector2i], atk: Array[Vector2i], sk: Array
 
 
 func _on_hex_inspected(info: Dictionary) -> void:
+	var enriched: Dictionary = info.duplicate()
+	if map_view != null and bool(enriched.get("valid", false)) and bool(enriched.get("explored", true)):
+		var odd_r: Vector2i = HexMath.axial_to_odd_r(enriched.get("hex", Vector2i.ZERO) as Vector2i)
+		var summary: Dictionary = map_view.get_cell_summary(odd_r)
+		if not summary.is_empty():
+			enriched["landform_name"] = str(summary.get("terrain_name", ""))
 	if unit_inspector != null:
-		unit_inspector.set_inspected_data(info, session.get_context())
+		unit_inspector.set_inspected_data(enriched, session.get_context())
+	if terrain_info_card != null:
+		if fsm != null and fsm.current_state == BattleInputFSM.State.IDLE and bool(enriched.get("valid", false)):
+			terrain_info_card.show_hex_info(enriched, session.get_context())
+		else:
+			terrain_info_card.hide_card()
 	if command_dock != null:
 		var has_insp: bool = unit_inspector != null and unit_inspector.has_inspectable_target()
 		command_dock.sync_state(session, fsm, has_insp)
@@ -258,13 +305,31 @@ func _on_pause_requested() -> void:
 
 func _on_battle_ended(winner_fid: int, reason: String, stars: int) -> void:
 	_refresh_hud()
+	if terrain_info_card != null:
+		terrain_info_card.hide_card()
 	if recruit_modal != null:
 		recruit_modal.close_modal()
 	if tactic_modal != null:
 		tactic_modal.close_modal()
 	if modals != null:
 		var is_win: bool = winner_fid == session.get_player_faction_id()
-		modals.show_result(is_win, reason, stars)
+		var ctx: BattleContext = session.get_context() if session != null else null
+		var is_tut: bool = ctx != null and ctx.stage_def != null and ctx.stage_def.is_tutorial()
+		var next_sid: int = _find_next_tutorial_stage_id(ctx) if (is_tut and is_win) else 0
+		modals.show_result(is_win, reason, stars, is_tut, next_sid)
+
+
+func _find_next_tutorial_stage_id(ctx: BattleContext) -> int:
+	if ctx == null or ctx.stage_def == null or not ctx.stage_def.is_tutorial():
+		return 0
+	if ctx.registry != null:
+		var list: Array[StageDef] = ctx.registry.get_stages_by_campaign(ctx.stage_def.campaign_id)
+		for i: int in range(list.size()):
+			if list[i] != null and list[i].stage_id == ctx.stage_def.stage_id and i + 1 < list.size():
+				return list[i + 1].stage_id
+	if SceneRouter != null:
+		return SceneRouter.get_next_stage_in_campaign(ctx.stage_def.stage_id, ctx.registry)
+	return 0
 
 
 func _on_facility_recruit_requested(hex: Vector2i) -> void:

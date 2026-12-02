@@ -5,9 +5,12 @@ extends Node2D
 const DEFAULT_FRAMES_PATH := "res://assets_placeholder/gc_rome/units/infantry_spearman_frames.tres"
 const EMBARK_BOAT_FRAMES_PATH := "res://assets_placeholder/gc_rome/units/navy_light_boat_frames.tres"
 const COMMON_ANIMS_PATH := "res://assets_placeholder/gc_rome/units/unit_common_anims.tres"
-const STATUS_HIGH_ICON := "res://assets_placeholder/gc_rome/ui/status_01.tres"
-const STATUS_LOW_ICON := "res://assets_placeholder/gc_rome/ui/status_02.tres"
-const STATUS_CHAOS_ICON := "res://assets_placeholder/gc_rome/ui/status_03.tres"
+const MORALE_ICONS: Dictionary = {
+	UnitCombatState.MoraleLevel.HIGH: preload("res://assets_clean/icons/morale_high.svg"),
+	UnitCombatState.MoraleLevel.NORMAL: preload("res://assets_clean/icons/morale_normal.svg"),
+	UnitCombatState.MoraleLevel.LOW: preload("res://assets_clean/icons/morale_low.svg"),
+	UnitCombatState.MoraleLevel.CHAOS: preload("res://assets_clean/icons/morale_chaos.svg"),
+}
 
 const FACTION_PALETTE: Dictionary = {
 	1: Color(0.92, 0.28, 0.22, 1.0),
@@ -158,11 +161,9 @@ func _circle_style(bg: Color, border: Color, border_w: int) -> StyleBoxFlat:
 	sb.set_corner_radius_all(26)
 	return sb
 
-
 func _ensure_unique_shader_material() -> void:
 	if sprite != null and sprite.material is ShaderMaterial:
 		sprite.material = (sprite.material as ShaderMaterial).duplicate()
-
 
 func _load_common_animations() -> void:
 	if anim_player == null or anim_player.has_animation_library(&"common"):
@@ -171,7 +172,6 @@ func _load_common_animations() -> void:
 		var lib: AnimationLibrary = ResourceLoader.load(COMMON_ANIMS_PATH) as AnimationLibrary
 		if lib != null:
 			anim_player.add_animation_library(&"common", lib)
-
 
 func sync_from_unit(
 		unit: BattleUnit,
@@ -193,9 +193,9 @@ func sync_from_unit(
 		sprite.flip_h = unit.facing_dir < 0
 
 	var faction_col: Color = get_faction_color(unit.faction_id, player_faction_id)
-	_apply_shader_params(faction_col, 0.75 if unit.has_acted else 0.0)
-	set_ready_ring(is_active_faction and unit.is_alive() and not unit.has_acted)
-
+	var is_player_unit: bool = unit.faction_id == player_faction_id
+	_apply_shader_params(faction_col, 0.75 if (is_player_unit and unit.has_acted) else 0.0)
+	set_ready_ring(is_active_faction and is_player_unit and unit.is_alive() and not unit.has_acted)
 	_sync_stack_hp_bars(unit, faction_col)
 	_sync_badges(unit)
 	_sync_strategic_token(unit, faction_col)
@@ -273,13 +273,13 @@ func _sync_badges(unit: BattleUnit) -> void:
 		level_badge.visible = not is_strategic_mode
 	if morale_icon != null and morale_icon.get_parent() is Control:
 		var status_row := morale_icon.get_parent() as Control
-		status_row.position.y = tip_y - 16.0
+		status_row.position.y = tip_y - 18.0
 		status_row.visible = not is_strategic_mode
 	var morale: int = unit.combat_state.get_effective_morale()
 	if morale_icon != null:
-		var icon_path: String = STATUS_HIGH_ICON if morale == UnitCombatState.MoraleLevel.HIGH else (STATUS_LOW_ICON if morale == UnitCombatState.MoraleLevel.LOW else (STATUS_CHAOS_ICON if morale == UnitCombatState.MoraleLevel.CHAOS else ""))
-		morale_icon.visible = not icon_path.is_empty() and ResourceLoader.exists(icon_path)
-		if morale_icon.visible: morale_icon.texture = ResourceLoader.load(icon_path) as Texture2D
+		var m_tex: Texture2D = MORALE_ICONS.get(morale, null) as Texture2D
+		morale_icon.texture = m_tex
+		morale_icon.visible = m_tex != null
 	if status_tag != null:
 		var cc: PackedStringArray = []
 		if unit.combat_state.is_chaos(): cc.append("LOAN")

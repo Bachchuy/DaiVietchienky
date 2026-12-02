@@ -105,6 +105,55 @@ offset_bottom = 316.0
 disabled = true
 text = "🔒 02 · Phù Lỗ (Sắp mở)"
 
+[node name="TutorialChapterPanel" type="PanelContainer" parent="HudLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 78.0
+offset_right = -308.0
+offset_bottom = -88.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="HudLayer/TutorialChapterPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="HudLayer/TutorialChapterPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderLabel" type="Label" parent="HudLayer/TutorialChapterPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.86, 0.44, 1)
+theme_override_font_sizes/font_size = 24
+text = "THAO TRƯỜNG HUẤN LUYỆN · CHƯƠNG 0"
+horizontal_alignment = 1
+
+[node name="SubLabel" type="Label" parent="HudLayer/TutorialChapterPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.86, 0.76, 1)
+theme_override_font_sizes/font_size = 15
+text = "Hoàn thành 3 trận thực hành ngắn để nắm vững cách chơi. Tất cả bài đều mở khóa sẵn."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="HudLayer/TutorialChapterPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CardsRow" type="HBoxContainer" parent="HudLayer/TutorialChapterPanel/Margin/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+alignment = 1
+
 [node name="ChapterSidebar" type="PanelContainer" parent="HudLayer"]
 anchors_preset = 11
 anchor_left = 1.0
@@ -123,6 +172,12 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
+
+[node name="Chapter00Button" type="Button" parent="HudLayer/ChapterSidebar/Scroll/ChapterVBox"]
+custom_minimum_size = Vector2(248, 86)
+layout_mode = 2
+text = "📖 CHƯƠNG 0 (LUYỆN QUÂN)
+3 Bài Hướng Dẫn (0/3)"
 
 [node name="Chapter01Button" type="Button" parent="HudLayer/ChapterSidebar/Scroll/ChapterVBox"]
 custom_minimum_size = Vector2(248, 86)

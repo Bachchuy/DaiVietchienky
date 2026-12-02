@@ -1,6 +1,6 @@
-[gd_resource type="StyleBoxTexture" format=3]
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://kxmnehe0wn8q"]
 
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/ui/ui_atlas_1.webp" id="1_prdie"]
+[ext_resource type="Texture2D" uid="uid://xagh5sg3w0e2" path="res://assets_placeholder/gc_rome/ui/ui_atlas_1.webp" id="1_prdie"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_la7qu"]
 atlas = ExtResource("1_prdie")

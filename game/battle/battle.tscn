@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://game/battle/battle.gd" id="1_battle"]
 [ext_resource type="Script" path="res://game/battle/battle_session.gd" id="2_session"]
@@ -15,6 +15,9 @@
 [ext_resource type="PackedScene" path="res://ui/battle_hud/battle_modals.tscn" id="13_modals"]
 [ext_resource type="PackedScene" path="res://ui/battle_hud/recruit_modal.tscn" id="14_rec"]
 [ext_resource type="Script" path="res://ui/battle_hud/tactic_modal.gd" id="15_tac"]
+[ext_resource type="Script" path="res://game/battle/map/tutorial_hex_beacon.gd" id="16_beacon"]
+[ext_resource type="PackedScene" path="res://ui/battle_hud/tutorial_guide_panel.tscn" id="17_tutguide"]
+[ext_resource type="PackedScene" path="res://ui/battle_hud/terrain_info_card.tscn" id="18_tcard"]
 
 [node name="BattleScreen" type="Node2D"]
 script = ExtResource("1_battle")
@@ -31,6 +34,10 @@ script = ExtResource("3_fsm")
 z_index = 36
 y_sort_enabled = true
 script = ExtResource("5_ulayer")
+
+[node name="TutorialHexBeacon" type="Node2D" parent="BattleMap"]
+z_index = 39
+script = ExtResource("16_beacon")
 
 [node name="BattleCamera" type="Camera2D" parent="."]
 script = ExtResource("6_cam")
@@ -65,5 +72,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("15_tac")
+
+[node name="TutorialGuidePanel" parent="ScreenHudCanvasLayer" instance=ExtResource("17_tutguide")]
+
+[node name="TerrainInfoCard" parent="ScreenHudCanvasLayer" instance=ExtResource("18_tcard")]
 
 [node name="BattleModals" parent="ScreenHudCanvasLayer" instance=ExtResource("13_modals")]

@@ -272,7 +272,7 @@ func bind_battle_map(map_state: BattleMapState, stage: StageDef = null, master_m
 	_rebuild_vectors(crop_rivers, false, 1.35)
 	_rebuild_props(fac_cells, true)
 	_paint_grid()
-	edge_clouds.build(get_map_world_rect(), 115.0)
+	edge_clouds.build(get_map_world_rect(), 68.0, 36.0)
 	refresh_facilities(map_state)
 	refresh_fog(map_state, stage.player_faction_id if stage != null else 1)
 

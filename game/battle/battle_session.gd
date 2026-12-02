@@ -315,6 +315,7 @@ func _on_controller_event(event_name: StringName, payload: Dictionary) -> void:
 				var sid_key: String = str(controller.ctx.stage_def.stage_id)
 				stages_map[sid_key] = maxi(int(stages_map.get(sid_key, 0)), stars_val)
 				prof["stage_stars"] = stages_map
-				prof = VeteranCorps.record_stage_victory(prof, controller.ctx)
+				if not controller.ctx.stage_def.is_tutorial():
+					prof = VeteranCorps.record_stage_victory(prof, controller.ctx)
 				save_manager.save_player_profile(prof)
 			battle_ended.emit(winner_fid, str(payload.get("reason", "")), stars_val)

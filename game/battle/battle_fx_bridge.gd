@@ -37,6 +37,8 @@ func bind_all(
 		session.scenario_action_requested.connect(_on_scenario_action)
 	if not session.faction_turn_started.is_connected(_on_faction_turn_started):
 		session.faction_turn_started.connect(_on_faction_turn_started)
+	if not session.ai_turn_finished.is_connected(_on_ai_turn_finished):
+		session.ai_turn_finished.connect(_on_ai_turn_finished)
 	if not session.camera_lock_changed.is_connected(_on_camera_lock_changed):
 		session.camera_lock_changed.connect(_on_camera_lock_changed)
 	if not session.battle_ended.is_connected(_on_battle_ended):
@@ -51,6 +53,16 @@ func _on_camera_lock_changed(locked: bool) -> void:
 func _on_faction_turn_started(_round: int, _fid: int, is_player: bool) -> void:
 	if audio_mgr != null:
 		audio_mgr.set_bgm_state(&"calm" if is_player else &"combat")
+	_sync_all_unit_views()
+
+
+func _on_ai_turn_finished(_faction_id: int) -> void:
+	_sync_all_unit_views()
+
+
+func _sync_all_unit_views() -> void:
+	if unit_layer != null and session != null and session.get_context() != null and map_view != null:
+		unit_layer.sync_all_units(session.get_context(), map_view, session.get_player_faction_id())
 
 
 func _on_march_undone(_res: Dictionary) -> void:
@@ -83,6 +95,9 @@ func _on_command_executed(cmd_type: StringName, res: Dictionary) -> void:
 			juice.emit_particles(&"dust_trail", pos)
 			if bool(res.get("captured_facility", false)):
 				juice.spawn_floating_text(pos, "CHIẾM ĐỒN!", Color(1.0, 0.9, 0.35, 1.0))
+			for chaos_v: Variant in (res.get("trapped_chaos_hexes", []) as Array):
+				if chaos_v is Vector2i:
+					juice.spawn_floating_text(map_view.axial_to_pixel(chaos_v as Vector2i), "HỖN LOẠN!", Color(1.0, 0.42, 0.28, 1.0))
 		if audio_mgr != null:
 			var move_u: BattleUnit = ctx.get_unit(uid)
 			if bool(res.get("captured_facility", false)):
@@ -274,6 +289,7 @@ func _on_scenario_action(act: Dictionary) -> void:
 
 
 func _on_battle_ended(winner_fid: int, _reason: String, _stars: int) -> void:
+	_sync_all_unit_views()
 	if audio_mgr == null or session == null:
 		return
 	var is_win: bool = winner_fid == session.get_player_faction_id()

@@ -68,6 +68,8 @@ func test_e2e_main_menu_to_battle_loop_and_result_modal() -> void:
 	push_click_control(battle.command_dock.inspect_button)
 	await pump_frames(2)
 	assert_true(battle.unit_inspector.visible, "Clicking [!] must open Unit Information popup")
+	assert_not_null(battle.unit_inspector.portrait_rect.texture)
+	assert_lt(battle.unit_inspector.portrait_rect.texture.get_size().x, 300.0, "UnitInspector troop sprite must be tightly cropped")
 	assert_button_reachable(battle.unit_inspector.close_button, Vector2.ZERO, "UnitInspector.Close")
 	push_click_control(battle.unit_inspector.close_button)
 	await pump_frames(2)

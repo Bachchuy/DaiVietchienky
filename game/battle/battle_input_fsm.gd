@@ -107,12 +107,15 @@ func handle_hex_tap(hex: Vector2i, right_click: bool = false) -> void:
 
 	match current_state:
 		State.IDLE:
-			hex_inspected.emit(inspect_info)
 			var u: BattleUnit = inspect_info.get("unit", null) as BattleUnit
 			if BattleInputRules.is_unit_selectable(ctx, u, player_fid):
 				_enter_unit_state(u)
+				hex_inspected.emit(inspect_info)
 			elif _is_manageable_friendly_facility(ctx, inspect_info, player_fid):
+				hex_inspected.emit(inspect_info)
 				facility_recruit_requested.emit(hex)
+			else:
+				_focus_inspected_hex(inspect_info, hex)
 
 		State.UNIT_SELECTED:
 			if attack_hexes.has(hex):
@@ -121,31 +124,37 @@ func handle_hex_tap(hex: Vector2i, right_click: bool = false) -> void:
 			if move_hexes.has(hex):
 				_execute_march(hex)
 				return
-			hex_inspected.emit(inspect_info)
 			var u: BattleUnit = inspect_info.get("unit", null) as BattleUnit
 			if u != null and u.unit_id == selected_unit_id and _is_manageable_friendly_facility(ctx, inspect_info, player_fid):
 				reset_to_idle()
+				hex_inspected.emit(inspect_info)
 				facility_recruit_requested.emit(hex)
 				return
 			if BattleInputRules.is_unit_selectable(ctx, u, player_fid) and u.unit_id != selected_unit_id:
 				_enter_unit_state(u)
+				hex_inspected.emit(inspect_info)
 			else:
 				reset_to_idle()
 				if _is_manageable_friendly_facility(ctx, inspect_info, player_fid):
+					hex_inspected.emit(inspect_info)
 					facility_recruit_requested.emit(hex)
+				else:
+					_focus_inspected_hex(inspect_info, hex)
 
 		State.POST_MOVE_ACTION:
 			if attack_hexes.has(hex):
 				_execute_attack(hex)
 				return
-			hex_inspected.emit(inspect_info)
 			var u: BattleUnit = inspect_info.get("unit", null) as BattleUnit
 			if u != null and u.unit_id == selected_unit_id:
+				hex_inspected.emit(inspect_info)
 				return
 			if BattleInputRules.is_unit_selectable(ctx, u, player_fid):
 				_enter_unit_state(u)
+				hex_inspected.emit(inspect_info)
 			else:
 				reset_to_idle()
+				_focus_inspected_hex(inspect_info, hex)
 
 		State.SKILL_TARGETING:
 			if skill_hexes.has(hex):
@@ -183,6 +192,9 @@ func handle_cancel() -> void:
 func trigger_skill_targeting() -> bool:
 	if not _can_accept_player_commands():
 		return false
+	if current_state == State.SKILL_TARGETING and skill_hexes.size() == 1:
+		_execute_skill(skill_hexes[0])
+		return true
 	var sel: BattleUnit = _get_selected_unit()
 	if sel == null:
 		return false
@@ -260,6 +272,12 @@ func reset_to_idle() -> void:
 	_set_state(State.IDLE)
 	selection_changed.emit(-1, current_state)
 	highlights_changed.emit(move_hexes, attack_hexes, skill_hexes, Vector2i(-999, -999))
+
+
+func _focus_inspected_hex(inspect_info: Dictionary, hex: Vector2i) -> void:
+	hex_inspected.emit(inspect_info)
+	if bool(inspect_info.get("valid", false)):
+		highlights_changed.emit(move_hexes, attack_hexes, skill_hexes, hex)
 
 
 func _can_accept_player_commands() -> bool:

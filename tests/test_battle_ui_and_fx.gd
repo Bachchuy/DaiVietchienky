@@ -132,3 +132,145 @@ func test_hex_borders_closed_loop_and_campaign_stage02_name() -> void:
 	assert_not_null(st2)
 	assert_true(st2.text.contains("Phù Lỗ"), "Stage 02 label must be Phù Lỗ instead of Đông Bộ Đầu")
 	camp._on_banner_clicked(&"b_test", 0, Vector2(10, 20))
+
+
+func test_tap_hex_shows_terrain_info_card_and_fog_protection() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var battle: BattleScreen = (ResourceLoader.load("res://game/battle/battle.tscn") as PackedScene).instantiate() as BattleScreen
+	battle.auto_start_on_ready = false
+	battle.show_briefing_on_start = false
+	track_node(battle)
+	await pump_frames(1)
+
+	assert_true(battle.start_battle_stage(90102, 90102, reg))
+	await pump_frames(2)
+	if battle.modals.active_modal == BattleModalsLayer.ActiveModal.DIALOGUE:
+		push_click_control(battle.modals.dialogue_modal.confirm_button)
+		await pump_frames(2)
+
+	# 1. Tap an empty Forest hex (4, 2) -> TerrainInfoCard appears immediately with Forest details
+	var forest_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(4, 2))
+	battle.fsm.handle_hex_tap(forest_hex)
+	await pump_frames(2)
+	assert_true(battle.terrain_info_card.visible, "Tapping empty hex must show TerrainInfoCard")
+	assert_true(battle.terrain_info_card.title_label.text.contains("Rừng"), "Terrain title must show Rừng")
+	assert_true(battle.terrain_info_card.defense_label.text.contains("20%"), "Forest defense reduction 20% must show")
+	assert_true(battle.terrain_info_card.move_label.text.contains("3 MP"), "Forest infantry move cost 3 MP must show")
+	assert_button_reachable(battle.terrain_info_card.detail_button, Vector2.ZERO, "TerrainCard.Detail")
+	assert_button_reachable(battle.terrain_info_card.close_button, Vector2.ZERO, "TerrainCard.Close")
+
+	# 2. Clicking [!] on TerrainInfoCard opens full UnitInspector terrain view with tile icon
+	push_click_control(battle.terrain_info_card.detail_button)
+	await pump_frames(2)
+	assert_true(battle.unit_inspector.visible, "Detail button must open UnitInspector for terrain")
+	assert_true(battle.unit_inspector.portrait_rect.visible, "UnitInspector terrain view must show hex tile preview")
+	push_click_control(battle.unit_inspector.close_button)
+	await pump_frames(2)
+
+	# 3. Clicking close button dismisses TerrainInfoCard; selecting friendly unit also hides it
+	push_click_control(battle.terrain_info_card.close_button)
+	await pump_frames(1)
+	assert_false(battle.terrain_info_card.visible)
+
+	battle.fsm.handle_hex_tap(forest_hex)
+	await pump_frames(1)
+	assert_true(battle.terrain_info_card.visible)
+	battle.fsm.handle_hex_tap(HexMath.odd_r_to_axial(Vector2i(2, 3)))
+	await pump_frames(1)
+	assert_false(battle.terrain_info_card.visible, "Selecting ready unit must hide TerrainInfoCard")
+
+	# 4. Fog protection: tapping UNEXPLORED hex must not leak underlying terrain
+	assert_true(battle.start_battle_stage(10101, 1258, reg))
+	await pump_frames(2)
+	var fog_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(0, 0))
+	if battle.session.get_context().map_state.get_fog_state(1, fog_hex) == BattleMapState.FogState.UNEXPLORED:
+		battle.fsm.handle_hex_tap(fog_hex)
+		await pump_frames(1)
+		assert_true(battle.terrain_info_card.visible)
+		assert_true(battle.terrain_info_card.title_label.text.contains("sương mù"), "UNEXPLORED hex must hide real terrain behind fog label")
+
+
+func test_edge_clouds_below_units_and_ready_ring_player_turn_only() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var battle: BattleScreen = (ResourceLoader.load("res://game/battle/battle.tscn") as PackedScene).instantiate() as BattleScreen
+	battle.auto_start_on_ready = false
+	battle.show_briefing_on_start = false
+	track_node(battle)
+	await pump_frames(1)
+
+	battle.session.save_dir = "user://saves_test_ready_ring"
+	battle.session.auto_save_on_turn_boundary = false
+	assert_true(battle.start_battle_stage(90101, 90101, reg))
+	await pump_frames(2)
+
+	# 1. EdgeClouds must render beneath UnitLayer and frame outside playable hex rect
+	assert_lt(battle.map_view.edge_clouds.z_index, battle.unit_layer.z_index, "EdgeClouds must stay beneath UnitLayer")
+	var map_rect: Rect2 = battle.map_view.get_map_world_rect()
+	var play_rect_vec: Vector4 = (battle.map_view.edge_clouds.material as ShaderMaterial).get_shader_parameter(&"play_rect") as Vector4
+	assert_lt(play_rect_vec.x, map_rect.position.x, "Tactical play_rect left edge must pad outward")
+	assert_lt(play_rect_vec.y, map_rect.position.y, "Tactical play_rect top edge must pad outward")
+	assert_gt(play_rect_vec.z, map_rect.end.x, "Tactical play_rect right edge must pad outward")
+	assert_gt(play_rect_vec.w, map_rect.end.y, "Tactical play_rect bottom edge must pad outward")
+
+	# 2. Round 1 player turn: ready player units have ready_ring, enemy units NEVER have ready_ring
+	var p_view: UnitView = battle.unit_layer.get_unit_view(101)
+	var e_view: UnitView = battle.unit_layer.get_unit_view(201)
+	assert_not_null(p_view)
+	assert_not_null(e_view)
+	assert_true(p_view.ready_ring.visible, "Player unit must show ready_ring on player turn")
+	assert_false(e_view.ready_ring.visible, "Enemy unit must NEVER show ready_ring")
+
+	# After player acts (Wait) and ends turn, AI finishes -> Round 2 player turn restores ready_ring on player & keeps enemy off
+	battle.fsm.handle_hex_tap(battle.session.get_context().get_unit(101).hex)
+	battle.fsm.wait_selected()
+	await pump_frames(1)
+	assert_false(p_view.ready_ring.visible, "Acted player unit hides ready_ring")
+
+	battle.session.set_fast_ai(true)
+	battle.fsm.end_player_turn()
+	await pump_frames(3)
+	assert_eq(battle.session.get_context().current_round, 2, "Must advance to Round 2 player turn")
+	assert_true(p_view.ready_ring.visible, "New player turn must immediately restore ready_ring on player unit")
+	assert_false(e_view.ready_ring.visible, "Enemy unit must still have no ready_ring after AI turn")
+
+
+func test_morale_icons_on_unit_view_and_inspector() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var view: UnitView = (ResourceLoader.load("res://game/battle/units/unit_view.tscn") as PackedScene).instantiate() as UnitView
+	var inspector: UnitInspectorPanel = (ResourceLoader.load("res://ui/battle_hud/unit_inspector.tscn") as PackedScene).instantiate() as UnitInspectorPanel
+	track_node(view)
+	track_node(inspector)
+	await pump_frames(1)
+
+	var u := BattleUnit.new()
+	u.setup(101, 1, reg.get_troop(40101), Vector2i(2, 2), 3, null, reg.unit_level_table)
+	var ctx := BattleContext.new()
+	ctx.registry = reg
+	ctx.factions[1] = {"display_name": "Đại Việt"}
+
+	var seen_view_textures: Dictionary = {}
+	var seen_insp_textures: Dictionary = {}
+	for lv: int in [
+		UnitCombatState.MoraleLevel.CHAOS,
+		UnitCombatState.MoraleLevel.LOW,
+		UnitCombatState.MoraleLevel.NORMAL,
+		UnitCombatState.MoraleLevel.HIGH,
+	]:
+		u.combat_state.morale = lv
+		view.sync_from_unit(u, 1, Vector2.ZERO, true)
+		assert_true(view.morale_icon.visible, "UnitView must show morale icon for level %d" % lv)
+		assert_not_null(view.morale_icon.texture)
+		seen_view_textures[view.morale_icon.texture] = true
+
+		inspector.set_inspected_data({"valid": true, "unit": u, "terrain": BattleMapState.TerrainType.PLAINS}, ctx)
+		assert_true(inspector.morale_row.visible, "UnitInspector MoraleRow must be visible for units")
+		assert_true(inspector.morale_icon.visible, "UnitInspector must show morale icon for level %d" % lv)
+		assert_not_null(inspector.morale_icon.texture)
+		assert_false(inspector.morale_label.text.contains("🚩"), "Must not rely on missing-glyph flag emoji")
+		seen_insp_textures[inspector.morale_icon.texture] = true
+
+	assert_eq(seen_view_textures.size(), 4, "Each morale tier must have a distinct UnitView icon")
+	assert_eq(seen_insp_textures.size(), 4, "Each morale tier must have a distinct UnitInspector icon")
+
+	inspector.set_inspected_data({"valid": true, "unit": null, "terrain": BattleMapState.TerrainType.FOREST, "explored": true}, ctx)
+	assert_false(inspector.morale_row.visible, "Terrain-only inspector view must hide MoraleRow")

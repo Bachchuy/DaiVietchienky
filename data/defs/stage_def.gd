@@ -42,3 +42,10 @@ extends Resource
 @export var star_conditions: Array[StageConditionDef] = []
 @export var scripted_events: Array[ScenarioEventDef] = []
 @export var dialogues: Array[DialogueLineDef] = []
+
+@export_group("Tutorial")
+@export var tutorial_steps: Array[TutorialStepDef] = []
+
+
+func is_tutorial() -> bool:
+	return campaign_id == &"tutorial" or not tutorial_steps.is_empty()
