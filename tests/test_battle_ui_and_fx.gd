@@ -144,7 +144,7 @@ func test_tap_hex_shows_terrain_info_card_and_fog_protection() -> void:
 
 	assert_true(battle.start_battle_stage(90102, 90102, reg))
 	await pump_frames(2)
-	if battle.modals.active_modal == BattleModalsLayer.ActiveModal.DIALOGUE:
+	while battle.modals.active_modal == BattleModalsLayer.ActiveModal.DIALOGUE:
 		push_click_control(battle.modals.dialogue_modal.confirm_button)
 		await pump_frames(2)
 
@@ -274,3 +274,129 @@ func test_morale_icons_on_unit_view_and_inspector() -> void:
 
 	inspector.set_inspected_data({"valid": true, "unit": null, "terrain": BattleMapState.TerrainType.FOREST, "explored": true}, ctx)
 	assert_false(inspector.morale_row.visible, "Terrain-only inspector view must hide MoraleRow")
+
+
+func test_capital_7_hex_world_map_and_inspector_rendering() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var wm: WorldMapDef = ResourceLoader.load("res://data/maps/vietnam_master_map.res") as WorldMapDef
+	assert_not_null(wm)
+
+	assert_true(str(BattleMapView.FACILITY_SPRITE_SPECS[&"City"].get("path", "")).contains("city_tier_3.tres"), "1-hex City keeps placeholder sprite")
+	assert_true(str(BattleMapView.FACILITY_SPRITE_SPECS[&"Capital"].get("path", "")).ends_with("dv_hue_citadel.png"), "7-hex Capital uses dv_hue_citadel.png")
+
+	var map_view: BattleMapView = (ResourceLoader.load("res://game/battle/map/battle_map.tscn") as PackedScene).instantiate() as BattleMapView
+	track_node(map_view)
+	await pump_frames(1)
+
+	map_view.load_world_map(wm)
+	await pump_frames(1)
+	assert_eq(map_view.building_layer.get_child_count(), 3, "World map must render 3 major 7-hex Citadels (Thang Long, Phu Xuan, Gia Dinh)")
+	for ch: Node in map_view.building_layer.get_children():
+		var sp := ch as Sprite2D
+		assert_not_null(sp)
+		assert_eq(sp.scale, Vector2(0.25, 0.25), "World citadel must use 0.25 scale (2048 -> 512)")
+
+	# Also bind a tactical BattleMapState with 1 7-hex Capital and verify UnitInspector labels
+	var map_state := BattleMapState.new()
+	map_state.init_empty(7, 7, BattleMapState.TerrainType.PLAINS, false)
+	var center: Vector2i = HexMath.odd_r_to_axial(Vector2i(3, 3))
+	var fac := BattleMapState.FacilityInstance.new()
+	fac.facility_instance_id = &"hue_cap"
+	fac.facility_type = &"Capital"
+	fac.display_name = "Thành Huế"
+	fac.owner_faction_id = 1
+	fac.hex = center
+	fac.footprint_radius = 1
+	fac.max_hp = 500
+	fac.building_hp = 500
+	fac.is_military = true
+	map_state.add_facility(fac)
+
+	map_view.bind_battle_map(map_state)
+	await pump_frames(1)
+	assert_eq(map_view.building_layer.get_child_count(), 1, "Tactical 7-hex Capital must spawn 1 combined citadel sprite")
+	assert_eq(map_view.get_cell_summary(HexMath.axial_to_odd_r(center)).get("facility", ""), "Thành Huế")
+	assert_eq(map_view.get_cell_summary(HexMath.axial_to_odd_r(center + Vector2i(1, 0))).get("facility", ""), "Thành Huế")
+
+	var inspector: UnitInspectorPanel = (ResourceLoader.load("res://ui/battle_hud/unit_inspector.tscn") as PackedScene).instantiate() as UnitInspectorPanel
+	track_node(inspector)
+	await pump_frames(1)
+	var ctx := BattleContext.new()
+	ctx.registry = reg
+	ctx.factions = {1: {"display_name": "Đại Việt"}}
+	inspector.set_inspected_data({"valid": true, "hex": center, "unit": null, "facility": fac, "terrain": BattleMapState.TerrainType.PLAINS}, ctx)
+	assert_true(inspector.title_label.text.contains("Tâm thành"), "Center hex inspector must show Tâm thành")
+	inspector.set_inspected_data({"valid": true, "hex": center + Vector2i(1, 0), "unit": null, "facility": fac, "terrain": BattleMapState.TerrainType.PLAINS}, ctx)
+	assert_true(inspector.title_label.text.contains("Ngoại vi"), "Outer hex inspector must show Ngoại vi")
+
+
+func test_tactical_stage_omits_macro_crop_rivers() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var stage: StageDef = ResourceLoader.load("res://data/stages/10101_binh_le_nguyen/stage_10101.tres") as StageDef
+	var wm: WorldMapDef = ResourceLoader.load("res://data/maps/vietnam_master_map.res") as WorldMapDef
+	assert_not_null(stage)
+	assert_not_null(wm)
+	assert_true(stage.use_master_map_base)
+
+	var map_view: BattleMapView = (ResourceLoader.load("res://game/battle/map/battle_map.tscn") as PackedScene).instantiate() as BattleMapView
+	track_node(map_view)
+	await pump_frames(1)
+
+	map_view.load_world_map(wm)
+	await pump_frames(1)
+	var rivers_root: Node = map_view.vector_layers.get_node("RiversRoot")
+	assert_gt(rivers_root.get_node("RiverWaters").get_child_count(), 0, "World map must keep macro vector rivers")
+
+	var map_state := BattleMapState.new()
+	map_state.init_from_stage(stage, reg)
+	map_view.bind_battle_map(map_state, stage, wm)
+	await pump_frames(1)
+
+	assert_gt(map_view.vector_layers.get_node("ShorelinesRoot").get_child_count(), 0, "Binh Le Nguyen must keep Chaikin river shorelines")
+	assert_eq(rivers_root.get_node("RiverBanks").get_child_count(), 0, "Tactical map must not draw macro river banks")
+	assert_eq(rivers_root.get_node("RiverWaters").get_child_count(), 0, "Tactical map must not draw macro river waters")
+	assert_eq(rivers_root.get_node("RiverGlints").get_child_count(), 0, "Tactical map must not draw macro river glints")
+
+
+func test_city_tap_hides_terrain_card_unit_pin_zoom_and_hung_dao_guide() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var battle: BattleScreen = (ResourceLoader.load("res://game/battle/battle.tscn") as PackedScene).instantiate() as BattleScreen
+	battle.auto_start_on_ready = false
+	battle.show_briefing_on_start = false
+	track_node(battle)
+	await pump_frames(1)
+
+	battle.session.save_dir = "user://saves_test_city_tap"
+	battle.session.auto_save_on_turn_boundary = false
+	assert_true(battle.start_battle_stage(90103, 90103, reg))
+	await pump_frames(2)
+
+	# 1. Floating top-left TutorialGuidePanel is removed; general delivers step instructions in DialogueBox
+	assert_false(battle.tutorial_guide.visible, "Floating corner guide box must stay hidden")
+	assert_eq(battle.modals.active_modal, BattleModalsLayer.ActiveModal.DIALOGUE)
+	assert_null(battle.modals.dialogue_modal.find_child("SkipButton", true, false), "DialogueBox must not have SkipButton")
+	assert_eq(battle.modals.dialogue_modal.title_label.text, "Hưng Đạo Vương Trần Quốc Tuấn")
+	assert_true(battle.modals._dialogue_portrait != null and battle.modals._dialogue_portrait.visible)
+	push_click_control(battle.modals.dialogue_modal.confirm_button)
+	await pump_frames(2)
+	assert_eq(battle.modals.active_modal, BattleModalsLayer.ActiveModal.DIALOGUE, "Step 1 guidance must appear in DialogueBox")
+	assert_true(battle.modals.dialogue_modal.body_label.text.contains("Hướng dẫn 1/5"))
+	var any_key := InputEventKey.new()
+	any_key.keycode = KEY_A
+	any_key.pressed = true
+	battle.get_viewport().push_input(any_key)
+	await pump_frames(2)
+	assert_eq(battle.modals.active_modal, BattleModalsLayer.ActiveModal.NONE, "Pressing any key must advance/close DialogueBox")
+
+	# 2. Tapping City hex (1,4) opens RecruitModal and MUST NOT show TerrainInfoCard
+	battle.fsm.handle_hex_tap(HexMath.odd_r_to_axial(Vector2i(1, 4)))
+	await pump_frames(2)
+	assert_true(battle.recruit_modal.visible, "Tapping friendly city must open RecruitModal")
+	assert_false(battle.terrain_info_card.visible, "Tapping city must hide TerrainInfoCard")
+
+	# 3. UnitView circular general pin zooms in on head/face (> 52x52 inside 52x52 clip)
+	var cavalry_uv: UnitView = battle.unit_layer.get_unit_view(101)
+	assert_not_null(cavalry_uv)
+	assert_true(cavalry_uv.general_portrait_pin.visible, "General-led unit must show circular portrait pin")
+	assert_gt(cavalry_uv.general_portrait_rect.size.x, 70.0, "Portrait inside circle must zoom in on head/face")
+	assert_true(cavalry_uv.general_portrait_rect.position.y < 0.0, "Portrait must shift slightly upward to frame head/face")

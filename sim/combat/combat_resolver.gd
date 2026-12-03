@@ -253,8 +253,11 @@ static func resolve_attack(
 	var allies: Array[int] = _to_int_array(options.get("attacker_allies", []))
 	var def_allies: Array[int] = _to_int_array(options.get("defender_allies", []))
 	var fac: BattleMapState.FacilityInstance = map.get_facility_at(target_hex) if map != null else null
-	var has_mil_fac: bool = fac != null and fac.is_military and fac.max_hp > 0
+	var fac_hostile_to_atk: bool = fac != null and fac.owner_faction_id != attacker.faction_id and not allies.has(fac.owner_faction_id)
+	var fac_protects_def: bool = fac != null and (defender == null or fac.owner_faction_id == defender.faction_id or def_allies.has(fac.owner_faction_id))
+	var has_mil_fac: bool = fac != null and fac.is_military and fac.max_hp > 0 and fac_protects_def
 	var active_wall: bool = has_mil_fac and fac.has_active_wall()
+	var active_wall_for_dmg: bool = fac != null and fac.is_military and fac.max_hp > 0 and fac.has_active_wall() and fac_hostile_to_atk
 
 	var atk_aura: Dictionary = MoraleEngine.get_best_aura_bonuses(attacker, all_units, allies)
 	var atk_range: Vector2i = calc_effective_attack_range(attacker, map, registry, int(options.get("aura_atk_pct", 0)))
@@ -294,14 +297,14 @@ static func resolve_attack(
 		var army_dmg: int = calc_damage_to_army({
 			"eff_def": def_val, "dmg_rate": dmg_rate, "is_crit": is_crit, "tac_mult": tac_mult,
 			"atk_dmg_mult": atk_dmg_mult, "atk_roll": atk_roll, "terrain_red_pct": t_red,
-			"facility_red_pct": fac.facility_red_pct if fac != null else 0,
+			"facility_red_pct": fac.facility_red_pct if (fac != null and fac_protects_def) else 0,
 			"wonder_red_pct": wonder_red,
 			"in_military_facility": has_mil_fac, "has_active_wall": active_wall,
 			"vs_city_army": vs_army, "is_counter": false,
 		})
 		res["damage_to_defender"] = army_dmg
 
-	if active_wall:
+	if active_wall_for_dmg:
 		var b_dmg: int = calc_damage_to_building({
 			"building_def": fac.defense, "attack_mode": attacker.troop_def.attack_mode,
 			"is_crit": is_crit, "tac_mult": tac_mult, "atk_dmg_mult": atk_dmg_mult, "atk_roll": atk_roll,

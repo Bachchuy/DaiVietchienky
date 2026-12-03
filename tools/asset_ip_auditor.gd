@@ -23,6 +23,8 @@ const REQUIRED_CLEAN_ASSETS: PackedStringArray = [
 	"res://assets_clean/daiviet/portraits/tran_quang_khai.png",
 	"res://assets_clean/daiviet/portraits/tran_quoc_tuan.png",
 	"res://assets_clean/daiviet/portraits/tran_khanh_du.png",
+	"res://assets_clean/daiviet/props/dv_hue_citadel.png",
+	"res://assets_clean/daiviet/props/dv_kinh_thien_hall.png",
 	"res://assets_clean/shaders/faction_tint.gdshader",
 ]
 

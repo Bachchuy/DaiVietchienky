@@ -21,7 +21,7 @@ const DISTRICT_ICON_PATHS: Dictionary = {
 	&"tax_hall": "res://assets_placeholder/gc_rome/facilities/city_tier_4.tres",
 	&"granary": "res://assets_placeholder/gc_rome/facilities/city_tier_1.tres",
 	&"defense_area": "res://assets_placeholder/gc_rome/facilities/fort_tier_1.tres",
-	&"citadel": "res://assets_placeholder/gc_rome/facilities/fort_tier_3.tres",
+	&"citadel": "res://assets_clean/daiviet/props/dv_hue_citadel.png",
 	&"temple": "res://assets_placeholder/gc_rome/facilities/city_landmark.tres",
 }
 

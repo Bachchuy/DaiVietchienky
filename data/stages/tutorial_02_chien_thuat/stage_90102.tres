@@ -125,8 +125,8 @@ description = "Tổn thất HP <= 40%"
 [sub_resource type="Resource" id="Resource_dlg1"]
 script = ExtResource("2_dlg")
 dialogue_id = &"tut02_intro"
-speaker_general_id = 1008
-speaker_name = "Vua Trần Thái Tông"
+speaker_general_id = 1001
+speaker_name = "Hưng Đạo Vương Trần Quốc Tuấn"
 text = "Muốn thắng địch mạnh, phải biết mượn thế Rừng núi, chia quân kẹp đánh hai đầu làm địch Hỗn loạn và phát động Hào quang Chủ tướng!"
 
 [sub_resource type="Resource" id="Resource_evt1"]

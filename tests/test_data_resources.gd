@@ -9,7 +9,7 @@ func test_registry_loads_all_collections() -> void:
 		return
 	assert_eq(reg.troops.size(), 12, "troops count")
 	assert_eq(reg.generals.size(), 7, "generals count")
-	assert_eq(reg.facilities.size(), 10, "facilities count")
+	assert_eq(reg.facilities.size(), 11, "facilities count")
 	assert_eq(reg.tactics.size(), 1, "tactics count")
 	assert_eq(reg.codex_entries.size(), 4, "codex_entries count")
 	assert_eq(reg.ai_archetypes.size(), 4, "ai_archetypes count")
@@ -60,6 +60,7 @@ func test_unified_facilities_military_and_civilian() -> void:
 		return
 
 	var expected_mil: Dictionary = {
+		&"Capital": [500, 26, 15, 22, 30, 3],
 		&"City": [300, 22, 10, 18, 25, 3],
 		&"Fort": [220, 25, 15, 14, 20, 3],
 		&"Camp": [150, 12, 5, 10, 10, 2],
@@ -77,6 +78,7 @@ func test_unified_facilities_military_and_civilian() -> void:
 			assert_eq(f.army_recovery, int(vals[3]), "%s army_recovery" % str(ftype))
 			assert_eq(f.city_recovery, int(vals[4]), "%s city_recovery" % str(ftype))
 			assert_eq(f.vision_range, int(vals[5]), "%s vision_range" % str(ftype))
+			assert_eq(f.hex_footprint_radius, 1 if ftype == &"Capital" else 0, "%s footprint radius" % str(ftype))
 			assert_not_null(f.icon_texture, "%s icon_texture" % str(ftype))
 
 	for civ_type: StringName in [&"Farm", &"Market", &"Mine", &"Temple", &"Granary", &"Academy"]:

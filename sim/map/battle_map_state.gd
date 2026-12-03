@@ -25,6 +25,7 @@ class FacilityInstance extends RefCounted:
 	var display_name: String = ""
 	var owner_faction_id: int = 0
 	var hex: Vector2i = Vector2i.ZERO
+	var footprint_radius: int = 0
 	var max_hp: int = 0
 	var building_hp: int = 0
 	var defense: int = 0
@@ -43,6 +44,12 @@ class FacilityInstance extends RefCounted:
 
 	func has_active_wall() -> bool:
 		return is_military and max_hp > 0 and building_hp > 0
+
+	func get_footprint_hexes() -> Array[Vector2i]:
+		return [hex] if footprint_radius <= 0 else HexMath.collect_hex_disk(hex, footprint_radius)
+
+	func is_center_hex(h: Vector2i) -> bool:
+		return h == hex
 
 	func is_damaged() -> bool:
 		return max_hp > 0 and building_hp < max_hp
@@ -80,6 +87,7 @@ var _all_hexes: Array[Vector2i] = []
 var _terrains: Dictionary = {}
 var _facilities_by_hex: Dictionary = {}
 var _facilities_by_id: Dictionary = {}
+var _facilities_list: Array[FacilityInstance] = []
 var _units_by_id: Dictionary = {}
 var _units_by_hex: Dictionary = {}
 var _named_areas: Dictionary = {}
@@ -90,7 +98,7 @@ func init_empty(p_width: int, p_height: int, default_terrain: int = TerrainType.
 	width = p_width
 	height = p_height
 	enable_fog = p_enable_fog
-	_all_hexes.clear(); _terrains.clear(); _facilities_by_hex.clear(); _facilities_by_id.clear()
+	_all_hexes.clear(); _terrains.clear(); _facilities_by_hex.clear(); _facilities_by_id.clear(); _facilities_list.clear()
 	_units_by_id.clear(); _units_by_hex.clear(); _named_areas.clear(); _fog_visible.clear(); _fog_explored.clear()
 	for row: int in range(height):
 		for col: int in range(width):
@@ -122,6 +130,7 @@ func init_from_stage(stage: StageDef, registry: DataRegistry) -> void:
 		inst.facility_type = sf.facility_type
 		inst.owner_faction_id = sf.owner_faction_id
 		inst.hex = HexMath.odd_r_to_axial(sf.hex_odd_r)
+		inst.footprint_radius = sf.hex_footprint_radius if sf.hex_footprint_radius >= 0 else (fac_def.hex_footprint_radius if fac_def != null else 0)
 		inst.is_objective = sf.is_objective
 		if fac_def != null:
 			inst.display_name = sf.display_name if not sf.display_name.is_empty() else fac_def.display_name
@@ -206,7 +215,11 @@ func get_terrain_move_cost(hex: Vector2i, unit: MapUnitPresence, friendly_stakes
 func add_facility(fac: FacilityInstance) -> void:
 	if fac == null or not is_valid_hex(fac.hex):
 		return
-	_facilities_by_hex[fac.hex] = fac
+	if not _facilities_list.has(fac):
+		_facilities_list.append(fac)
+	for fh: Vector2i in fac.get_footprint_hexes():
+		if is_valid_hex(fh):
+			_facilities_by_hex[fh] = fac
 	if not fac.facility_instance_id.is_empty():
 		_facilities_by_id[fac.facility_instance_id] = fac
 
@@ -220,14 +233,13 @@ func get_facility_by_id(id: StringName) -> FacilityInstance:
 
 
 func get_all_facilities() -> Array[FacilityInstance]:
-	var out: Array[FacilityInstance] = []
-	for fac: Variant in _facilities_by_hex.values():
-		out.append(fac as FacilityInstance)
-	return out
+	return _facilities_list.duplicate()
 
 
-func can_capture_facility(fac: FacilityInstance, unit: MapUnitPresence) -> bool:
+func can_capture_facility(fac: FacilityInstance, unit: MapUnitPresence, at_hex: Vector2i = Vector2i(-99999, -99999)) -> bool:
 	if fac == null or unit == null or unit.troop_def == null or not unit.is_alive:
+		return false
+	if at_hex.x > -90000 and at_hex != fac.hex:
 		return false
 	if fac.owner_faction_id == unit.faction_id:
 		return false
@@ -238,7 +250,7 @@ func can_capture_facility(fac: FacilityInstance, unit: MapUnitPresence) -> bool:
 
 func capture_facility(hex: Vector2i, new_owner_faction_id: int) -> bool:
 	var fac: FacilityInstance = get_facility_at(hex)
-	if fac == null:
+	if fac == null or hex != fac.hex:
 		return false
 	if fac.owner_faction_id != new_owner_faction_id and fac.turns_unrobbed > 0:
 		fac.just_captured_by_faction = new_owner_faction_id
@@ -314,7 +326,9 @@ func recompute_fog(faction_id: int, allied_factions: Array[int] = []) -> Array[V
 
 	for fac: FacilityInstance in get_all_facilities():
 		if fac.owner_faction_id == faction_id or allied_factions.has(fac.owner_faction_id):
-			_reveal_disk(fac.hex, fac.vision_range, new_vis, exp_map)
+			for fh: Vector2i in fac.get_footprint_hexes():
+				if is_valid_hex(fh):
+					_reveal_disk(fh, fac.vision_range, new_vis, exp_map)
 
 	for h_var: Variant in new_vis.keys():
 		var h: Vector2i = h_var as Vector2i

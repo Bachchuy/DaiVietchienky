@@ -93,16 +93,19 @@ static func compute_attackable_hexes(ctx: BattleContext, unit: BattleUnit) -> Ar
 			continue
 		if fac.owner_faction_id == unit.faction_id or allies.has(fac.owner_faction_id):
 			continue
-		var d: int = HexMath.hex_distance(unit.hex, fac.hex)
-		if d < min_r or d > max_r:
-			continue
-		var garrison: BattleUnit = ctx.get_unit_at(fac.hex)
-		if garrison != null and garrison.is_alive():
-			var gp: BattleMapState.MapUnitPresence = ctx.map_state.get_unit(garrison.unit_id)
-			if not ctx.map_state.is_unit_visible_to(gp, unit.faction_id, allies):
+		for fh: Vector2i in fac.get_footprint_hexes():
+			if not ctx.map_state.is_valid_hex(fh):
 				continue
-		if not out.has(fac.hex):
-			out.append(fac.hex)
+			var d: int = HexMath.hex_distance(unit.hex, fh)
+			if d < min_r or d > max_r:
+				continue
+			var garrison: BattleUnit = ctx.get_unit_at(fh)
+			if garrison != null and garrison.is_alive():
+				var gp: BattleMapState.MapUnitPresence = ctx.map_state.get_unit(garrison.unit_id)
+				if not ctx.map_state.is_unit_visible_to(gp, unit.faction_id, allies):
+					continue
+			if not out.has(fh):
+				out.append(fh)
 	return out
 
 

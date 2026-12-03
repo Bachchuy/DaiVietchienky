@@ -83,7 +83,7 @@ class MarchCommand extends BattleCommand:
 
 		var captured: bool = false
 		var fac: BattleMapState.FacilityInstance = ctx.map_state.get_facility_at(final_hex)
-		if fac != null and ctx.map_state.can_capture_facility(fac, ctx.map_state.get_unit(u.unit_id)):
+		if fac != null and ctx.map_state.can_capture_facility(fac, ctx.map_state.get_unit(u.unit_id), final_hex):
 			captured = ctx.map_state.capture_facility(final_hex, u.faction_id)
 			if captured:
 				u.combat_state.shift_morale(1)

@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://ui/battle_hud/battle_modals.gd" id="1_bmodals"]
 [ext_resource type="PackedScene" path="res://ui/common/modal_frame.tscn" id="2_modal"]
+[ext_resource type="PackedScene" path="res://ui/battle_hud/dialogue_box.tscn" id="3_dbox"]
 
 [node name="BattleModals" type="Control"]
 layout_mode = 3
@@ -15,7 +16,7 @@ script = ExtResource("1_bmodals")
 [node name="BriefingModal" parent="." instance=ExtResource("2_modal")]
 layout_mode = 1
 
-[node name="DialogueModal" parent="." instance=ExtResource("2_modal")]
+[node name="DialogueModal" parent="." instance=ExtResource("3_dbox")]
 layout_mode = 1
 
 [node name="PauseModal" parent="." instance=ExtResource("2_modal")]

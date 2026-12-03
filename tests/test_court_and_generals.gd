@@ -1,0 +1,230 @@
+extends GdTestCase
+## Unit & UI reachability tests for MainMenu (4-button layout), Triều Đình (CourtScreen), and Danh Tướng (GeneralsScreen).
+
+const TEST_SAVE_DIR := "user://saves_test_court"
+
+
+func _clean_test_dir() -> void:
+	var dir: DirAccess = DirAccess.open(TEST_SAVE_DIR)
+	if dir == null:
+		return
+	dir.list_dir_begin()
+	var entry: String = dir.get_next()
+	while not entry.is_empty():
+		if not dir.current_is_dir():
+			dir.remove(entry)
+		entry = dir.get_next()
+	dir.list_dir_end()
+	DirAccess.remove_absolute(TEST_SAVE_DIR)
+
+
+func before_each() -> void:
+	_clean_test_dir()
+
+
+func after_each() -> void:
+	cleanup_tracked_nodes()
+	_clean_test_dir()
+
+
+func test_court_profile_defaults_slots_and_recruitment_rules() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	assert_not_null(reg)
+	var prof: Dictionary = CourtProfile.ensure_defaults({})
+	assert_eq(int(prof["court_level"]), 2)
+	assert_eq(int(prof["gold"]), 2100)
+	assert_eq(int(prof["medals"]), 245)
+	assert_eq(CourtProfile.get_owned_general_ids(prof), [1008])
+	assert_eq(CourtProfile.get_unlocked_slot_count(2), 3)
+
+	var slots: Array[Dictionary] = CourtProfile.get_slot_descriptors(prof, reg)
+	assert_eq(slots.size(), 10)
+	assert_eq(slots[0]["state"], "owned")
+	assert_eq(int(slots[0]["general_id"]), 1008)
+	assert_eq(slots[1]["state"], "empty")
+	assert_eq(slots[2]["state"], "empty")
+	assert_eq(slots[3]["state"], "locked")
+	assert_eq(int(slots[3]["unlock_level"]), 3)
+
+	# Reject enemy general
+	var enemy_gen: GeneralDef = reg.get_general(9001)
+	var enemy_res: Dictionary = CourtProfile.recruit_general(prof, enemy_gen)
+	assert_false(bool(enemy_res["ok"]), "Cannot recruit enemy faction general")
+
+	# Recruit Tran Quoc Tuan (red: 1500 gold, 120 medals)
+	var tqt: GeneralDef = reg.get_general(1001)
+	var ok_res: Dictionary = CourtProfile.recruit_general(prof, tqt)
+	assert_true(bool(ok_res["ok"]), "Must recruit Tran Quoc Tuan with starting funds")
+	var updated: Dictionary = ok_res["profile"] as Dictionary
+	assert_eq(int(updated["gold"]), 600)
+	assert_eq(int(updated["medals"]), 125)
+	assert_eq(CourtProfile.get_owned_general_ids(updated), [1008, 1001])
+
+	# Duplicate rejected
+	var dup_res: Dictionary = CourtProfile.recruit_general(updated, tqt)
+	assert_false(bool(dup_res["ok"]), "Cannot recruit already owned general")
+
+	# Insufficient currency for Tran Quang Khai (red: 1500 gold > 600)
+	var tqk: GeneralDef = reg.get_general(1002)
+	var poor_res: Dictionary = CourtProfile.recruit_general(updated, tqk)
+	assert_false(bool(poor_res["ok"]), "Must reject recruitment when gold is insufficient")
+
+	# Slot cap check with infinite funds
+	updated["gold"] = 99999
+	updated["medals"] = 9999
+	var r3: Dictionary = CourtProfile.recruit_general(updated, tqk)
+	assert_true(bool(r3["ok"]), "Slot 3/3 must succeed")
+	var lpt: GeneralDef = reg.get_general(1009)
+	var r4: Dictionary = CourtProfile.recruit_general(r3["profile"] as Dictionary, lpt)
+	assert_false(bool(r4["ok"]), "Slot 4 must reject at Court Lv.2 (cap 3)")
+
+
+func test_main_menu_court_button_and_archive_layout() -> void:
+	var menu: MainMenuScreen = (ResourceLoader.load("res://scenes/main_menu.tscn") as PackedScene).instantiate() as MainMenuScreen
+	menu.save_dir = TEST_SAVE_DIR
+	track_node(menu)
+	await pump_frames(2)
+
+	assert_true(menu.court_button.text.contains("TRIỀU ĐÌNH"), "3rd menu button must be localized to TRIỀU ĐÌNH")
+	assert_true(menu.get_combined_minimum_size().y <= 720.0, "MainMenu minimum height must fit 1280x720")
+	assert_button_reachable(menu.start_button, Vector2.ZERO, "MainMenu.Start")
+	assert_button_reachable(menu.conquest_button, Vector2.ZERO, "MainMenu.Conquest")
+	assert_button_reachable(menu.court_button, Vector2.ZERO, "MainMenu.Court")
+	assert_button_reachable(menu.archive_button, Vector2.ZERO, "MainMenu.Archive")
+	assert_button_reachable(menu.icon_settings_button, Vector2.ZERO, "MainMenu.SettingsIcon")
+	assert_button_reachable(menu.icon_audio_button, Vector2.ZERO, "MainMenu.AudioIcon")
+	assert_button_reachable(menu.icon_codex_button, Vector2.ZERO, "MainMenu.CodexIcon")
+
+	var court_emitted: Array[bool] = [false]
+	menu.court_requested.connect(func() -> void: court_emitted[0] = true)
+	push_click_control(menu.court_button)
+	await pump_frames(1)
+	assert_true(court_emitted[0], "Clicking TRIỀU ĐÌNH must emit court_requested")
+
+	push_click_control(menu.conquest_button)
+	await pump_frames(1)
+	assert_true(menu.info_modal.visible, "Clicking CHINH PHẠT must open InfoModal")
+	assert_button_reachable(menu.info_modal.confirm_button, Vector2.ZERO, "MainMenu.InfoModal.Confirm")
+	push_click_control(menu.info_modal.confirm_button)
+	await pump_frames(1)
+	assert_false(menu.info_modal.visible)
+
+	push_click_control(menu.icon_settings_button)
+	await pump_frames(1)
+	assert_true(menu.settings_modal.visible, "Clicking Settings icon must open SettingsModal")
+	assert_button_reachable(menu.settings_modal.confirm_button, Vector2.ZERO, "MainMenu.SettingsModal.Confirm")
+	push_click_control(menu.settings_modal.confirm_button)
+	await pump_frames(1)
+	assert_false(menu.settings_modal.visible)
+
+
+func test_court_screen_hub_drawer_and_navigation() -> void:
+	var court: CourtScreen = (ResourceLoader.load("res://ui/court/court_screen.tscn") as PackedScene).instantiate() as CourtScreen
+	court.save_dir = TEST_SAVE_DIR
+	track_node(court)
+	await pump_frames(2)
+
+	assert_button_reachable(court.top_bar.back_button, Vector2.ZERO, "Court.TopBar.Back")
+	assert_button_reachable(court.top_bar.add_currency_button, Vector2.ZERO, "Court.TopBar.Add")
+	assert_button_reachable(court.expedition_button, Vector2.ZERO, "Court.Expedition")
+	assert_button_reachable(court.generals_button, Vector2.ZERO, "Court.Generals")
+	assert_button_reachable(court.inventory_button, Vector2.ZERO, "Court.Inventory")
+	assert_button_reachable(court.shop_button, Vector2.ZERO, "Court.Shop")
+	assert_button_reachable(court.rewards_button, Vector2.ZERO, "Court.Rewards")
+	assert_button_reachable(court.chronicle_button, Vector2.ZERO, "Court.Chronicle")
+	assert_button_reachable(court.honors_button, Vector2.ZERO, "Court.Honors")
+	assert_button_reachable(court.drawer_toggle_button, Vector2.ZERO, "Court.DrawerToggle")
+	assert_button_reachable(court.infantry_tactic_button, Vector2.ZERO, "Court.InfantryTactic")
+	assert_button_reachable(court.suppression_button, Vector2.ZERO, "Court.Suppression")
+
+	assert_eq(court.building_pins.size(), 10, "Court hub must display all 10 buildings")
+	for key_str: String in court.building_pins.keys():
+		var pin: CourtBuildingPin = court.building_pins[key_str] as CourtBuildingPin
+		assert_button_reachable(pin.action_button, Vector2.ZERO, "Court.Building.%s" % key_str)
+
+	# Toggle right tactics drawer
+	assert_true(court.drawer_panel.visible)
+	push_click_control(court.drawer_toggle_button)
+	await pump_frames(1)
+	assert_false(court.drawer_panel.visible)
+	push_click_control(court.drawer_toggle_button)
+	await pump_frames(1)
+	assert_true(court.drawer_panel.visible)
+
+	# Click building pin opens modal
+	var chinh_dien: CourtBuildingPin = court.building_pins["chinh_dien"] as CourtBuildingPin
+	push_click_control(chinh_dien.action_button)
+	await pump_frames(1)
+	assert_true(court.info_modal.visible)
+	assert_true(court.info_modal.title_label.text.contains("CHÍNH ĐIỆN"))
+	assert_button_reachable(court.info_modal.confirm_button, Vector2.ZERO, "Court.InfoModal.Confirm")
+	push_click_control(court.info_modal.confirm_button)
+	await pump_frames(1)
+	assert_false(court.info_modal.visible)
+
+	# Click Danh Tướng emits generals_requested
+	var gen_emitted: Array[bool] = [false]
+	court.generals_requested.connect(func() -> void: gen_emitted[0] = true)
+	push_click_control(court.generals_button)
+	await pump_frames(1)
+	assert_true(gen_emitted[0], "Clicking DANH TƯỚNG must emit generals_requested")
+
+
+func test_generals_screen_slots_detail_and_recruit_persistence() -> void:
+	var gens: GeneralsScreen = (ResourceLoader.load("res://ui/court/generals_screen.tscn") as PackedScene).instantiate() as GeneralsScreen
+	gens.save_dir = TEST_SAVE_DIR
+	track_node(gens)
+	await pump_frames(2)
+
+	assert_eq(gens.count_value_label.text, "1 / 3")
+	assert_eq(gens.slot_cards.size(), 10)
+	assert_true(gens.get_combined_minimum_size().y <= 720.0, "GeneralsScreen minimum height must fit 1280x720")
+	assert_not_inside_scroll_container(gens.recruit_button, "Generals.RecruitButton")
+	assert_not_inside_scroll_container(gens.top_bar.back_button, "Generals.BackButton")
+	assert_button_reachable(gens.top_bar.back_button, Vector2.ZERO, "Generals.Back")
+	assert_button_reachable(gens.recruit_button, Vector2.ZERO, "Generals.Recruit")
+	assert_button_reachable(gens.slot_cards[0].action_button, Vector2.ZERO, "Generals.Slot0")
+	assert_button_reachable(gens.slot_cards[1].action_button, Vector2.ZERO, "Generals.Slot1Empty")
+	assert_button_reachable(gens.slot_cards[3].action_button, Vector2.ZERO, "Generals.Slot3Locked")
+
+	# Click owned general opens DetailModal
+	push_click_control(gens.slot_cards[0].action_button)
+	await pump_frames(1)
+	assert_true(gens.detail_modal.visible)
+	assert_true(gens.detail_modal.title_label.text.contains("TRẦN THÁI TÔNG"))
+	push_click_control(gens.detail_modal.confirm_button)
+	await pump_frames(1)
+	assert_false(gens.detail_modal.visible)
+
+	# Click locked slot explains Court level requirement
+	push_click_control(gens.slot_cards[3].action_button)
+	await pump_frames(1)
+	assert_true(gens.detail_modal.visible)
+	assert_true(gens.detail_modal.body_label.text.contains("Cấp 3"))
+	push_click_control(gens.detail_modal.confirm_button)
+	await pump_frames(1)
+	assert_false(gens.detail_modal.visible)
+
+	# Click empty '+' slot opens RecruitModal and recruits Tran Quoc Tuan (1001)
+	push_click_control(gens.slot_cards[1].action_button)
+	await pump_frames(1)
+	assert_true(gens.recruit_modal.visible)
+	assert_true((gens.recruit_modal.get_node("Center/Panel") as Control).get_combined_minimum_size().y <= 680.0, "RecruitModal must fit inside 720px viewport")
+	assert_has(gens.recruit_rows, 1001, "RecruitModal must list Tran Quoc Tuan")
+	var row_tqt: RecruitGeneralRow = gens.recruit_rows[1001] as RecruitGeneralRow
+	assert_button_reachable(row_tqt.recruit_button, Vector2.ZERO, "Generals.RecruitRow1001")
+	push_click_control(row_tqt.recruit_button)
+	await pump_frames(2)
+
+	assert_false(gens.recruit_modal.visible, "RecruitModal closes after recruiting")
+	assert_true(gens.detail_modal.visible, "Success confirmation opens DetailModal")
+	assert_eq(gens.count_value_label.text, "2 / 3")
+	assert_eq(gens.top_bar.gold_label.text, "🪙 600")
+	assert_eq(gens.top_bar.medals_label.text, "🏅 125")
+
+	# Re-instantiate GeneralsScreen to confirm persistence in player_profile.json
+	var gens2: GeneralsScreen = (ResourceLoader.load("res://ui/court/generals_screen.tscn") as PackedScene).instantiate() as GeneralsScreen
+	gens2.save_dir = TEST_SAVE_DIR
+	track_node(gens2)
+	await pump_frames(2)
+	assert_eq(gens2.count_value_label.text, "2 / 3", "Recruited general must persist in player_profile.json")

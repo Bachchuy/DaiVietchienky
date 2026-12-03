@@ -14,7 +14,7 @@ signal modal_state_changed(is_open: bool)
 enum ActiveModal { NONE, BRIEFING, DIALOGUE, PAUSE, RESULT }
 
 @onready var briefing_modal: ModalFrame = $BriefingModal
-@onready var dialogue_modal: ModalFrame = $DialogueModal
+@onready var dialogue_modal: DialogueBox = $DialogueModal
 @onready var pause_modal: ModalFrame = $PauseModal
 @onready var result_modal: ModalFrame = $ResultModal
 
@@ -45,15 +45,15 @@ func _ready() -> void:
 	if briefing_modal != null:
 		briefing_modal.confirmed.connect(_on_briefing_done)
 	if dialogue_modal != null:
+		_dialogue_portrait = dialogue_modal.portrait_rect
 		dialogue_modal.confirmed.connect(_on_dialogue_done)
+		dialogue_modal.cancelled.connect(_on_dialogue_done)
 	if pause_modal != null:
 		pause_modal.confirmed.connect(close_all)
 		pause_modal.cancelled.connect(_on_pause_exit)
 		_build_pause_controls()
 	if briefing_modal != null:
 		briefing_modal.cancelled.connect(_on_briefing_done)
-	if dialogue_modal != null:
-		dialogue_modal.cancelled.connect(_on_dialogue_done)
 	if result_modal != null:
 		result_modal.confirmed.connect(func() -> void:
 			close_all()
@@ -165,18 +165,10 @@ func _present_dialogue(speaker_name: String, text: String, portrait: Texture2D) 
 	close_all()
 	if dialogue_modal == null:
 		return
-	if _dialogue_portrait == null and dialogue_modal.extra_slot != null:
-		_dialogue_portrait = TextureRect.new()
-		_dialogue_portrait.custom_minimum_size = Vector2(96, 96)
-		_dialogue_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		_dialogue_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		dialogue_modal.extra_slot.add_child(_dialogue_portrait)
-	if _dialogue_portrait != null:
-		_dialogue_portrait.texture = portrait
-		_dialogue_portrait.visible = portrait != null
+	_dialogue_portrait = dialogue_modal.portrait_rect
 	visible = true
 	active_modal = ActiveModal.DIALOGUE
-	dialogue_modal.open_modal(speaker_name, text, "TIẾP TỤC", "")
+	dialogue_modal.open_dialogue(speaker_name, text, portrait)
 	modal_state_changed.emit(true)
 
 
@@ -226,9 +218,11 @@ func show_result(is_victory: bool, reason: String, stars: int, is_tutorial: bool
 func close_all() -> void:
 	if _save_feedback_label != null:
 		_save_feedback_label.visible = false
-	for m: ModalFrame in [briefing_modal, dialogue_modal, pause_modal, result_modal]:
+	for m: ModalFrame in [briefing_modal, pause_modal, result_modal]:
 		if m != null:
 			m.close_modal()
+	if dialogue_modal != null:
+		dialogue_modal.close_modal()
 	var was_open: bool = active_modal != ActiveModal.NONE
 	active_modal = ActiveModal.NONE
 	visible = false

@@ -141,7 +141,9 @@ func _build_general_portrait_pin() -> void:
 	clip_panel.add_theme_stylebox_override("panel", _circle_style(Color(0.14, 0.10, 0.08, 0.96), Color.TRANSPARENT, 0))
 	general_portrait_pin.add_child(clip_panel)
 	general_portrait_rect = TextureRect.new()
-	general_portrait_rect.size = Vector2(52.0, 52.0)
+	# Zoom and frame the upper-center so the general's head and face fill the 52x52 circle clearly.
+	general_portrait_rect.position = Vector2(-22.0, -5.0)
+	general_portrait_rect.size = Vector2(96.0, 96.0)
 	general_portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	general_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	general_portrait_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE

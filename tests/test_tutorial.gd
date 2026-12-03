@@ -46,6 +46,14 @@ func test_tutorial_stages_data_integrity() -> void:
 			assert_true(bool(tac_chk.get("ok", false)), "Stage 90103 must have enough mana for Tactic 10001 on Turn 1")
 
 
+func _dismiss_dialogues(battle: BattleScreen, max_clicks: int = 4) -> void:
+	var n: int = 0
+	while n < max_clicks and battle.modals != null and battle.modals.active_modal == BattleModalsLayer.ActiveModal.DIALOGUE:
+		push_click_control(battle.modals.dialogue_modal.confirm_button)
+		await pump_frames(2)
+		n += 1
+
+
 func test_campaign_chapter_0_ui_and_guide_progression() -> void:
 	var camp: CampaignScreen = (ResourceLoader.load("res://ui/campaign/campaign_screen.tscn") as PackedScene).instantiate() as CampaignScreen
 	camp.auto_load_world_map = false
@@ -78,12 +86,15 @@ func test_campaign_chapter_0_ui_and_guide_progression() -> void:
 	assert_true(battle.start_battle_stage(90101, 90101))
 	await pump_frames(2)
 
-	# Dismiss Round 1 opening dialogue if popped
-	if battle.modals.active_modal == BattleModalsLayer.ActiveModal.DIALOGUE:
-		push_click_control(battle.modals.dialogue_modal.confirm_button)
-		await pump_frames(2)
+	assert_false(battle.tutorial_guide.visible, "Top-left floating guide box must be hidden")
+	# Opening intro + Step 1 guidance delivered via DialogueBox by Hung Dao Vuong
+	assert_eq(battle.modals.active_modal, BattleModalsLayer.ActiveModal.DIALOGUE)
+	assert_eq(battle.modals.dialogue_modal.title_label.text, "Hưng Đạo Vương Trần Quốc Tuấn")
+	await _dismiss_dialogues(battle, 1)
+	assert_eq(battle.modals.active_modal, BattleModalsLayer.ActiveModal.DIALOGUE, "Step 1 must open in DialogueBox after intro")
+	assert_true(battle.modals.dialogue_modal.body_label.text.contains("Hướng dẫn 1/6"))
+	await _dismiss_dialogues(battle, 1)
 
-	assert_true(battle.tutorial_guide.visible, "TutorialGuidePanel must show on Stage 90101")
 	assert_eq(battle.tutorial_guide.current_step_index, 0, "Starts at step 0 (tut01_select)")
 	assert_true(battle.tutorial_beacon.visible, "Beacon must highlight target hex on step 0")
 
@@ -92,28 +103,36 @@ func test_campaign_chapter_0_ui_and_guide_progression() -> void:
 	var u102: BattleUnit = ctx.get_unit(102)
 	var enemy_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(4, 3))
 
-	# Step 0 -> 1: Select unit 101
+	# Step 0 -> 1: Select unit 101 -> Step 2 dialogue opens; dismissing reveals button pointer
 	battle.fsm.handle_hex_tap(u101.hex)
 	await pump_frames(1)
 	assert_eq(battle.tutorial_guide.current_step_index, 1, "Advances to step 1 (tut01_inspect)")
+	assert_eq(battle.modals.active_modal, BattleModalsLayer.ActiveModal.DIALOGUE)
+	assert_true(battle.modals.dialogue_modal.body_label.text.contains("Hướng dẫn 2/6"))
+	await _dismiss_dialogues(battle, 1)
 	assert_true(battle.tutorial_guide._btn_pointer != null and battle.tutorial_guide._btn_pointer.visible, "Button pointer arrow must show on button step")
 
-	# Step 1 -> 2: Open [!] UnitInspector
+	# Step 1 -> 2: Open [!] UnitInspector -> waits until UnitInspector closes before popping Step 3 dialogue
 	push_click_control(battle.command_dock.inspect_button)
 	await pump_frames(1)
 	assert_eq(battle.tutorial_guide.current_step_index, 2, "Advances to step 2 (tut01_march)")
+	assert_eq(battle.modals.active_modal, BattleModalsLayer.ActiveModal.NONE, "Step 3 dialogue must wait while UnitInspector is open")
 	push_click_control(battle.unit_inspector.close_button)
 	await pump_frames(1)
+	assert_eq(battle.modals.active_modal, BattleModalsLayer.ActiveModal.DIALOGUE, "Step 3 dialogue opens once UnitInspector closes")
+	await _dismiss_dialogues(battle, 1)
 
 	# Step 2 -> 3: March to (3,3)
 	battle.fsm.handle_hex_tap(HexMath.odd_r_to_axial(Vector2i(3, 3)))
 	await pump_frames(1)
 	assert_eq(battle.tutorial_guide.current_step_index, 3, "Advances to step 3 (tut01_attack)")
+	await _dismiss_dialogues(battle, 1)
 
 	# Step 3 -> 4: Attack enemy at (4,3)
 	battle.fsm.handle_hex_tap(enemy_hex)
 	await pump_frames(1)
 	assert_eq(battle.tutorial_guide.current_step_index, 4, "Advances to step 4 (tut01_ranged)")
+	await _dismiss_dialogues(battle, 1)
 
 	# Step 4 -> 5: Crossbowman march (3,2) + ranged attack on (4,3)
 	battle.fsm.handle_hex_tap(u102.hex)
@@ -121,12 +140,14 @@ func test_campaign_chapter_0_ui_and_guide_progression() -> void:
 	battle.fsm.handle_hex_tap(enemy_hex)
 	await pump_frames(1)
 	assert_eq(battle.tutorial_guide.current_step_index, 5, "Advances to step 5 (tut01_end_turn)")
+	await _dismiss_dialogues(battle, 1)
 
 	# Step 5 -> 6 (completed): End turn
 	battle.session.set_fast_ai(true)
 	push_click_control(battle.command_dock.end_turn_button)
 	await pump_frames(2)
 	assert_eq(battle.tutorial_guide.current_step_index, 6, "All 6 soft steps completed cleanly")
+	await _dismiss_dialogues(battle, 1)
 
 
 func test_tutorial_victory_saves_stars_without_polluting_veteran_corps() -> void:
@@ -143,11 +164,8 @@ func test_tutorial_victory_saves_stars_without_polluting_veteran_corps() -> void
 	battle.session.save_dir = save_dir
 	battle.session.auto_save_on_turn_boundary = false
 	assert_true(battle.start_battle_stage(90101, 90101))
-	await pump_frames(1)
-
-	if battle.modals.active_modal == BattleModalsLayer.ActiveModal.DIALOGUE:
-		push_click_control(battle.modals.dialogue_modal.confirm_button)
-		await pump_frames(1)
+	await pump_frames(2)
+	await _dismiss_dialogues(battle)
 
 	var ctx: BattleContext = battle.session.get_context()
 	var e201: BattleUnit = ctx.get_unit(201)
@@ -186,10 +204,9 @@ func test_tutorial_02_pincer_chaos_beacon_and_skill_cast_progression() -> void:
 	battle.session.auto_save_on_turn_boundary = false
 	assert_true(battle.start_battle_stage(90102, 90102))
 	await pump_frames(2)
-
-	if battle.modals.active_modal == BattleModalsLayer.ActiveModal.DIALOGUE:
-		push_click_control(battle.modals.dialogue_modal.confirm_button)
-		await pump_frames(2)
+	assert_false(battle.tutorial_guide.visible, "Top-left floating guide box must stay hidden on Stage 90102")
+	assert_eq(battle.modals.dialogue_modal.title_label.text, "Hưng Đạo Vương Trần Quốc Tuấn")
+	await _dismiss_dialogues(battle)
 
 	var ctx: BattleContext = battle.session.get_context()
 	var u201: BattleUnit = ctx.get_unit(201)
@@ -200,6 +217,7 @@ func test_tutorial_02_pincer_chaos_beacon_and_skill_cast_progression() -> void:
 	battle.fsm.handle_hex_tap(HexMath.odd_r_to_axial(Vector2i(3, 3)))
 	await pump_frames(1)
 	assert_eq(battle.tutorial_guide.current_step_index, 1, "Advances to step 1 (tut02_flank)")
+	await _dismiss_dialogues(battle)
 
 	# Step 1 -> 2: u103 (6,2) -> (5,3) completes 180-deg pincer -> immediate CHAOS + step advance
 	battle.fsm.handle_hex_tap(HexMath.odd_r_to_axial(Vector2i(6, 2)))
@@ -208,6 +226,7 @@ func test_tutorial_02_pincer_chaos_beacon_and_skill_cast_progression() -> void:
 	assert_eq(u201.combat_state.trapped_level, 2, "180-deg pincer on march must set TrappedLevel 2")
 	assert_true(u201.combat_state.is_chaos(), "180-deg pincer on march must inflict CHAOS immediately")
 	assert_eq(battle.tutorial_guide.current_step_index, 2, "Advances to step 2 (tut02_skill) immediately on pincer CHAOS")
+	await _dismiss_dialogues(battle)
 
 	# Attacking CHAOS enemy afterwards must suffer 0 retaliation
 	var u103: BattleUnit = ctx.get_unit(103)
@@ -229,6 +248,7 @@ func test_tutorial_02_pincer_chaos_beacon_and_skill_cast_progression() -> void:
 	push_click_control(battle.command_dock.skill_button)
 	await pump_frames(1)
 	assert_eq(battle.tutorial_guide.current_step_index, 3, "2nd press on SkillButton casts skill and advances to step 3 (tut02_win)")
+	await _dismiss_dialogues(battle)
 
 
 func test_tutorial_post_move_beacon_and_end_turn_fallback_logic() -> void:
@@ -241,10 +261,8 @@ func test_tutorial_post_move_beacon_and_end_turn_fallback_logic() -> void:
 	battle.session.save_dir = "user://saves_test_tut02_logic"
 	battle.session.auto_save_on_turn_boundary = false
 	assert_true(battle.start_battle_stage(90102, 90102))
-	await pump_frames(1)
-	if battle.modals.active_modal == BattleModalsLayer.ActiveModal.DIALOGUE:
-		push_click_control(battle.modals.dialogue_modal.confirm_button)
-		await pump_frames(1)
+	await pump_frames(2)
+	await _dismiss_dialogues(battle)
 
 	# Simulate step 1 (tut02_flank) when u103 already moved to (5,3) without an opposite ally
 	var step_flank: TutorialStepDef = battle.tutorial_guide.steps[1]
@@ -282,14 +300,13 @@ func test_tutorial_off_script_out_of_order_and_round2_dynamic_guidance() -> void
 	battle.session.auto_save_on_turn_boundary = false
 	assert_true(battle.start_battle_stage(90101, 90101))
 	await pump_frames(2)
-	if battle.modals.active_modal == BattleModalsLayer.ActiveModal.DIALOGUE:
-		push_click_control(battle.modals.dialogue_modal.confirm_button)
-		await pump_frames(2)
+	await _dismiss_dialogues(battle)
 
 	var ctx: BattleContext = battle.session.get_context()
 	var u101: BattleUnit = ctx.get_unit(101)
 	# Step 0 -> 1: Select u101, then march out-of-order to (3,3) while still on Step 1 (tut01_inspect)
 	battle.fsm.handle_hex_tap(u101.hex)
+	await _dismiss_dialogues(battle)
 	battle.fsm.handle_hex_tap(HexMath.odd_r_to_axial(Vector2i(3, 3)))
 	await pump_frames(1)
 	assert_eq(battle.tutorial_guide.current_step_index, 1, "Still on tut01_inspect before pressing [!]")
@@ -307,19 +324,20 @@ func test_tutorial_off_script_out_of_order_and_round2_dynamic_guidance() -> void
 	assert_eq(battle.tutorial_guide.current_step_index, 3, "Must skip already-performed march and jump to tut01_attack")
 	push_click_control(battle.unit_inspector.close_button)
 	await pump_frames(1)
+	await _dismiss_dialogues(battle)
 
 	# Scenario B: Start fresh 90101, do select + inspect, end turn to Round 2 with NO march; move enemy onto (3,3)
 	assert_true(battle.start_battle_stage(90101, 90101))
 	await pump_frames(2)
-	if battle.modals.active_modal == BattleModalsLayer.ActiveModal.DIALOGUE:
-		push_click_control(battle.modals.dialogue_modal.confirm_button)
-		await pump_frames(2)
+	await _dismiss_dialogues(battle)
 	ctx = battle.session.get_context()
 	u101 = ctx.get_unit(101)
 	battle.fsm.handle_hex_tap(u101.hex)
+	await _dismiss_dialogues(battle)
 	push_click_control(battle.command_dock.inspect_button)
 	push_click_control(battle.unit_inspector.close_button)
 	await pump_frames(1)
+	await _dismiss_dialogues(battle)
 	assert_eq(battle.tutorial_guide.current_step_index, 2, "Now on tut01_march")
 
 	battle.session.set_fast_ai(true)

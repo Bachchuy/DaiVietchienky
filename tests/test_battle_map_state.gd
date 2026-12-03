@@ -139,3 +139,85 @@ func test_fog_disk_hills_stealth_and_no_physical_los_block() -> void:
 	map.move_unit(10, HexMath.odd_r_to_axial(Vector2i(6, 3)))
 	map.recompute_fog(1)
 	assert_eq(map.get_fog_state(1, h_old_vis), BattleMapState.FogState.SHROUDED)
+
+
+func test_capital_7_hex_footprint_combat_and_capture() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var cap_def: FacilityDef = reg.get_facility(&"Capital")
+	assert_not_null(cap_def)
+
+	var ctx := BattleContext.new()
+	ctx.registry = reg
+	ctx.turn_order = [1, 2]
+	ctx.factions = {1: {"display_name": "Đại Việt"}, 2: {"display_name": "Địch"}}
+	ctx.map_state.init_empty(9, 9, BattleMapState.TerrainType.PLAINS, false)
+
+	var center: Vector2i = HexMath.odd_r_to_axial(Vector2i(4, 4))
+	var fac := BattleMapState.FacilityInstance.new()
+	fac.facility_instance_id = &"thang_long"
+	fac.facility_type = &"Capital"
+	fac.display_name = "Thành Thăng Long"
+	fac.owner_faction_id = 2
+	fac.hex = center
+	fac.footprint_radius = cap_def.hex_footprint_radius
+	fac.max_hp = cap_def.max_hp
+	fac.building_hp = cap_def.max_hp
+	fac.defense = cap_def.defense
+	fac.facility_red_pct = cap_def.facility_red_pct
+	fac.is_military = true
+	ctx.map_state.add_facility(fac)
+
+	assert_eq(ctx.map_state.get_all_facilities().size(), 1, "7-hex Capital must appear once in get_all_facilities()")
+	var footprint: Array[Vector2i] = fac.get_footprint_hexes()
+	assert_eq(footprint.size(), 7, "Capital footprint must cover 7 hexes")
+	for fh: Vector2i in footprint:
+		assert_eq(ctx.map_state.get_facility_at(fh), fac, "Every footprint hex maps to the shared Capital")
+
+	# Spawn attacker outside the 7-hex ring, adjacent to an outer hex
+	var outer_hex: Vector2i = center + Vector2i(-1, 0)
+	var atk_start: Vector2i = outer_hex + Vector2i(-1, 0)
+	var u := BattleUnit.new()
+	u.setup(101, 1, reg.get_troop(40101), atk_start, 3, null, reg.unit_level_table)
+	ctx.register_unit(u)
+
+	# Attacking empty outer hex damages shared Capital building_hp
+	var atk_outer := BattleCommands.AttackCommand.new(1, 101, outer_hex, {"forced_atk_roll": 35, "forced_crit": false})
+	var res_atk: Dictionary = atk_outer.execute(ctx)
+	assert_true(bool(res_atk.get("ok", false)), "Must allow attacking empty outer hex of hostile Capital")
+	assert_gt(int(res_atk.get("building_damage", 0)), 0, "Attacking outer hex damages shared Capital HP")
+	assert_lt(fac.building_hp, fac.max_hp)
+
+	# Next turn: march onto outer hex -> does NOT capture the Capital
+	u.begin_turn(reg.morale_table)
+	var march_outer := BattleCommands.MarchCommand.new(1, 101, outer_hex)
+	var res_m1: Dictionary = march_outer.execute(ctx)
+	assert_true(bool(res_m1.get("ok", false)))
+	assert_false(bool(res_m1.get("captured_facility", false)), "Stepping on outer hex must NOT capture Capital")
+	assert_eq(fac.owner_faction_id, 2, "Capital remains enemy-owned after outer hex step")
+
+	# Friendly defender counter-case: attacking an enemy standing on YOUR outer hex must NOT damage your own wall
+	fac.owner_faction_id = 1
+	var hp_before_friendly_defense: int = fac.building_hp
+	u.faction_id = 2
+	ctx.sync_unit_presence(u) # enemy invader standing on faction 1's outer hex
+	var home_guard := BattleUnit.new()
+	home_guard.setup(102, 1, reg.get_troop(40101), center, 3, null, reg.unit_level_table)
+	ctx.register_unit(home_guard)
+	var clear_invader := BattleCommands.AttackCommand.new(1, 102, outer_hex, {"forced_atk_roll": 35, "forced_crit": false})
+	var res_clear: Dictionary = clear_invader.execute(ctx)
+	assert_true(bool(res_clear.get("ok", false)))
+	assert_eq(int(res_clear.get("building_damage", 0)), 0, "Attacking invader on own outer hex must not damage own wall")
+	assert_eq(fac.building_hp, hp_before_friendly_defense)
+
+	# Restoring hostile Capital & marching onto CENTER hex captures the entire 7-hex Capital
+	ctx.map_state.remove_unit(102)
+	u.faction_id = 1
+	ctx.sync_unit_presence(u)
+	fac.owner_faction_id = 2
+	u.begin_turn(reg.morale_table)
+	var march_center := BattleCommands.MarchCommand.new(1, 101, center)
+	var res_m2: Dictionary = march_center.execute(ctx)
+	assert_true(bool(res_m2.get("ok", false)))
+	assert_true(bool(res_m2.get("captured_facility", false)), "Stepping on center hex must capture Capital")
+	assert_eq(fac.owner_faction_id, 1)
+	assert_eq(ctx.map_state.get_facility_at(outer_hex).owner_faction_id, 1, "All 7 hexes share captured ownership")

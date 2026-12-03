@@ -1,0 +1,157 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/court/court_top_bar.gd" id="1_topbar"]
+[ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
+[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_action.tres" id="3_btnact"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.14, 0.06, 0.06, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.62, 0.25, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="CourtTopBar" type="Control"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 60.0
+grow_horizontal = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_topbar")
+
+[node name="BannerBg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.45, 0.08, 0.08, 0.96)
+
+[node name="GoldLine" type="ColorRect" parent="BannerBg"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -3.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.84, 0.66, 0.25, 1)
+
+[node name="HBox" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 6.0
+offset_right = -14.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="BackButton" type="Button" parent="HBox"]
+custom_minimum_size = Vector2(114, 42)
+layout_mode = 2
+theme_override_styles/normal = ExtResource("3_btnact")
+text = "◀ QUAY LẠI"
+
+[node name="TitleLabel" type="Label" parent="HBox"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.86, 0.44, 1)
+theme_override_font_sizes/font_size = 24
+text = "TRIỀU ĐÌNH"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LevelPill" type="PanelContainer" parent="HBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="Margin" type="MarginContainer" parent="HBox/LevelPill"]
+layout_mode = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 2
+
+[node name="LevelHBox" type="HBoxContainer" parent="HBox/LevelPill/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CourtIcon" type="Label" parent="HBox/LevelPill/Margin/LevelHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.42, 1)
+theme_override_font_sizes/font_size = 16
+text = "🏛"
+
+[node name="LevelLabel" type="Label" parent="HBox/LevelPill/Margin/LevelHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.82, 1)
+theme_override_font_sizes/font_size = 16
+text = "Lv.2"
+
+[node name="CurrencyGroup" type="HBoxContainer" parent="HBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="GoldPill" type="PanelContainer" parent="HBox/CurrencyGroup"]
+custom_minimum_size = Vector2(116, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="Margin" type="MarginContainer" parent="HBox/CurrencyGroup/GoldPill"]
+layout_mode = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 2
+
+[node name="GoldLabel" type="Label" parent="HBox/CurrencyGroup/GoldPill/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.4, 1)
+theme_override_font_sizes/font_size = 16
+text = "🪙 2100"
+horizontal_alignment = 1
+
+[node name="MedalsPill" type="PanelContainer" parent="HBox/CurrencyGroup"]
+custom_minimum_size = Vector2(106, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="Margin" type="MarginContainer" parent="HBox/CurrencyGroup/MedalsPill"]
+layout_mode = 2
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 2
+
+[node name="MedalsLabel" type="Label" parent="HBox/CurrencyGroup/MedalsPill/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.56, 1)
+theme_override_font_sizes/font_size = 16
+text = "🏅 245"
+horizontal_alignment = 1
+
+[node name="AddButton" type="Button" parent="HBox/CurrencyGroup"]
+custom_minimum_size = Vector2(44, 42)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = ExtResource("3_btnact")
+tooltip_text = "Nguồn nhận Tiền Đồng & Huân Chương"
+text = "+"

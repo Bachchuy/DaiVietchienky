@@ -285,10 +285,13 @@ func _populate_fields(info: Dictionary, ctx: BattleContext) -> void:
 			header_title_label.text = "Thông tin Công trình"
 		if portrait_rect != null:
 			portrait_rect.visible = false
-		title_label.text = fac.display_name
+		var part_suffix: String = ""
+		if fac.footprint_radius > 0 and info.has("hex"):
+			part_suffix = " (Tâm thành)" if fac.is_center_hex(info["hex"] as Vector2i) else " (Ngoại vi)"
+		title_label.text = fac.display_name + part_suffix
 		subtitle_label.text = "%s · %s%s" % [str(fac.facility_type), terrain_name, t_mod_str]
 		level_label.text = "Chủ sở hữu: %s" % _faction_name(ctx, fac.owner_faction_id)
-		hp_label.text = ""
+		hp_label.text = ("Độ bền thành: %d/%d" % [fac.building_hp, fac.max_hp]) if fac.max_hp > 0 else ""
 		combat_label.text = "Giáp công trình: %d | Giảm ST: %d%%" % [fac.defense, fac.facility_red_pct]
 		mobility_label.text = "Tầm nhìn: %d" % fac.vision_range
 		morale_row.visible = false
