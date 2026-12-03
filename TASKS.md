@@ -117,7 +117,7 @@
   - `Godot Native:` Cutout `Node2D` bone hierarchy + `AnimationPlayer` + Texture Atlas
   - `Test:` `.\godot.cmd --headless --script res://tests/run_tests.gd -- --assets` + kiểm tra `F5`
 
-- [ ] **P5-T2 (`feature/p5-economy-p3`):** Hoàn thiện phần kinh tế & chiến thuật mở rộng P3 còn lại *(lõi `BattleEconomy`, `Coin/Food/Tech/Mana`, `MealFood`, `Starvation`, `Recruit`, `Replenish +1 ĐỘI` và Xây dựng Thành 5 phân khu đã xong sớm ở P4)*: bổ sung `RobAreaIncome`, `TradeCommand`, `ApplyTactic` (`Mana` toàn phe), `UnlockBattleTech`, nâng cấp công trình & hệ thống **Quân đoàn Cựu binh (`Veteran Corps`)**.
+- [x] **P5-T2 (`feature/p5-economy-p3`):** Hoàn thiện phần kinh tế & chiến thuật mở rộng P3 còn lại *(lõi `BattleEconomy`, `Coin/Food/Tech/Mana`, `MealFood`, `Starvation`, `Recruit`, `Replenish +1 ĐỘI` và Xây dựng Thành 5 phân khu đã xong sớm ở P4)*: bổ sung `RobAreaIncome`, `TradeCommand`, `ApplyTactic` (`Mana` toàn phe), `UnlockBattleTech`, nâng cấp công trình & hệ thống **Quân đoàn Cựu binh (`Veteran Corps`)**.
   - `Nhánh:` `feature/p5-economy-p3`
   - `Đọc:` `docs/gdd/07_economy_progression.md`
   - `Sửa:` `sim/economy/battle_economy.gd`, `sim/economy/battle_economy_commands.gd`, `ui/battle_hud/*`, `tests/test_economy.gd`

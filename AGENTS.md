@@ -44,4 +44,5 @@
    - **Bậc 2 (Chốt Task / Merge `feature/*`):** Chạy 1 lần fast suite `.\godot.cmd --headless --script res://tests/run_tests.gd` (chỉ gồm `sim/` + smoke UI nhẹ); thêm `--assets` nếu task sửa asset/converter.
    - **Bậc 3 (Chốt nhánh `release/*`):** Thêm `--assets --stress` + checklist `F5` (2–3 bước) cho người dùng tự kiểm tra.
    - **Godot 4.7 Windows import CLI:** Dùng `.\godot.cmd --headless --editor --quit` thay vì `--headless --import` (vốn hay lỗi exit `3221225477` lúc đóng tiến trình trên Windows).
+   - **Chống treo `--headless --script`:** `.\godot.cmd` tự gắn `--quit-after 600` khi chạy `--headless --script` (không có `--editor`/`--quit`) để tránh treo `SceneTree` nếu script văng `SCRIPT ERROR` trước `quit()`. Khi chạy lệnh có điểm kết thúc, luôn đặt `NotificationTimeoutSeconds` và dùng `manage_task(Action="kill")` nếu tiến trình bị kẹt.
 5. **Tối giản `.md`:** Fix nhỏ → **không sửa file `.md` nào**; xong 1 Task → chỉ tick `[x]` 1 dòng ở `TASKS.md` + cập nhật `.ai/HANDOFF.md` (`≤ 15` dòng, `READY_FOR_CODEX_REVIEW`); chỉ cập nhật `STATE.md`/`DECISIONS.md` khi chốt cả 1 Pha/`release/*` hoặc có quyết định thiết kế lớn.
