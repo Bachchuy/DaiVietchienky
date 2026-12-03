@@ -132,48 +132,62 @@ theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = ExtResource("5_btnp")
 text = "⚔  CHIẾN DỊCH"
 
-[node name="ContinueButton" type="Button" parent="MenuColumn"]
+[node name="ConquestButton" type="Button" parent="MenuColumn"]
 custom_minimum_size = Vector2(320, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "TIẾP TỤC TRẬN"
+text = "🗺  CHINH PHẠT"
 
-[node name="GeneralsButton" type="Button" parent="MenuColumn"]
+[node name="CourtButton" type="Button" parent="MenuColumn"]
 custom_minimum_size = Vector2(320, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "TRIỀU ĐÌNH & TƯỚNG"
+text = "🏛  TRIỀU ĐÌNH"
 
-[node name="SettingsButton" type="Button" parent="MenuColumn"]
+[node name="ArchiveButton" type="Button" parent="MenuColumn"]
 custom_minimum_size = Vector2(320, 52)
 layout_mode = 2
 theme_override_font_sizes/font_size = 18
-text = "CÀI ĐẶT & TRỢ NĂNG"
+text = "☁  LƯU TRỮ"
 
 [node name="BottomIcons" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 26.0
+offset_left = 24.0
 offset_top = -76.0
-offset_right = 330.0
+offset_right = 416.0
 offset_bottom = -20.0
 grow_vertical = 0
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="IconSettingsButton" type="Button" parent="BottomIcons"]
-custom_minimum_size = Vector2(54, 48)
+custom_minimum_size = Vector2(52, 48)
 layout_mode = 2
+tooltip_text = "Cài đặt & Trợ năng"
 text = "⚙"
 
 [node name="IconAudioButton" type="Button" parent="BottomIcons"]
-custom_minimum_size = Vector2(54, 48)
+custom_minimum_size = Vector2(52, 48)
 layout_mode = 2
+tooltip_text = "Bật/tắt nhạc nền"
 text = "🔊"
 
+[node name="ContinueButton" type="Button" parent="BottomIcons"]
+custom_minimum_size = Vector2(104, 48)
+layout_mode = 2
+tooltip_text = "Tiếp tục trận đang lưu"
+text = "▶ TIẾP TỤC"
+
+[node name="IconCodexButton" type="Button" parent="BottomIcons"]
+custom_minimum_size = Vector2(52, 48)
+layout_mode = 2
+tooltip_text = "Sử ký & Trợ giúp"
+text = "?"
+
 [node name="QuitButton" type="Button" parent="BottomIcons"]
-custom_minimum_size = Vector2(96, 48)
+custom_minimum_size = Vector2(86, 48)
 layout_mode = 2
 text = "THOÁT"
 
@@ -197,5 +211,5 @@ horizontal_alignment = 1
 [node name="SettingsModal" parent="." instance=ExtResource("6_modal")]
 layout_mode = 1
 
-[node name="GeneralsModal" parent="." instance=ExtResource("6_modal")]
+[node name="InfoModal" parent="." instance=ExtResource("6_modal")]
 layout_mode = 1

@@ -1,24 +1,18 @@
 class_name TutorialGuidePanel
-extends PanelContainer
-## Soft non-blocking step-by-step guide banner for Chapter 0 tutorial stages.
+extends Control
+## Headless tutorial guide coordinator: drives map beacons, button pointers, and General DialogueBox step instructions without blocking the top-left HUD.
 
 signal step_advanced(new_index: int)
 signal guide_completed()
 signal guide_skipped()
 
-@onready var step_badge_label: Label = $Margin/VBox/HeaderRow/StepBadgeLabel
-@onready var collapse_button: Button = $Margin/VBox/HeaderRow/CollapseButton
-@onready var skip_button: Button = $Margin/VBox/HeaderRow/SkipButton
-@onready var body_vbox: VBoxContainer = $Margin/VBox/BodyVBox
-@onready var title_label: Label = $Margin/VBox/BodyVBox/TitleLabel
-@onready var instruction_label: Label = $Margin/VBox/BodyVBox/InstructionLabel
-@onready var focus_button: Button = $Margin/VBox/BodyVBox/FooterRow/FocusButton
-@onready var progress_label: Label = $Margin/VBox/BodyVBox/FooterRow/ProgressLabel
+const ADVISOR_GENERAL_ID: int = 1001
+const ADVISOR_NAME: String = "Hưng Đạo Vương Trần Quốc Tuấn"
+const FALLBACK_PORTRAIT_PATH: String = "res://assets_clean/daiviet/portraits/tran_quoc_tuan.png"
 
 var steps: Array[TutorialStepDef] = []
 var current_step_index: int = 0
 var is_skipped: bool = false
-var is_collapsed: bool = false
 
 var _session: BattleSession = null
 var _fsm: BattleInputFSM = null
@@ -28,19 +22,16 @@ var _command_dock: CommandDock = null
 var _inspector: UnitInspectorPanel = null
 var _tactic_modal: TacticModal = null
 var _beacon: TutorialHexBeacon = null
+var _modals: BattleModalsLayer = null
+var _recruit_modal: RecruitModal = null
+var _advisor_portrait: Texture2D = null
+
 var _highlighted_btn: Button = null
 var _btn_pointer: Label = null
 var _pointer_t: float = 0.0
 var _focus_odd_r: Vector2i = Vector2i(-1, -1)
-
-
-func _ready() -> void:
-	if collapse_button != null:
-		collapse_button.pressed.connect(_on_collapse_pressed)
-	if skip_button != null:
-		skip_button.pressed.connect(_on_skip_pressed)
-	if focus_button != null:
-		focus_button.pressed.connect(_on_focus_pressed)
+var _announced_step_index: int = -1
+var _pending_step_dialogue: bool = false
 
 
 func bind_battle(
@@ -51,10 +42,13 @@ func bind_battle(
 		p_command_dock: CommandDock,
 		p_inspector: UnitInspectorPanel,
 		p_tactic_modal: TacticModal,
-		p_beacon: TutorialHexBeacon
+		p_beacon: TutorialHexBeacon,
+		p_modals: BattleModalsLayer = null,
+		p_recruit_modal: RecruitModal = null
 ) -> void:
 	_toggle_signals(false)
 	_clear_button_highlight()
+	visible = false
 
 	_session = p_session
 	_fsm = p_fsm
@@ -64,29 +58,29 @@ func bind_battle(
 	_inspector = p_inspector
 	_tactic_modal = p_tactic_modal
 	_beacon = p_beacon
+	_modals = p_modals
+	_recruit_modal = p_recruit_modal
 
 	steps.clear()
 	current_step_index = 0
 	is_skipped = false
-	is_collapsed = false
-	if body_vbox != null:
-		body_vbox.visible = true
-	if collapse_button != null:
-		collapse_button.text = "−"
+	_announced_step_index = -1
+	_pending_step_dialogue = false
+	_focus_odd_r = Vector2i(-1, -1)
 
 	var ctx: BattleContext = _session.get_context() if _session != null else null
 	if ctx == null or ctx.stage_def == null or ctx.stage_def.tutorial_steps.is_empty():
-		visible = false
 		if _beacon != null:
 			_beacon.hide_beacon()
 		return
+
+	_advisor_portrait = _resolve_advisor_portrait(ctx)
 
 	for s: TutorialStepDef in ctx.stage_def.tutorial_steps:
 		if s != null:
 			steps.append(s)
 
 	if steps.is_empty():
-		visible = false
 		if _beacon != null:
 			_beacon.hide_beacon()
 		return
@@ -95,8 +89,32 @@ func bind_battle(
 		current_step_index += 1
 
 	_toggle_signals(true)
-	visible = true
 	_refresh_step_ui()
+
+	if current_step_index < steps.size():
+		_pending_step_dialogue = true
+		call_deferred(&"_present_initial_step_dialogue")
+
+
+func _resolve_advisor_portrait(ctx: BattleContext) -> Texture2D:
+	if ctx != null and ctx.registry != null:
+		var gen: GeneralDef = ctx.registry.get_general(ADVISOR_GENERAL_ID)
+		if gen != null and gen.portrait != null:
+			return gen.portrait
+	if ResourceLoader.exists(FALLBACK_PORTRAIT_PATH):
+		return ResourceLoader.load(FALLBACK_PORTRAIT_PATH) as Texture2D
+	return null
+
+
+func _present_initial_step_dialogue() -> void:
+	if is_skipped or not _pending_step_dialogue or current_step_index >= steps.size():
+		return
+	if _modals != null and _modals.active_modal == BattleModalsLayer.ActiveModal.DIALOGUE:
+		_pending_step_dialogue = false
+		_announced_step_index = current_step_index
+		_modals.show_dialogue(ADVISOR_NAME, _format_step_dialogue(current_step_index), _advisor_portrait)
+		return
+	_try_present_step_dialogue()
 
 
 func _toggle_signals(bind_on: bool) -> void:
@@ -105,6 +123,13 @@ func _toggle_signals(bind_on: bool) -> void:
 		pairs.append([_fsm.selection_changed, _on_selection_changed])
 	if _inspector != null:
 		pairs.append([_inspector.opened, _on_inspector_opened])
+		pairs.append([_inspector.closed, _on_ui_panel_closed])
+	if _recruit_modal != null:
+		pairs.append([_recruit_modal.closed, _on_ui_panel_closed])
+	if _tactic_modal != null:
+		pairs.append([_tactic_modal.closed, _on_ui_panel_closed])
+	if _modals != null:
+		pairs.append([_modals.modal_state_changed, _on_modal_state_changed])
 	if _session != null:
 		pairs.append([_session.command_executed, _on_command_executed])
 		pairs.append([_session.faction_turn_started, _on_faction_turn_started])
@@ -126,45 +151,72 @@ func get_current_step() -> TutorialStepDef:
 	return null
 
 
+func _format_step_dialogue(idx: int) -> String:
+	if idx < 0 or idx >= steps.size():
+		return ""
+	var step: TutorialStepDef = steps[idx]
+	var raw_title: String = step.title.strip_edges()
+	var prefix: String = "%d. " % (idx + 1)
+	if raw_title.begins_with(prefix):
+		raw_title = raw_title.substr(prefix.length()).strip_edges()
+	return "【Hướng dẫn %d/%d · %s】\n%s" % [idx + 1, steps.size(), raw_title, step.instruction]
+
+
+func _has_open_modal() -> bool:
+	if _modals != null and _modals.active_modal != BattleModalsLayer.ActiveModal.NONE:
+		return true
+	if _inspector != null and _inspector.visible:
+		return true
+	if _recruit_modal != null and _recruit_modal.visible:
+		return true
+	if _tactic_modal != null and _tactic_modal.visible:
+		return true
+	return false
+
+
+func _try_present_step_dialogue() -> void:
+	if is_skipped or steps.is_empty() or not _pending_step_dialogue:
+		return
+	if _announced_step_index == current_step_index:
+		_pending_step_dialogue = false
+		return
+	if _modals == null or _session == null or _session.get_context() == null:
+		return
+	var ctx: BattleContext = _session.get_context()
+	if ctx.is_battle_over or _session.is_ai_busy():
+		return
+	if _has_open_modal():
+		return
+
+	_pending_step_dialogue = false
+	_announced_step_index = current_step_index
+
+	if current_step_index < steps.size():
+		if _camera != null and _map_view != null and _focus_odd_r.x >= 0 and _focus_odd_r.y >= 0:
+			_camera.focus_world_position(_map_view.odd_r_to_pixel(_focus_odd_r))
+		_modals.show_dialogue(ADVISOR_NAME, _format_step_dialogue(current_step_index), _advisor_portrait)
+	else:
+		_modals.show_dialogue(
+			ADVISOR_NAME,
+			"【Hoàn thành hướng dẫn】\nQuân sĩ đã thuần thục trận pháp. Hãy tiếp tục chỉ huy quân Đại Việt giành chiến thắng!",
+			_advisor_portrait
+		)
+
+
 func _refresh_step_ui() -> void:
 	_clear_button_highlight()
-	if is_skipped or steps.is_empty():
-		visible = false
+	if is_skipped or steps.is_empty() or current_step_index >= steps.size():
+		_focus_odd_r = Vector2i(-1, -1)
 		if _beacon != null:
 			_beacon.hide_beacon()
 		return
-
-	if current_step_index >= steps.size():
-		if step_badge_label != null:
-			step_badge_label.text = "✓ HOÀN THÀNH HƯỚNG DẪN"
-		if title_label != null:
-			title_label.text = "Đã nắm đủ thao tác!"
-		if instruction_label != null:
-			instruction_label.text = "Hãy tiếp tục chỉ huy quân Đại Việt giành chiến thắng."
-		if focus_button != null:
-			focus_button.visible = false
-		if progress_label != null:
-			progress_label.text = "%d / %d ✓" % [steps.size(), steps.size()]
-		if _beacon != null:
-			_beacon.hide_beacon()
-		return
-
-	var step: TutorialStepDef = steps[current_step_index]
-	if step_badge_label != null:
-		step_badge_label.text = "📖 HƯỚNG DẪN · BƯỚC %d/%d" % [current_step_index + 1, steps.size()]
-	if title_label != null:
-		title_label.text = step.title
-	if instruction_label != null:
-		instruction_label.text = step.instruction
-	if progress_label != null:
-		progress_label.text = "%d / %d" % [current_step_index, steps.size()]
-
-	_apply_guidance(step)
+	_apply_guidance(steps[current_step_index])
 
 
 func _apply_guidance(step: TutorialStepDef) -> void:
 	_clear_button_highlight()
 	if step == null or is_skipped:
+		_focus_odd_r = Vector2i(-1, -1)
 		if _beacon != null:
 			_beacon.hide_beacon()
 		return
@@ -172,8 +224,6 @@ func _apply_guidance(step: TutorialStepDef) -> void:
 	var has_insp: bool = _inspector != null and _inspector.has_inspectable_target()
 	var g: Dictionary = TutorialGuideLogic.compute_guidance(step, _session, _fsm, has_insp)
 	_focus_odd_r = g.get("focus_odd_r", Vector2i(-1, -1)) as Vector2i
-	if focus_button != null:
-		focus_button.visible = _focus_odd_r.x >= 0 and _focus_odd_r.y >= 0
 
 	if _beacon != null and _map_view != null:
 		if bool(g.get("show_beacon", false)):
@@ -195,9 +245,20 @@ func _advance_step() -> void:
 	while current_step_index < steps.size() and TutorialGuideLogic.is_step_already_satisfied(steps[current_step_index], _session):
 		current_step_index += 1
 	_refresh_step_ui()
+	_pending_step_dialogue = true
 	step_advanced.emit(current_step_index)
 	if current_step_index >= steps.size():
 		guide_completed.emit()
+	_try_present_step_dialogue()
+
+
+func _on_modal_state_changed(is_open: bool) -> void:
+	if not is_open:
+		_try_present_step_dialogue()
+
+
+func _on_ui_panel_closed() -> void:
+	_try_present_step_dialogue()
 
 
 func _on_selection_changed(unit_id: int, _st: BattleInputFSM.State) -> void:
@@ -228,6 +289,7 @@ func _on_march_undone(_res: Dictionary) -> void:
 
 
 func _on_battle_ended(winner_fid: int, _reason: String, _stars: int) -> void:
+	_pending_step_dialogue = false
 	if _beacon != null:
 		_beacon.hide_beacon()
 	_clear_button_highlight()
@@ -238,11 +300,11 @@ func _on_battle_ended(winner_fid: int, _reason: String, _stars: int) -> void:
 
 
 func _on_faction_turn_started(_round_num: int, _faction_id: int, is_player: bool) -> void:
-	var step: TutorialStepDef = get_current_step()
-	if step == null or is_skipped:
+	if is_skipped:
 		return
 	if is_player:
 		_refresh_step_ui()
+		_try_present_step_dialogue()
 
 
 func _on_faction_turn_ended(_round_num: int, faction_id: int) -> void:
@@ -301,7 +363,7 @@ func _process(delta: float) -> void:
 func _sync_button_pointer(delta: float) -> void:
 	if _btn_pointer == null or not is_instance_valid(_btn_pointer):
 		return
-	if _highlighted_btn == null or not is_instance_valid(_highlighted_btn) or not _highlighted_btn.is_visible_in_tree() or _highlighted_btn.disabled or is_skipped or not visible:
+	if _highlighted_btn == null or not is_instance_valid(_highlighted_btn) or not _highlighted_btn.is_visible_in_tree() or _highlighted_btn.disabled or is_skipped or steps.is_empty() or _has_open_modal():
 		_btn_pointer.visible = false
 		return
 	_pointer_t += delta * 4.0
@@ -319,28 +381,9 @@ func _clear_button_highlight() -> void:
 		_btn_pointer.visible = false
 
 
-func _on_focus_pressed() -> void:
-	var step: TutorialStepDef = get_current_step()
-	if step == null or _camera == null or _map_view == null:
-		return
-	var target_odd: Vector2i = _focus_odd_r if (_focus_odd_r.x >= 0 and _focus_odd_r.y >= 0) else step.target_hex_odd_r
-	if target_odd.x >= 0 and target_odd.y >= 0:
-		AudioService.play_ui_click()
-		_camera.focus_world_position(_map_view.odd_r_to_pixel(target_odd))
-
-
-func _on_collapse_pressed() -> void:
-	AudioService.play_ui_click()
-	is_collapsed = not is_collapsed
-	if body_vbox != null:
-		body_vbox.visible = not is_collapsed
-	if collapse_button != null:
-		collapse_button.text = "+" if is_collapsed else "−"
-
-
 func _on_skip_pressed() -> void:
-	AudioService.play_ui_cancel()
 	is_skipped = true
+	_pending_step_dialogue = false
 	_clear_button_highlight()
 	if _beacon != null:
 		_beacon.hide_beacon()

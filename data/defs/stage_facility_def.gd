@@ -9,3 +9,4 @@ extends Resource
 @export var hex_odd_r: Vector2i = Vector2i.ZERO
 @export var initial_hp: int = -1
 @export var is_objective: bool = false
+@export var hex_footprint_radius: int = -1

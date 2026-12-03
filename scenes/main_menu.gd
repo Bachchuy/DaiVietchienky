@@ -1,51 +1,67 @@
 class_name MainMenuScreen
 extends Control
-## EasyTech-styled Main Menu: Hero Splash + Right Parchment Menu Stack -> Campaign Map / Continue / Settings.
+## EasyTech-styled Main Menu: Hero Splash + 4 Right Stack Buttons (Chiến Dịch, Chinh Phạt, Triều Đình, Lưu Trữ) + Bottom Settings/Audio/Continue/Codex/Quit.
 
 signal campaign_start_requested(stage_id: int)
+signal conquest_requested()
+signal court_requested()
+signal archive_requested()
 signal continue_save_requested()
 
+const REGISTRY_PATH := "res://data/registry.tres"
+
 @onready var start_button: Button = $MenuColumn/StartButton
-@onready var continue_button: Button = $MenuColumn/ContinueButton
-@onready var generals_button: Button = $MenuColumn/GeneralsButton
-@onready var settings_button: Button = $MenuColumn/SettingsButton
-@onready var quit_button: Button = $BottomIcons/QuitButton
+@onready var conquest_button: Button = $MenuColumn/ConquestButton
+@onready var court_button: Button = $MenuColumn/CourtButton
+@onready var archive_button: Button = $MenuColumn/ArchiveButton
+@onready var continue_button: Button = $BottomIcons/ContinueButton
 @onready var icon_settings_button: Button = $BottomIcons/IconSettingsButton
 @onready var icon_audio_button: Button = $BottomIcons/IconAudioButton
+@onready var icon_codex_button: Button = $BottomIcons/IconCodexButton
+@onready var quit_button: Button = $BottomIcons/QuitButton
 @onready var settings_modal: ModalFrame = $SettingsModal
-@onready var generals_modal: ModalFrame = $GeneralsModal
+@onready var info_modal: ModalFrame = $InfoModal
 
+var save_dir: String = "user://saves"
 var _reduce_flash_cb: CheckBox = null
 var _mute_bgm_cb: CheckBox = null
+var _archive_can_resume: bool = false
 
 
 func _ready() -> void:
 	_refresh_continue_button()
 	if start_button != null:
 		start_button.pressed.connect(_on_start_pressed)
+	if conquest_button != null:
+		conquest_button.pressed.connect(_on_conquest_pressed)
+	if court_button != null:
+		court_button.pressed.connect(_on_court_pressed)
+	if archive_button != null:
+		archive_button.pressed.connect(_on_archive_pressed)
 	if continue_button != null:
 		continue_button.pressed.connect(_on_continue_pressed)
-	if generals_button != null:
-		generals_button.pressed.connect(_on_generals_pressed)
-	if settings_button != null:
-		settings_button.pressed.connect(_on_settings_pressed)
 	if icon_settings_button != null:
 		icon_settings_button.pressed.connect(_on_settings_pressed)
 	if icon_audio_button != null:
 		icon_audio_button.pressed.connect(_on_toggle_audio_icon)
+	if icon_codex_button != null:
+		icon_codex_button.pressed.connect(_on_codex_pressed)
 	if quit_button != null:
 		quit_button.visible = OS.get_name() != "Web"
 		quit_button.pressed.connect(_on_quit_pressed)
 	_build_settings_modal()
-	if generals_modal != null:
-		generals_modal.confirmed.connect(func() -> void: generals_modal.close_modal())
-		generals_modal.cancelled.connect(func() -> void: generals_modal.close_modal())
+	if info_modal != null:
+		info_modal.confirmed.connect(_on_info_modal_confirmed)
+		info_modal.cancelled.connect(func() -> void:
+			_archive_can_resume = false
+			info_modal.close_modal()
+		)
 
 
 func _refresh_continue_button() -> void:
 	if continue_button == null:
 		return
-	continue_button.disabled = not BattleSaveManager.has_battle_save()
+	continue_button.disabled = not BattleSaveManager.has_battle_save(save_dir)
 
 
 func _build_settings_modal() -> void:
@@ -74,6 +90,69 @@ func _on_start_pressed() -> void:
 		SceneRouter.go_to_campaign()
 
 
+func _on_conquest_pressed() -> void:
+	AudioService.play_ui_click()
+	conquest_requested.emit()
+	_archive_can_resume = false
+	if info_modal != null:
+		var body: String = "\n".join([
+			"Chế độ Chinh Phạt Toàn Cục (Conquest — P3 Alpha):",
+			"",
+			"• Chọn thế lực trên bản đồ trục dọc Bắc – Nam Đại Việt.",
+			"• Bật đầy đủ kinh tế hậu cần (Tiền Đồng, Lương Thảo, Kỹ Nghệ, Khí Lực), ngoại giao và bổ sung cờ (+1 ĐỘI).",
+			"",
+			"Hiện bạn có thể trải nghiệm trước Chiến dịch Chương 0 & Chương I tại mục CHIẾN DỊCH hoặc vào TRIỀU ĐÌNH chiêu mộ Danh tướng!",
+		])
+		info_modal.open_modal("CHINH PHẠT TOÀN CỤC", body, "ĐÓNG", "")
+
+
+func _on_court_pressed() -> void:
+	AudioService.play_ui_click()
+	court_requested.emit()
+	if SceneRouter != null and is_inside_tree() and get_tree().current_scene == self:
+		SceneRouter.go_to_court()
+
+
+func _on_archive_pressed() -> void:
+	AudioService.play_ui_click()
+	archive_requested.emit()
+	if info_modal == null:
+		return
+	var sm := BattleSaveManager.new(save_dir)
+	var prof: Dictionary = CourtProfile.ensure_defaults(sm.load_player_profile())
+	var owned_count: int = CourtProfile.get_owned_general_ids(prof).size()
+	var slot_cap: int = CourtProfile.get_unlocked_slot_count(int(prof["court_level"]))
+	var stars_map: Dictionary = prof.get("stage_stars", {}) as Dictionary
+	var total_stars: int = 0
+	for k: Variant in stars_map.keys():
+		total_stars += int(stars_map[k])
+	var has_save: bool = BattleSaveManager.has_battle_save(save_dir)
+	_archive_can_resume = has_save
+
+	var lines: PackedStringArray = [
+		"Hồ sơ Lưu trữ cục bộ (user://saves/player_profile.json · Dual-Backup .bak):",
+		"",
+		"• Triều Đình: Cấp %d" % int(prof["court_level"]),
+		"• Danh tướng sở hữu: %d / %d" % [owned_count, slot_cap],
+		"• Tài nguyên: 🪙 %d Tiền Đồng  |  🏅 %d Huân Chương" % [int(prof["gold"]), int(prof["medals"])],
+		"• Tổng sao Chiến dịch: %d ★" % total_stars,
+		"• Bản lưu trận đang đánh: %s" % ("Có thể tiếp tục ngay" if has_save else "Chưa có trận đang lưu"),
+	]
+	if has_save:
+		info_modal.open_modal("LƯU TRỮ & HỒ SƠ", "\n".join(lines), "▶ TIẾP TỤC TRẬN", "ĐÓNG")
+	else:
+		info_modal.open_modal("LƯU TRỮ & HỒ SƠ", "\n".join(lines), "ĐÓNG", "")
+
+
+func _on_info_modal_confirmed() -> void:
+	var should_resume: bool = _archive_can_resume
+	_archive_can_resume = false
+	if info_modal != null:
+		info_modal.close_modal()
+	if should_resume:
+		_on_continue_pressed()
+
+
 func _on_continue_pressed() -> void:
 	AudioService.play_ui_click()
 	continue_save_requested.emit()
@@ -81,23 +160,24 @@ func _on_continue_pressed() -> void:
 		SceneRouter.go_to_battle(10101, true, 1258, true)
 
 
-func _on_generals_pressed() -> void:
-	AudioService.play_ui_click()
-	if generals_modal == null:
-		return
-	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
-	var lines: PackedStringArray = ["Danh sách Tướng lĩnh Đại Việt & Đối phương:", ""]
-	if reg != null:
-		for g: GeneralDef in reg.generals:
-			if g != null:
-				lines.append("• %s (Chỉ huy %d | May mắn %d | %s)" % [g.display_name, g.command_stat, g.luck, str(g.unique_skill_id)])
-	generals_modal.open_modal("TRIỀU ĐÌNH & DANH TƯỚNG", "\n".join(lines), "ĐÓNG", "")
-
-
 func _on_settings_pressed() -> void:
 	AudioService.play_ui_click()
 	if settings_modal != null:
 		settings_modal.open_modal("CÀI ĐẶT & TRỢ NĂNG", "Tùy chỉnh âm thanh và hiệu ứng hình ảnh:", "ĐÓNG", "")
+
+
+func _on_codex_pressed() -> void:
+	AudioService.play_ui_click()
+	_archive_can_resume = false
+	if info_modal == null:
+		return
+	var reg: DataRegistry = ResourceLoader.load(REGISTRY_PATH) as DataRegistry if ResourceLoader.exists(REGISTRY_PATH) else null
+	var lines: PackedStringArray = ["Bách Khoa Sử Ký Đại Việt:", ""]
+	if reg != null:
+		for c: CodexEntryDef in reg.codex_entries:
+			if c != null:
+				lines.append("• %s (%s): %s" % [c.title, c.historical_year, c.summary])
+	info_modal.open_modal("SỬ KÝ & TRỢ GIÚP", "\n".join(lines), "ĐÓNG", "")
 
 
 func _on_toggle_audio_icon() -> void:

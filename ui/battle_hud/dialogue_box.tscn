@@ -1,0 +1,135 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://ui/battle_hud/dialogue_box.gd" id="1_dbox"]
+[ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_speech"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.52, 0.45, 0.35, 0.9)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.84, 0.71, 0.42, 0.82)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 8
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_any"]
+
+[node name="DialogueBox" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_dbox")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.02, 0.03, 0.12)
+
+[node name="Panel" type="PanelContainer" parent="."]
+z_index = 1
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 248.0
+offset_top = -182.0
+offset_right = -128.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_speech")
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 144
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 2
+
+[node name="RightVBox" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="Panel/Margin/RightVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.88, 0.48, 1)
+theme_override_font_sizes/font_size = 20
+text = "Hưng Đạo Vương Trần Quốc Tuấn"
+
+[node name="BodyScroll" type="ScrollContainer" parent="Panel/Margin/RightVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+horizontal_scroll_mode = 0
+
+[node name="BodyLabel" type="Label" parent="Panel/Margin/RightVBox/BodyScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.98, 0.96, 0.91, 1)
+theme_override_font_sizes/font_size = 16
+text = ""
+autowrap_mode = 3
+
+[node name="HintRow" type="HBoxContainer" parent="Panel/Margin/RightVBox"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 2
+
+[node name="HintLabel" type="Label" parent="Panel/Margin/RightVBox/HintRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.89, 0.72, 0.92)
+theme_override_font_sizes/font_size = 13
+text = "Nhấn phím hoặc chạm bất kỳ để tiếp tục ▸"
+
+[node name="PortraitRect" type="TextureRect" parent="."]
+z_index = 2
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 76.0
+offset_top = -316.0
+offset_right = 392.0
+offset_bottom = 0.0
+grow_vertical = 0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ConfirmButton" type="Button" parent="."]
+z_index = 5
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_any")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_any")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_any")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_any")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_any")
+flat = true

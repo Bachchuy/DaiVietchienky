@@ -49,8 +49,10 @@ static func eval_position(
 
 	var fac: BattleMapState.FacilityInstance = view.get_facility_at(dest_hex)
 	if fac != null and view.is_enemy_faction(fac.owner_faction_id):
-		if view.get_visible_unit_at(dest_hex) == null or not fac.has_active_wall():
+		if fac.is_center_hex(dest_hex) and (view.get_visible_unit_at(dest_hex) == null or not fac.has_active_wall()):
 			score += 45.0 * arch.capture_mult
+		elif not fac.is_center_hex(dest_hex) and view.get_visible_unit_at(dest_hex) == null:
+			score += 10.0 * arch.capture_mult
 	elif fac != null and not view.is_enemy_faction(fac.owner_faction_id) and fac.owner_faction_id != 0:
 		if fac.army_recovery > 0 and unit.cur_hp * 100 < maxi(1, unit.total_max_hp) * 45:
 			score += 40.0 * arch.caution_mult
@@ -214,7 +216,7 @@ static func choose_best_plan_for_unit(
 		var fac: BattleMapState.FacilityInstance = view.get_facility_at(dest)
 		var behavior: StringName = &"march"
 		var kind: StringName = &"march"
-		if fac != null and view.is_enemy_faction(fac.owner_faction_id) and (view.get_visible_unit_at(dest) == null or not fac.has_active_wall()):
+		if fac != null and fac.is_center_hex(dest) and view.is_enemy_faction(fac.owner_faction_id) and (view.get_visible_unit_at(dest) == null or not fac.has_active_wall()):
 			behavior = &"capture"
 			kind = &"capture"
 		elif unit.cur_hp * 100 < maxi(1, unit.total_max_hp) * 45 and fac != null and not view.is_enemy_faction(fac.owner_faction_id):

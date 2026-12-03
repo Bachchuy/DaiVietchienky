@@ -109,9 +109,9 @@ description = "Tổn thất HP <= 40%"
 [sub_resource type="Resource" id="Resource_dlg1"]
 script = ExtResource("2_dlg")
 dialogue_id = &"tut01_intro"
-speaker_general_id = 1008
-speaker_name = "Vua Trần Thái Tông"
-text = "Hoan nghênh đến Thao Trường! Hãy làm theo từng bước hướng dẫn ở góc trên-trái để nắm vững cách chọn quân, hành quân và giao chiến."
+speaker_general_id = 1001
+speaker_name = "Hưng Đạo Vương Trần Quốc Tuấn"
+text = "Hoan nghênh đến Thao Trường! Ta sẽ trực tiếp hướng dẫn ngươi nắm vững cách chọn quân, hành quân và giao chiến."
 
 [sub_resource type="Resource" id="Resource_evt1"]
 script = ExtResource("6_evt")

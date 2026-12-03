@@ -24,7 +24,9 @@ static func build(ctx: BattleContext, p_faction_id: int) -> AIVisibleMapView:
 	view.allies = ctx.get_allied_factions(p_faction_id)
 	view.facilities = ctx.map_state.get_all_facilities()
 	for fac: BattleMapState.FacilityInstance in view.facilities:
-		view._facilities_by_hex[fac.hex] = fac
+		for fh: Vector2i in fac.get_footprint_hexes():
+			if ctx.map_state.is_valid_hex(fh):
+				view._facilities_by_hex[fh] = fac
 
 	for u: BattleUnit in ctx.get_all_units():
 		if u == null or not u.is_alive():
@@ -145,15 +147,18 @@ func get_attackable_targets_from(unit: BattleUnit, origin_hex: Vector2i) -> Arra
 			continue
 		if not is_enemy_faction(fac.owner_faction_id):
 			continue
-		if get_visible_unit_at(fac.hex) != null:
-			continue
-		if not is_hex_visible(fac.hex):
-			continue
-		var dist: int = HexMath.hex_distance(origin_hex, fac.hex)
-		if dist >= min_r and dist <= max_r:
-			targets.append({
-				"hex": fac.hex,
-				"unit": null,
-				"facility": fac,
-			})
+		for fh: Vector2i in fac.get_footprint_hexes():
+			if not is_hex_valid(fh):
+				continue
+			if get_visible_unit_at(fh) != null:
+				continue
+			if not is_hex_visible(fh):
+				continue
+			var dist: int = HexMath.hex_distance(origin_hex, fh)
+			if dist >= min_r and dist <= max_r:
+				targets.append({
+					"hex": fh,
+					"unit": null,
+					"facility": fac,
+				})
 	return targets

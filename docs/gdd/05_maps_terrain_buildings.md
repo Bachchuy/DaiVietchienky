@@ -60,6 +60,7 @@ Thay vì tách hai hệ thống song song, GDD v4.0 hợp nhất công trình ch
 
 | Loại (`facility_type`) | `max_hp` | `defense` | `facility_red_pct` | `army_recovery` *(cuối lượt)* | `city_recovery` *(đầu lượt)* | `vision_range` | Miền chiếm giữ |
 |---|---:|---:|---:|---:|---:|---:|---|
+| **`Capital`** *(Kinh đô / Thành trì lớn 7 hex)* | `500` | `26` | `15%` | **`22%`** | `30` | `3` | Lục quân *(1 tâm + 6 ô ngoài liên kết; đánh 1 trong 7 ô đều trừ HP chung; chỉ chiếm ô tâm mới đổi chủ)* |
 | **`City`** *(Thành trì)* | `300` | `22` | `10%` | **`18%`** | `25` | `3` | Lục quân |
 | **`Fort`** *(Đồn / Pháo đài)* | `220` | `25` | `15%` | **`14%`** | `20` | `3` | Lục quân |
 | **`Camp`** *(Doanh trại)* | `150` | `12` | `5%` | **`10%`** | `10` | `2` | Lục quân |

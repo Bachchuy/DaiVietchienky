@@ -2,9 +2,21 @@ class_name BattleMapView
 extends Node2D
 ## Godot-native layered hex map view supporting both Master Vietnam WorldMapDef and cropped Stage tactical maps.
 
+const PROP_DV := "res://assets_clean/daiviet/props/"
 const FAC_PH := "res://assets_placeholder/gc_rome/facilities/"
-const FACILITY_SPRITES: Dictionary = {
-	&"City": "city_tier_3.tres", &"Fort": "city_tier_2.tres", &"Camp": "camp_east_asian.tres", &"Dock": "dock_ship_1.tres",
+const WORLD_HEX7_LANDMARKS: Array[StringName] = [&"thang_long", &"phu_xuan", &"gia_dinh"]
+const FACILITY_SPRITE_SPECS: Dictionary = {
+	&"City": {"path": FAC_PH + "city_tier_3.tres", "scale": 0.96, "offset": Vector2(0.0, -4.0)},
+	&"Capital": {
+		"path": PROP_DV + "dv_hue_citadel.png",
+		"scale": 0.25,
+		"offset": Vector2.ZERO,
+		"linear_no_repeat": true,
+	},
+	&"Fort": {"path": FAC_PH + "city_tier_2.tres", "scale": 0.92, "offset": Vector2(0.0, -4.0)},
+	&"Camp": {"path": FAC_PH + "camp_east_asian.tres", "scale": 0.96, "offset": Vector2(0.0, -4.0)},
+	&"Camp_hostile": {"path": FAC_PH + "camp_nomad.tres", "scale": 0.96, "offset": Vector2(0.0, -4.0)},
+	&"Dock": {"path": FAC_PH + "dock_ship_1.tres", "scale": 0.92, "offset": Vector2(0.0, -4.0)},
 }
 
 @onready var ground_painter: MapGroundPainter = $GroundPainter
@@ -200,13 +212,25 @@ func load_world_map(world_map: WorldMapDef) -> void:
 	_paint_terrain_cells()
 	_rebuild_vectors(world_map.rivers, true, 0.75)
 	var lm_skip: Dictionary = {}
+	var hex7_cells: Array[Vector2i] = []
 	for lm: Dictionary in world_map.landmarks:
 		var lm_cell: Vector2i = lm.get("odd_r", Vector2i(-1, -1)) as Vector2i
-		if is_in_bounds_odd_r(lm_cell):
-			lm_skip[lm_cell] = true
+		if not is_in_bounds_odd_r(lm_cell):
+			continue
+		lm_skip[lm_cell] = true
+		var lm_id := StringName(str(lm.get("id", "")))
+		var rad: int = int(lm.get("hex_footprint_radius", 1 if WORLD_HEX7_LANDMARKS.has(lm_id) else 0))
+		if rad > 0:
+			hex7_cells.append(lm_cell)
+			for fh: Vector2i in HexMath.collect_hex_disk(HexMath.odd_r_to_axial(lm_cell), rad):
+				var fcell: Vector2i = HexMath.axial_to_odd_r(fh)
+				if is_in_bounds_odd_r(fcell):
+					lm_skip[fcell] = true
 	_rebuild_props(lm_skip, false)
 	_paint_grid()
 	edge_clouds.build(get_map_world_rect(), 220.0)
+	for hcell: Vector2i in hex7_cells:
+		_spawn_facility_sprite(&"Capital", odd_r_to_pixel(hcell), false)
 
 	var banners: Array[Dictionary] = []
 	for lm: Dictionary in world_map.landmarks:
@@ -241,7 +265,6 @@ func bind_battle_map(map_state: BattleMapState, stage: StageDef = null, master_m
 	_elevation_grid = PackedByteArray()
 	_landform_grid = PackedByteArray()
 
-	var crop_rivers: Array[Dictionary] = []
 	if stage != null and stage.use_master_map_base:
 		var wm: WorldMapDef = master_map
 		if wm == null and not stage.master_map_path.is_empty() and ResourceLoader.exists(stage.master_map_path):
@@ -254,7 +277,6 @@ func bind_battle_map(map_state: BattleMapState, stage: StageDef = null, master_m
 			_region_grid = crop.get("region_id", PackedByteArray()) as PackedByteArray
 			_elevation_grid = crop.get("elevation_u8", PackedByteArray()) as PackedByteArray
 			_landform_grid = crop.get("landform_class", PackedByteArray()) as PackedByteArray
-			crop_rivers = crop.get("rivers", []) as Array[Dictionary]
 
 	for r: int in range(_rows):
 		for c: int in range(_cols):
@@ -263,18 +285,41 @@ func bind_battle_map(map_state: BattleMapState, stage: StageDef = null, master_m
 
 	var fac_cells: Dictionary = {}
 	for fac: BattleMapState.FacilityInstance in map_state.get_all_facilities():
-		var odd_f: Vector2i = HexMath.axial_to_odd_r(fac.hex)
-		fac_cells[odd_f] = true
+		for fh: Vector2i in fac.get_footprint_hexes():
+			var odd_f: Vector2i = HexMath.axial_to_odd_r(fh)
+			if is_in_bounds_odd_r(odd_f):
+				fac_cells[odd_f] = true
 		if fac.facility_type == &"Dock":
-			_dock_cells[odd_f] = true
+			_dock_cells[HexMath.axial_to_odd_r(fac.hex)] = true
 
 	_paint_terrain_cells()
-	_rebuild_vectors(crop_rivers, false, 1.35)
+	# Tactical stages represent rivers via SHALLOW_RIVER hexes + Chaikin shorelines, not macro world-map splines.
+	_rebuild_vectors([], false, 1.35)
 	_rebuild_props(fac_cells, true)
 	_paint_grid()
 	edge_clouds.build(get_map_world_rect(), 68.0, 36.0)
 	refresh_facilities(map_state)
 	refresh_fog(map_state, stage.player_faction_id if stage != null else 1)
+
+
+func _spawn_facility_sprite(spec_key: StringName, pos: Vector2, is_broken: bool) -> void:
+	var spec: Dictionary = FACILITY_SPRITE_SPECS.get(spec_key, FACILITY_SPRITE_SPECS[&"Camp"]) as Dictionary
+	var tex_path: String = str(spec.get("path", ""))
+	var tex: Texture2D = ResourceLoader.load(tex_path) as Texture2D if not tex_path.is_empty() and ResourceLoader.exists(tex_path) else null
+	if tex == null:
+		return
+	var sp := Sprite2D.new()
+	sp.texture = tex
+	sp.centered = true
+	if bool(spec.get("linear_no_repeat", false)):
+		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		sp.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+	var sc: float = float(spec.get("scale", 0.92))
+	sp.scale = Vector2(sc, sc)
+	sp.position = pos + (spec.get("offset", Vector2(0.0, -4.0)) as Vector2)
+	if is_broken:
+		sp.modulate = Color(0.55, 0.5, 0.48)  # broken walls
+	building_layer.add_child(sp)
 
 
 func refresh_facilities(map_state: BattleMapState) -> void:
@@ -287,25 +332,17 @@ func refresh_facilities(map_state: BattleMapState) -> void:
 	for fac: BattleMapState.FacilityInstance in map_state.get_all_facilities():
 		var odd_r: Vector2i = HexMath.axial_to_odd_r(fac.hex)
 		var pos: Vector2 = odd_r_to_pixel(odd_r)
-		_facility_names[odd_r] = fac.display_name
-		var file: String = str(FACILITY_SPRITES.get(fac.facility_type, "camp_east_asian.tres"))
-		if fac.facility_type == &"Camp" and fac.owner_faction_id != 1:
-			file = "camp_nomad.tres"
-		var tex: Texture2D = ResourceLoader.load(FAC_PH + file) as Texture2D if ResourceLoader.exists(FAC_PH + file) else null
-		if tex != null:
-			var sp := Sprite2D.new()
-			sp.texture = tex
-			var sc: float = 0.96 if (fac.facility_type == &"City" or fac.facility_type == &"Camp") else 0.92
-			sp.scale = Vector2(sc, sc)
-			sp.position = pos + Vector2(0.0, -4.0)
-			if fac.max_hp > 0 and fac.building_hp <= 0:
-				sp.modulate = Color(0.55, 0.5, 0.48)  # broken walls
-			building_layer.add_child(sp)
+		for fh: Vector2i in fac.get_footprint_hexes():
+			var fcell: Vector2i = HexMath.axial_to_odd_r(fh)
+			if is_in_bounds_odd_r(fcell):
+				_facility_names[fcell] = fac.display_name
+		var spec_key: StringName = &"Camp_hostile" if (fac.facility_type == &"Camp" and fac.owner_faction_id != 1) else fac.facility_type
+		_spawn_facility_sprite(spec_key, pos, fac.max_hp > 0 and fac.building_hp <= 0)
 		banners.append({
 			"id": fac.facility_instance_id,
 			"text": fac.display_name,
 			"world_pos": pos,
-			"tier": 1 if fac.is_objective else 2,
+			"tier": 1 if (fac.is_objective or fac.footprint_radius > 0) else 2,
 			"stage_id": 0,
 			"faction_id": fac.owner_faction_id,
 		})

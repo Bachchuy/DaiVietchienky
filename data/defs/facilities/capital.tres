@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FacilityDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/props/dv_hue_citadel.png" id="1_captex"]
+[ext_resource type="Script" path="res://data/defs/facility_def.gd" id="2_facdef"]
+
+[resource]
+script = ExtResource("2_facdef")
+facility_type = &"Capital"
+display_name = "Kinh Đô / Thành Trì Lớn"
+is_military = true
+max_hp = 500
+defense = 26
+facility_red_pct = 15
+army_recovery = 22
+city_recovery = 30
+vision_range = 3
+coin_income = 40
+food_income = 15
+tech_income = 5
+hex_footprint_radius = 1
+icon_texture = ExtResource("1_captex")

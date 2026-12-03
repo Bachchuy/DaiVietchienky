@@ -144,7 +144,11 @@ func _wire_signals() -> void:
 		)
 
 	if modals != null:
-		modals.modal_state_changed.connect(func(_open: bool) -> void: _sync_ui_input_lock())
+		modals.modal_state_changed.connect(func(is_open: bool) -> void:
+			if is_open and terrain_info_card != null:
+				terrain_info_card.hide_card()
+			_sync_ui_input_lock()
+		)
 		modals.save_requested.connect(func() -> void:
 			var saved: bool = session.save_session_snapshot()
 			if modals.has_method(&"show_save_feedback"):
@@ -259,7 +263,7 @@ func _on_battle_started(stage_def: StageDef, ctx: BattleContext) -> void:
 	if terrain_info_card != null:
 		terrain_info_card.hide_card()
 	if tutorial_guide != null:
-		tutorial_guide.bind_battle(session, fsm, map_view, camera, command_dock, unit_inspector, tactic_modal, tutorial_beacon)
+		tutorial_guide.bind_battle(session, fsm, map_view, camera, command_dock, unit_inspector, tactic_modal, tutorial_beacon, modals, recruit_modal)
 	if show_briefing_on_start and modals != null and stage_def != null:
 		modals.show_briefing(stage_def)
 
@@ -289,7 +293,9 @@ func _on_hex_inspected(info: Dictionary) -> void:
 	if unit_inspector != null:
 		unit_inspector.set_inspected_data(enriched, session.get_context())
 	if terrain_info_card != null:
-		if fsm != null and fsm.current_state == BattleInputFSM.State.IDLE and bool(enriched.get("valid", false)):
+		var fac: Variant = enriched.get("facility", null)
+		var is_city_fac: bool = fac is BattleMapState.FacilityInstance and ((fac as BattleMapState.FacilityInstance).facility_type == &"City" or (fac as BattleMapState.FacilityInstance).facility_type == &"Capital")
+		if fsm != null and fsm.current_state == BattleInputFSM.State.IDLE and bool(enriched.get("valid", false)) and not _is_any_ui_modal_open() and not is_city_fac:
 			terrain_info_card.show_hex_info(enriched, session.get_context())
 		else:
 			terrain_info_card.hide_card()
@@ -299,6 +305,8 @@ func _on_hex_inspected(info: Dictionary) -> void:
 
 
 func _on_pause_requested() -> void:
+	if terrain_info_card != null:
+		terrain_info_card.hide_card()
 	if modals != null:
 		modals.show_pause()
 
@@ -333,6 +341,8 @@ func _find_next_tutorial_stage_id(ctx: BattleContext) -> int:
 
 
 func _on_facility_recruit_requested(hex: Vector2i) -> void:
+	if terrain_info_card != null:
+		terrain_info_card.hide_card()
 	if recruit_modal != null and session != null and session.get_context() != null:
 		recruit_modal.open_for_facility(session.get_context(), session, hex)
 
@@ -370,5 +380,7 @@ func _on_command_dock_plunder_pressed() -> void:
 
 
 func _on_command_dock_tactic_pressed() -> void:
+	if terrain_info_card != null:
+		terrain_info_card.hide_card()
 	if tactic_modal != null and session != null and session.get_context() != null:
 		tactic_modal.open_for_context(session.get_context(), session)

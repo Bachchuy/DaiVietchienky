@@ -85,7 +85,7 @@ func is_in_enemy_coc(
 	for nb: Vector2i in HexMath.get_neighbors(hex):
 		var fac: BattleMapState.FacilityInstance = map.get_facility_at(nb)
 		if fac != null and fac.owner_faction_id != 0 and fac.owner_faction_id != unit.faction_id and not allied_factions.has(fac.owner_faction_id):
-			if fac.facility_type == &"City" or fac.facility_type == &"Fort":
+			if fac.facility_type == &"City" or fac.facility_type == &"Capital" or fac.facility_type == &"Fort":
 				var garrison: BattleMapState.MapUnitPresence = map.get_unit_at(nb)
 				var has_enemy_garrison: bool = garrison != null and garrison.is_alive and not garrison.is_chaos and garrison.faction_id == fac.owner_faction_id and map.is_unit_visible_to(garrison, unit.faction_id, allied_factions)
 				if fac.has_active_wall() or has_enemy_garrison:

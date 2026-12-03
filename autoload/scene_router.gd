@@ -3,6 +3,8 @@ extends Node
 
 const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
 const CAMPAIGN_SCENE := "res://ui/campaign/campaign_screen.tscn"
+const COURT_SCENE := "res://ui/court/court_screen.tscn"
+const GENERALS_SCENE := "res://ui/court/generals_screen.tscn"
 const BRIEFING_SCENE := "res://ui/campaign/stage_briefing_screen.tscn"
 const BATTLE_SCENE := "res://game/battle/battle.tscn"
 
@@ -25,6 +27,14 @@ func go_to_campaign(campaign_id: StringName = &"") -> void:
 	else:
 		pending_campaign_id = &"tran_1258"
 	_change_scene(CAMPAIGN_SCENE)
+
+
+func go_to_court() -> void:
+	_change_scene(COURT_SCENE)
+
+
+func go_to_generals() -> void:
+	_change_scene(GENERALS_SCENE)
 
 
 func get_next_stage_in_campaign(stage_id: int, reg: DataRegistry = null) -> int:

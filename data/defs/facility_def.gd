@@ -25,4 +25,5 @@ extends Resource
 @export var build_cost_coin: int = 0
 
 @export_group("Visual")
+@export var hex_footprint_radius: int = 0
 @export var icon_texture: Texture2D = null
