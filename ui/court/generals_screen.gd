@@ -23,6 +23,11 @@ var slot_cards: Array[GeneralSlotCard] = []
 var recruit_rows: Dictionary = {}
 var _registry: DataRegistry = null
 var _profile: Dictionary = {}
+var _is_dragging: bool = false
+var _did_drag: bool = false
+var _drag_start_x: float = 0.0
+var _drag_start_scroll: int = 0
+var _suppress_click_frame: int = -1
 
 
 func _ready() -> void:
@@ -37,7 +42,7 @@ func _wire_controls() -> void:
 		top_bar.back_pressed.connect(_on_back_pressed)
 		top_bar.add_currency_pressed.connect(_on_currency_info_pressed)
 	if recruit_button != null:
-		UiIcons.set_button_icon(recruit_button, &"sword", 20)
+		UiIcons.set_button_icon(recruit_button, &"general", 22)
 		UiMotion.bind_button_feedback(recruit_button)
 		recruit_button.pressed.connect(_on_open_recruit_modal)
 	if detail_modal != null:
@@ -98,7 +103,47 @@ func _update_selected_summary() -> void:
 		selected_summary_label.text = "Chạm vào Danh tướng để xem thông số hoặc bấm 'CHIÊU MỘ' để bổ sung tướng mới."
 
 
+func _input(event: InputEvent) -> void:
+	if slots_scroll == null or not is_visible_in_tree():
+		return
+	if (detail_modal != null and detail_modal.visible) or (recruit_modal != null and recruit_modal.visible):
+		_is_dragging = false
+		return
+	var scroll_rect: Rect2 = slots_scroll.get_global_rect()
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.pressed and (mb.button_index == MOUSE_BUTTON_WHEEL_UP or mb.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+			if scroll_rect.has_point(mb.position):
+				var step: int = -120 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 120
+				slots_scroll.scroll_horizontal = maxi(0, slots_scroll.scroll_horizontal + step)
+				get_viewport().set_input_as_handled()
+		elif mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed and scroll_rect.has_point(mb.position):
+				_is_dragging = true
+				_did_drag = false
+				_drag_start_x = mb.position.x
+				_drag_start_scroll = slots_scroll.scroll_horizontal
+			elif not mb.pressed and _is_dragging:
+				if _did_drag:
+					_suppress_click_frame = Engine.get_process_frames()
+				_is_dragging = false
+				_did_drag = false
+	elif event is InputEventMouseMotion and _is_dragging:
+		var mm: InputEventMouseMotion = event as InputEventMouseMotion
+		var dx: float = mm.position.x - _drag_start_x
+		if absf(dx) > 10.0:
+			_did_drag = true
+			slots_scroll.scroll_horizontal = maxi(0, _drag_start_scroll - int(dx))
+	elif event is InputEventScreenDrag:
+		var sd: InputEventScreenDrag = event as InputEventScreenDrag
+		if scroll_rect.has_point(sd.position):
+			slots_scroll.scroll_horizontal = maxi(0, slots_scroll.scroll_horizontal - int(sd.relative.x))
+			_suppress_click_frame = Engine.get_process_frames()
+
+
 func _on_slot_activated(slot_data: Dictionary) -> void:
+	if Engine.get_process_frames() == _suppress_click_frame:
+		return
 	var state: String = str(slot_data.get("state", "locked"))
 	if state == "owned":
 		var gen: GeneralDef = slot_data.get("general", null) as GeneralDef

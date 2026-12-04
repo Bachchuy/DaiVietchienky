@@ -1,40 +1,40 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ui/court/general_slot_card.gd" id="1_slot"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_lock.tres" id="3_lock"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/general_slot_silhouette.png" id="4_sil"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_slot"]
 
 [node name="GeneralSlotCard" type="PanelContainer"]
-custom_minimum_size = Vector2(204, 344)
+custom_minimum_size = Vector2(286, 460)
+size_flags_vertical = 8
 theme = ExtResource("2_theme")
-theme_type_variation = &"PanelCardDark"
+theme_override_styles/panel = SubResource("StyleBoxEmpty_slot")
 script = ExtResource("1_slot")
 
-[node name="SelectionGlow" type="ColorRect" parent="."]
+[node name="ContentArea" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SelectionGlow" type="ColorRect" parent="ContentArea"]
 visible = false
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -120.0
+offset_right = -14.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
-color = Color(0.95, 0.78, 0.28, 0.16)
+color = Color(0.95, 0.78, 0.28, 0.14)
 
-[node name="ContentMargin" type="MarginContainer" parent="."]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 4
-theme_override_constants/margin_bottom = 4
-
-[node name="ContentVBox" type="VBoxContainer" parent="ContentMargin"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="PortraitArea" type="Control" parent="ContentMargin/ContentVBox"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="SilhouetteBg" type="ColorRect" parent="ContentMargin/ContentVBox/PortraitArea"]
+[node name="SilhouetteRect" type="TextureRect" parent="ContentArea"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -42,88 +42,89 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.14, 0.11, 0.09, 0.88)
+texture = ExtResource("4_sil")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="PortraitRect" type="TextureRect" parent="ContentMargin/ContentVBox/PortraitArea"]
+[node name="PortraitRect" type="TextureRect" parent="ContentArea"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = 4.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="LockIcon" type="TextureRect" parent="ContentMargin/ContentVBox/PortraitArea"]
-visible = false
+[node name="OverlayBox" type="VBoxContainer" parent="ContentArea"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -24.0
+offset_left = -90.0
 offset_top = -36.0
-offset_right = 24.0
-offset_bottom = 12.0
+offset_right = 90.0
+offset_bottom = 96.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="LockIcon" type="TextureRect" parent="ContentArea/OverlayBox"]
+visible = false
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 2
 texture = ExtResource("3_lock")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CenterSymbolLabel" type="Label" parent="ContentMargin/ContentVBox/PortraitArea"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -36.0
-offset_top = -44.0
-offset_right = 36.0
-offset_bottom = 22.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="CenterSymbolLabel" type="Label" parent="ContentArea/OverlayBox"]
+layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(0.96, 0.84, 0.48, 0.96)
+theme_override_font_sizes/font_size = 56
 text = "+"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="LockReqLabel" type="Label" parent="ContentMargin/ContentVBox/PortraitArea"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -82.0
-offset_top = -46.0
-offset_right = 82.0
-offset_bottom = -12.0
-grow_horizontal = 2
-grow_vertical = 0
+[node name="LockReqLabel" type="Label" parent="ContentArea/OverlayBox"]
+layout_mode = 2
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.91, 0.87, 0.78, 0.96)
 theme_override_font_sizes/font_size = 15
 text = "Triều Đình Lv.3"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="FooterPanel" type="PanelContainer" parent="ContentMargin/ContentVBox"]
-layout_mode = 2
+[node name="FooterPanel" type="PanelContainer" parent="ContentArea"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -62.0
+offset_right = -18.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"HeaderRibbon"
+theme_type_variation = &"PanelHudDark"
 
-[node name="FooterHBox" type="HBoxContainer" parent="ContentMargin/ContentVBox/FooterPanel"]
+[node name="FooterHBox" type="HBoxContainer" parent="ContentArea/FooterPanel"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="BadgeLabel" type="Label" parent="ContentMargin/ContentVBox/FooterPanel/FooterHBox"]
+[node name="BadgeLabel" type="Label" parent="ContentArea/FooterPanel/FooterHBox"]
 custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
 mouse_filter = 2
@@ -133,13 +134,13 @@ text = "Lv.2"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="NameVBox" type="VBoxContainer" parent="ContentMargin/ContentVBox/FooterPanel/FooterHBox"]
+[node name="NameVBox" type="VBoxContainer" parent="ContentArea/FooterPanel/FooterHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 1
 
-[node name="NameLabel" type="Label" parent="ContentMargin/ContentVBox/FooterPanel/FooterHBox/NameVBox"]
+[node name="NameLabel" type="Label" parent="ContentArea/FooterPanel/FooterHBox/NameVBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.98, 0.94, 0.84, 1)
@@ -147,7 +148,7 @@ theme_override_font_sizes/font_size = 13
 text = "Chủ Soái"
 text_overrun_behavior = 3
 
-[node name="SubLabel" type="Label" parent="ContentMargin/ContentVBox/FooterPanel/FooterHBox/NameVBox"]
+[node name="SubLabel" type="Label" parent="ContentArea/FooterPanel/FooterHBox/NameVBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.88, 0.84, 0.74, 1)
@@ -157,4 +158,10 @@ text_overrun_behavior = 3
 
 [node name="ActionButton" type="Button" parent="."]
 layout_mode = 2
+mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxEmpty_slot")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_slot")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_slot")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_slot")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_slot")
 flat = true

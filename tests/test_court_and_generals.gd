@@ -223,8 +223,45 @@ func test_generals_screen_slots_detail_and_recruit_persistence() -> void:
 	assert_eq(gens.top_bar.medals_label.text, "125")
 
 	# Re-instantiate GeneralsScreen to confirm persistence in player_profile.json
+	push_click_control(gens.detail_modal.confirm_button)
+	await pump_frames(1)
+	gens.visible = false
 	var gens2: GeneralsScreen = (ResourceLoader.load("res://ui/court/generals_screen.tscn") as PackedScene).instantiate() as GeneralsScreen
 	gens2.save_dir = TEST_SAVE_DIR
 	track_node(gens2)
 	await pump_frames(2)
 	assert_eq(gens2.count_value_label.text, "2 / 3", "Recruited general must persist in player_profile.json")
+	assert_ge(gens2.slot_cards[0].custom_minimum_size.y, 420.0, "General slot cards must use large bust height")
+	assert_gt(gens2.slot_cards[0].portrait_rect.size.y, 370.0, "Owned general portrait must fill large bust slot")
+	assert_true(gens2.slot_cards[2].silhouette_rect.visible and gens2.slot_cards[2].center_symbol_label.text == "+", "Empty slot must display '+' over silhouette")
+	assert_true(gens2.slot_cards[3].silhouette_rect.visible and gens2.slot_cards[3].lock_icon.visible, "Locked slot must display lock over silhouette")
+
+	# Horizontal swipe drag scrolls slots without triggering DetailModal
+	var vp: Viewport = gens2.get_viewport()
+	var start_local: Vector2 = gens2.slots_scroll.get_global_rect().get_center()
+	var end_local: Vector2 = start_local + Vector2(-180.0, 0.0)
+	var start_pt: Vector2 = vp.get_final_transform() * start_local
+	var end_pt: Vector2 = vp.get_final_transform() * end_local
+	var mb_down := InputEventMouseButton.new()
+	mb_down.button_index = MOUSE_BUTTON_LEFT
+	mb_down.button_mask = MOUSE_BUTTON_MASK_LEFT
+	mb_down.pressed = true
+	mb_down.position = start_pt
+	mb_down.global_position = start_pt
+	vp.push_input(mb_down)
+	var mm := InputEventMouseMotion.new()
+	mm.button_mask = MOUSE_BUTTON_MASK_LEFT
+	mm.position = end_pt
+	mm.global_position = end_pt
+	mm.relative = end_pt - start_pt
+	vp.push_input(mm)
+	var mb_up := InputEventMouseButton.new()
+	mb_up.button_index = MOUSE_BUTTON_LEFT
+	mb_up.button_mask = 0 as MouseButtonMask
+	mb_up.pressed = false
+	mb_up.position = end_pt
+	mb_up.global_position = end_pt
+	vp.push_input(mb_up)
+	await pump_frames(2)
+	assert_gt(gens2.slots_scroll.scroll_horizontal, 100, "Horizontal swipe drag must scroll Generals carousel")
+	assert_false(gens2.detail_modal.visible, "Swiping must not accidentally open DetailModal")

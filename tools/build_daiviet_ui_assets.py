@@ -474,7 +474,48 @@ region = Rect2({c * cell}, {r * cell}, {cell}, {cell})
     atlas.save(UI_DIR / "ui_icons_atlas.png")
 
 
+def generate_general_silhouette():
+    w, h = 320, 420
+    scale = 4
+    sw, sh = w * scale, h * scale
+    img = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    col = (58, 52, 42, 220)
+    cx = sw // 2
+
+    # Helmet crest & plume silhouette
+    d.polygon([
+        (cx - 28 * scale, 18 * scale),
+        (cx + 18 * scale, 10 * scale),
+        (cx + 34 * scale, 48 * scale),
+        (cx - 18 * scale, 52 * scale),
+    ], fill=col)
+    # Helmet dome & brim
+    d.chord([cx - 66 * scale, 40 * scale, cx + 66 * scale, 168 * scale], start=180, end=360, fill=col)
+    d.ellipse([cx - 72 * scale, 96 * scale, cx + 72 * scale, 122 * scale], fill=col)
+    # Head, jaw & cheek guards
+    d.rounded_rectangle([cx - 54 * scale, 98 * scale, cx + 54 * scale, 206 * scale], radius=24 * scale, fill=col)
+    # Neck & collar
+    d.rectangle([cx - 42 * scale, 196 * scale, cx + 42 * scale, 248 * scale], fill=col)
+    # Armored shoulders & torso tapering flush to bottom
+    d.polygon([
+        (cx - 46 * scale, 226 * scale),
+        (cx - 126 * scale, 266 * scale),
+        (cx - 150 * scale, sh),
+        (cx + 150 * scale, sh),
+        (cx + 126 * scale, 266 * scale),
+        (cx + 46 * scale, 226 * scale),
+    ], fill=col)
+    # Shoulder pauldrons
+    d.ellipse([cx - 146 * scale, 248 * scale, cx - 54 * scale, 354 * scale], fill=col)
+    d.ellipse([cx + 54 * scale, 248 * scale, cx + 146 * scale, 354 * scale], fill=col)
+
+    out = img.resize((w, h), Image.Resampling.LANCZOS)
+    out.save(UI_DIR / "general_slot_silhouette.png")
+
+
 if __name__ == "__main__":
     generate_all_styleboxes()
     generate_icon_atlas()
-    print(f"Generated {len(list(STYLES_DIR.glob('*.tres')))} styles and {len(ICON_NAMES)} icons.")
+    generate_general_silhouette()
+    print(f"Generated {len(list(STYLES_DIR.glob('*.tres')))} styles, {len(ICON_NAMES)} icons, and general silhouette.")
