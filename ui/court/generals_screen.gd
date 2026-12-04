@@ -195,4 +195,4 @@ func _on_currency_info_pressed() -> void:
 func _on_back_pressed() -> void:
 	back_to_court_requested.emit()
 	if SceneRouter != null and is_inside_tree() and get_tree().current_scene == self:
-		SceneRouter.go_to_court()
+		SceneRouter.return_from_generals()

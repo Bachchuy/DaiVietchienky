@@ -81,11 +81,20 @@ layout_mode = 2
 tooltip_text = "Mưu lược Quân sư toàn phe (Khí lực)"
 text = "KẾ SÁCH"
 
-[node name="InspectButton" type="Button" parent="CenterTray/CenterRow"]
-custom_minimum_size = Vector2(74, 46)
+[node name="AssignGeneralButton" type="Button" parent="CenterTray/CenterRow"]
+visible = false
+custom_minimum_size = Vector2(50, 48)
 layout_mode = 2
-tooltip_text = "Xem chi tiết đơn vị (!)"
-text = "CHI TIẾT"
+theme_type_variation = &"ButtonIconSquare"
+tooltip_text = "Chỉ định Danh tướng chỉ huy"
+text = ""
+
+[node name="InspectButton" type="Button" parent="CenterTray/CenterRow"]
+custom_minimum_size = Vector2(50, 48)
+layout_mode = 2
+theme_type_variation = &"ButtonIconSquare"
+tooltip_text = "Thông tin chi tiết (i)"
+text = ""
 
 [node name="SkillButton" type="Button" parent="CenterTray/CenterRow"]
 custom_minimum_size = Vector2(112, 46)

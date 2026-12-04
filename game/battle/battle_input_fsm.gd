@@ -335,6 +335,7 @@ func _execute_march(dest_hex: Vector2i) -> void:
 		return
 	_set_state(State.POST_MOVE_ACTION)
 	_refresh_highlights(sel)
+	hex_inspected.emit(BattleInputRules.inspect_hex(session.get_context(), sel.hex, session.get_player_faction_id()))
 
 
 func _is_manageable_friendly_facility(ctx: BattleContext, inspect_info: Dictionary, player_fid: int) -> bool:

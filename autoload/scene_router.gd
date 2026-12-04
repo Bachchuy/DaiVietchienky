@@ -13,6 +13,7 @@ var pending_campaign_id: StringName = &"tran_1258"
 var pending_load_save: bool = false
 var pending_seed: int = 1258
 var skip_battle_briefing_modal: bool = false
+var generals_return_target: StringName = &"court"
 
 
 func go_to_main_menu() -> void:
@@ -33,8 +34,16 @@ func go_to_court() -> void:
 	_change_scene(COURT_SCENE)
 
 
-func go_to_generals() -> void:
+func go_to_generals(return_to: StringName = &"court") -> void:
+	generals_return_target = return_to
 	_change_scene(GENERALS_SCENE)
+
+
+func return_from_generals() -> void:
+	if generals_return_target == &"campaign":
+		go_to_campaign(pending_campaign_id)
+	else:
+		go_to_court()
 
 
 func get_next_stage_in_campaign(stage_id: int, reg: DataRegistry = null) -> int:

@@ -225,7 +225,7 @@ def generate_all_styleboxes():
     build_panel_tex("btn_stage_locked", 96, 56, C_LOCK_TOP, C_LOCK_BOT, C_LOCK_BORDER, None, radius=10, border_w=2, corner_frets=False, noise_amp=1, texture_margin=18, content_margin=(14, 8, 14, 8), top_bevel=False)
 
 
-# 36 Unified Vector Icons (drawn at 256x256, downsampled to 64x64)
+# 37 Unified Vector Icons (drawn at 256x256, downsampled to 64x64)
 ICON_NAMES = [
     "sword", "shield", "boots", "bow", "eye", "coin",
     "food", "tech", "mana", "hourglass", "scroll", "city",
@@ -233,6 +233,7 @@ ICON_NAMES = [
     "next_unit", "end_turn", "pause", "fast_ai", "settings", "audio",
     "codex", "court", "map", "lock", "star", "gift",
     "trophy", "close", "back", "info", "bag", "market",
+    "general",
 ]
 
 FG = (248, 229, 176, 255)       # Warm cream gold
@@ -439,12 +440,21 @@ def draw_icon(name):
         d.polygon([(38, 102), (62, 52), (194, 52), (218, 102)], fill=RED_ACC, outline=OUTLINE, width=6)
         d.rectangle([52, 102, 204, 206], fill=FG, outline=OUTLINE, width=6)
         d.rectangle([94, 134, 162, 206], fill=ACCENT, outline=OUTLINE, width=5)
+    elif name == "general":
+        # Crested Dai Viet commander helmet silhouette
+        d.polygon([(112, 34), (144, 34), (138, 72), (118, 72)], fill=RED_ACC, outline=OUTLINE, width=5)
+        d.chord([64, 62, 192, 178], start=180, end=360, fill=FG_BRIGHT, outline=OUTLINE, width=6)
+        d.rectangle([54, 114, 202, 136], fill=ACCENT, outline=OUTLINE, width=5)
+        d.polygon([(64, 136), (92, 136), (104, 206), (72, 194)], fill=FG, outline=OUTLINE, width=5)
+        d.polygon([(164, 136), (192, 136), (184, 194), (152, 206)], fill=FG, outline=OUTLINE, width=5)
+        d.polygon([(112, 136), (144, 136), (136, 176), (120, 176)], fill=ACCENT, outline=OUTLINE, width=4)
+        d.ellipse([cx - 10, 80, cx + 10, 100], fill=RED_ACC, outline=OUTLINE, width=4)
 
     return img.resize((64, 64), Image.Resampling.LANCZOS)
 
 
 def generate_icon_atlas():
-    cols, rows = 6, 6
+    cols, rows = 6, 7
     cell = 64
     atlas = Image.new("RGBA", (cols * cell, rows * cell), (0, 0, 0, 0))
     for idx, name in enumerate(ICON_NAMES):

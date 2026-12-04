@@ -18,7 +18,7 @@
 [ext_resource type="Script" path="res://game/battle/map/tutorial_hex_beacon.gd" id="16_beacon"]
 [ext_resource type="PackedScene" path="res://ui/battle_hud/tutorial_guide_panel.tscn" id="17_tutguide"]
 [ext_resource type="PackedScene" path="res://ui/battle_hud/terrain_info_card.tscn" id="18_tcard"]
-[ext_resource type="PackedScene" path="res://ui/battle_hud/unit_quick_card.tscn" id="19_qcard"]
+[ext_resource type="PackedScene" path="res://ui/battle_hud/assign_general_modal.tscn" id="19_agen"]
 
 [node name="BattleScreen" type="Node2D"]
 script = ExtResource("1_battle")
@@ -70,6 +70,6 @@ layer = 10
 
 [node name="TerrainInfoCard" parent="ScreenHudCanvasLayer" instance=ExtResource("18_tcard")]
 
-[node name="UnitQuickCard" parent="ScreenHudCanvasLayer" instance=ExtResource("19_qcard")]
+[node name="AssignGeneralModal" parent="ScreenHudCanvasLayer" instance=ExtResource("19_agen")]
 
 [node name="BattleModals" parent="ScreenHudCanvasLayer" instance=ExtResource("13_modals")]

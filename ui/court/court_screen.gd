@@ -56,6 +56,7 @@ func _wire_controls() -> void:
 	UiIcons.set_button_icon(honors_button, &"trophy", 22)
 	UiIcons.set_button_icon(expedition_button, &"sword", 20)
 	UiIcons.set_button_icon(suppression_button, &"sword", 18)
+	UiIcons.set_button_icon(generals_button, &"general", 26)
 	UiIcons.set_button_icon(inventory_button, &"bag", 26)
 	UiIcons.set_button_icon(shop_button, &"market", 26)
 	UiIcons.set_button_icon(drawer_toggle_button, &"next_unit", 18)
@@ -165,7 +166,7 @@ func _on_generals_pressed() -> void:
 		AudioService.play_ui_click()
 	generals_requested.emit()
 	if SceneRouter != null and is_inside_tree() and get_tree().current_scene == self:
-		SceneRouter.go_to_generals()
+		SceneRouter.go_to_generals(&"court")
 
 
 func _on_inventory_pressed() -> void:

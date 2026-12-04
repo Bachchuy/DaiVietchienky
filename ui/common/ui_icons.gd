@@ -11,6 +11,7 @@ const ALL_KEYS: Array[StringName] = [
 	&"next_unit", &"end_turn", &"pause", &"fast_ai", &"settings", &"audio",
 	&"codex", &"court", &"map", &"lock", &"star", &"gift",
 	&"trophy", &"close", &"back", &"info", &"bag", &"market",
+	&"general",
 ]
 
 static var _cache: Dictionary = {}

@@ -127,18 +127,20 @@ func test_tap_hex_shows_terrain_info_card_and_fog_protection() -> void:
 		push_click_control(battle.modals.dialogue_modal.confirm_button)
 		await pump_frames(2)
 
-	# 1. Tap an empty Forest hex (4, 2) -> TerrainInfoCard appears immediately with Forest details
+	# 1. Tap an empty Forest hex (4, 2) -> compact top-left TerrainInfoCard appears below TopBar with Forest details
 	var forest_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(4, 2))
 	battle.fsm.handle_hex_tap(forest_hex)
 	await pump_frames(2)
 	assert_true(battle.terrain_info_card.visible, "Tapping empty hex must show TerrainInfoCard")
+	assert_true(battle.terrain_info_card.position.x < 40.0 and battle.terrain_info_card.position.y >= 52.0 and battle.terrain_info_card.position.y < 120.0, "TerrainInfoCard must sit in top-left below TopBar")
+	assert_true(battle.terrain_info_card.size.x <= 185.0, "TerrainInfoCard must stay compact")
 	assert_true(battle.terrain_info_card.title_label.text.contains("Rừng"), "Terrain title must show Rừng")
 	assert_true(battle.terrain_info_card.defense_label.text.contains("20%"), "Forest defense reduction 20% must show")
 	assert_true(battle.terrain_info_card.move_label.text.contains("3 MP"), "Forest infantry move cost 3 MP must show")
 	assert_button_reachable(battle.terrain_info_card.detail_button, Vector2.ZERO, "TerrainCard.Detail")
 	assert_button_reachable(battle.terrain_info_card.close_button, Vector2.ZERO, "TerrainCard.Close")
 
-	# 2. Clicking [!] on TerrainInfoCard opens full UnitInspector terrain view with tile icon
+	# 2. Clicking [i] on TerrainInfoCard opens full UnitInspector terrain view with tile icon
 	push_click_control(battle.terrain_info_card.detail_button)
 	await pump_frames(2)
 	assert_true(battle.unit_inspector.visible, "Detail button must open UnitInspector for terrain")
@@ -146,7 +148,7 @@ func test_tap_hex_shows_terrain_info_card_and_fog_protection() -> void:
 	push_click_control(battle.unit_inspector.close_button)
 	await pump_frames(2)
 
-	# 3. Clicking close button dismisses TerrainInfoCard; selecting friendly unit also hides it
+	# 3. Clicking close button dismisses TerrainInfoCard; selecting friendly unit keeps TerrainInfoCard visible for unit's hex and does NOT auto-open UnitInspector
 	push_click_control(battle.terrain_info_card.close_button)
 	await pump_frames(1)
 	assert_false(battle.terrain_info_card.visible)
@@ -156,7 +158,8 @@ func test_tap_hex_shows_terrain_info_card_and_fog_protection() -> void:
 	assert_true(battle.terrain_info_card.visible)
 	battle.fsm.handle_hex_tap(HexMath.odd_r_to_axial(Vector2i(2, 3)))
 	await pump_frames(1)
-	assert_false(battle.terrain_info_card.visible, "Selecting ready unit must hide TerrainInfoCard")
+	assert_true(battle.terrain_info_card.visible, "Selecting unit must keep compact top-left TerrainInfoCard visible for that hex")
+	assert_false(battle.unit_inspector.visible, "Selecting unit must NOT auto-open UnitInspector")
 
 	# 4. Fog protection: tapping UNEXPLORED hex must not leak underlying terrain
 	assert_true(battle.start_battle_stage(10101, 1258, reg))

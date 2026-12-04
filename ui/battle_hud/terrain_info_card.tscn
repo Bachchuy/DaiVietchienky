@@ -1,84 +1,91 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://ui/battle_hud/terrain_info_card.gd" id="2_script"]
 [ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_boots.tres" id="3_boots"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_shield.tres" id="4_shield"]
 
 [node name="TerrainInfoCard" type="PanelContainer"]
 visible = false
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 14.0
-offset_top = -238.0
-offset_right = 352.0
-offset_bottom = -94.0
-grow_vertical = 0
-custom_minimum_size = Vector2(320, 0)
+offset_left = 12.0
+offset_top = 60.0
+offset_right = 158.0
+offset_bottom = 220.0
+custom_minimum_size = Vector2(142, 0)
 theme = ExtResource("1_theme")
-theme_type_variation = &"PanelCardDark"
+theme_type_variation = &"PanelHudDark"
 script = ExtResource("2_script")
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 4
 
-[node name="TopRow" type="HBoxContainer" parent="Margin/VBox"]
+[node name="HeaderRow" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 3
 
-[node name="TileIcon" type="TextureRect" parent="Margin/VBox/TopRow"]
-custom_minimum_size = Vector2(40, 46)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="TitleBox" type="VBoxContainer" parent="Margin/VBox/TopRow"]
+[node name="TerrainTitleLabel" type="Label" parent="Margin/VBox/HeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 2
-
-[node name="TerrainTitleLabel" type="Label" parent="Margin/VBox/TopRow/TitleBox"]
-layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.88, 0.48, 1)
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 12
 text = "Rừng rậm"
 autowrap_mode = 3
 
-[node name="DefenseTagLabel" type="Label" parent="Margin/VBox/TopRow/TitleBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Giảm 20% ST nhận"
-
-[node name="DetailButton" type="Button" parent="Margin/VBox/TopRow"]
-custom_minimum_size = Vector2(34, 34)
+[node name="DetailButton" type="Button" parent="Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 size_flags_vertical = 0
 theme_type_variation = &"ButtonIconSquare"
 tooltip_text = "Xem chi tiết"
 text = ""
 
-[node name="CloseButton" type="Button" parent="Margin/VBox/TopRow"]
-custom_minimum_size = Vector2(34, 34)
+[node name="CloseButton" type="Button" parent="Margin/VBox/HeaderRow"]
+custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 size_flags_vertical = 0
 theme_type_variation = &"ButtonIconSquare"
 tooltip_text = "Đóng"
 text = ""
 
+[node name="TileIcon" type="TextureRect" parent="Margin/VBox"]
+custom_minimum_size = Vector2(124, 54)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DefenseRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="DefenseIcon" type="TextureRect" parent="Margin/VBox/DefenseRow"]
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_shield")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DefenseTagLabel" type="Label" parent="Margin/VBox/DefenseRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 11
+text = "Giảm 20% ST nhận"
+autowrap_mode = 3
+
 [node name="MoveRow" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="MoveIcon" type="TextureRect" parent="Margin/VBox/MoveRow"]
-custom_minimum_size = Vector2(15, 15)
+custom_minimum_size = Vector2(14, 14)
 layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("3_boots")
@@ -89,13 +96,14 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.84, 0.92, 0.98, 1)
-theme_override_font_sizes/font_size = 12
-text = "Bộ/Cung: 3 MP · Kỵ/Pháo: 4 MP"
+theme_override_font_sizes/font_size = 11
+text = "Bộ/Cung: 3 MP"
 autowrap_mode = 3
 
 [node name="EffectLabel" type="Label" parent="Margin/VBox"]
+visible = false
 layout_mode = 2
 theme_type_variation = &"LabelMuted"
-theme_override_font_sizes/font_size = 12
-text = "Giảm 20% sát thương nhận; quân Phục kích đánh không bị phản kích."
+theme_override_font_sizes/font_size = 10
+text = ""
 autowrap_mode = 3
