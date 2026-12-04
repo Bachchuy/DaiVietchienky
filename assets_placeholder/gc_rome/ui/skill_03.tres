@@ -1,7 +1,0 @@
-[gd_resource type="AtlasTexture" format=3]
-
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/ui/skill_icons_atlas.webp" id="1_fl5j7"]
-
-[resource]
-atlas = ExtResource("1_fl5j7")
-region = Rect2(606, 243, 120, 120)

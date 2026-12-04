@@ -5,6 +5,9 @@
 # Legacy R&D reference folder (strictly excluded from repo & builds per DEC-001)
 /Assets/
 
+# Temporary dev placeholder assets (local-only, excluded from GitHub)
+/assets_placeholder/
+
 # Local CLI wrapper
 /godot.cmd
 

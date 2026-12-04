@@ -1,7 +1,0 @@
-[gd_resource type="AtlasTexture" format=3]
-
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/terrain/terrain_atlas.webp" id="1_gyrrh"]
-
-[resource]
-atlas = ExtResource("1_gyrrh")
-region = Rect2(460, 707, 210, 94)
