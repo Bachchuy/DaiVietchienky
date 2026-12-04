@@ -46,6 +46,19 @@ func is_hex_valid(hex: Vector2i) -> bool:
 	return _ctx != null and _ctx.map_state.is_valid_hex(hex)
 
 
+func get_all_valid_hexes() -> Array[Vector2i]:
+	if _ctx == null or _ctx.map_state == null:
+		return []
+	return _ctx.map_state.get_all_hexes()
+
+
+func can_unit_capture_facility(unit: BattleUnit, fac: BattleMapState.FacilityInstance, hex: Vector2i) -> bool:
+	if _ctx == null or unit == null or fac == null:
+		return false
+	var p: BattleMapState.MapUnitPresence = _ctx.map_state.get_unit(unit.unit_id)
+	return _ctx.map_state.can_capture_facility(fac, p, hex)
+
+
 func is_hex_visible(hex: Vector2i) -> bool:
 	if _ctx == null:
 		return false
@@ -108,7 +121,7 @@ func get_reachable_hexes(unit: BattleUnit) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if _ctx == null or unit == null or not unit.is_alive():
 		return out
-	if unit.has_acted or not unit.combat_state.can_march() or unit.current_mp <= 0:
+	if unit.has_acted or unit.has_moved or not unit.combat_state.can_march() or unit.current_mp <= 0:
 		return out
 	var p: BattleMapState.MapUnitPresence = _ctx.map_state.get_unit(unit.unit_id)
 	if p == null:

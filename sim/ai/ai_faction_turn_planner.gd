@@ -30,10 +30,53 @@ func begin_faction_turn(ctx: BattleContext, faction_id: int) -> void:
 	if ctx == null:
 		_turn_finished = true
 		return
-	for u: BattleUnit in ctx.get_faction_units(faction_id, true):
-		if not u.has_acted:
-			_ready_unit_ids.append(u.unit_id)
-	_ready_unit_ids.sort()
+	_cached_view = AIVisibleMapView.build(ctx, faction_id)
+	_cached_director = ScenarioDirector.build(ctx, _cached_view)
+	_view_dirty = false
+	_sort_ready_units(ctx)
+
+
+func _sort_ready_units(ctx: BattleContext) -> void:
+	var prof: Dictionary = AIUtilityScorer.get_difficulty_profile(difficulty)
+	var use_smart: bool = bool(prof.get("use_smart_order", false))
+	var entries: Array[Dictionary] = []
+	for u: BattleUnit in ctx.get_faction_units(_faction_id, true):
+		if u.has_acted:
+			continue
+		var domain: int = u.troop_def.domain if u.troop_def != null else TroopDef.Domain.LAND
+		var d_enemy: int = _cached_director.get_enemy_distance(u.hex, domain) if _cached_director != null else -1
+		var d_obj: int = _cached_director.get_objective_distance(u.hex, domain) if _cached_director != null else -1
+		var dist_metric: int = 999
+		if d_enemy >= 0 and d_obj >= 0:
+			dist_metric = mini(d_enemy, d_obj)
+		elif d_enemy >= 0:
+			dist_metric = d_enemy
+		elif d_obj >= 0:
+			dist_metric = d_obj
+
+		var bucket: int = 0
+		if use_smart:
+			var hp_ratio: float = float(u.cur_hp) / float(maxi(1, u.total_max_hp))
+			var is_leader: bool = (_cached_director != null and _cached_director.friendly_leader_unit != null and _cached_director.friendly_leader_unit.unit_id == u.unit_id)
+			if hp_ratio < 0.35:
+				bucket = 0
+			elif u.troop_def != null and u.troop_def.max_range >= 2:
+				bucket = 1
+			elif is_leader:
+				bucket = 3
+			else:
+				bucket = 2
+		entries.append({"id": u.unit_id, "bucket": bucket, "dist": dist_metric})
+
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		if int(a["bucket"]) != int(b["bucket"]):
+			return int(a["bucket"]) < int(b["bucket"])
+		if int(a["dist"]) != int(b["dist"]):
+			return int(a["dist"]) < int(b["dist"])
+		return int(a["id"]) < int(b["id"])
+	)
+	for e: Dictionary in entries:
+		_ready_unit_ids.append(int(e["id"]))
 
 
 func has_pending_steps() -> bool:
@@ -93,6 +136,10 @@ func execute_next_step(ctrl: BattleGameController) -> Dictionary:
 				var u: BattleUnit = ctrl.ctx.get_unit(march_cmd.unit_id)
 				if u != null and u.is_alive() and not u.has_acted and not _ready_unit_ids.has(march_cmd.unit_id):
 					_ready_unit_ids.push_front(march_cmd.unit_id)
+		elif _pending_commands.is_empty() and bool(res.get("revealed_new_enemy", false)):
+			var u_rev: BattleUnit = ctrl.ctx.get_unit(march_cmd.unit_id)
+			if u_rev != null and u_rev.is_alive() and not u_rev.has_acted and not _ready_unit_ids.has(march_cmd.unit_id):
+				_ready_unit_ids.push_front(march_cmd.unit_id)
 
 	var step_delay: float = get_delay_for_command(cmd, kind)
 	if cmd is BattleCommands.MarchCommand and not fast_ai:
