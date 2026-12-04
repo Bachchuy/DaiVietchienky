@@ -145,6 +145,16 @@ func _on_command_executed(cmd_type: StringName, res: Dictionary) -> void:
 		if audio_mgr != null:
 			audio_mgr.play_battle_sfx(&"cast_skill", fx_pos)
 
+	elif cmd_type == &"assign_general":
+		if unit_layer != null:
+			unit_layer.sync_all_units(ctx, map_view, session.get_player_faction_id())
+		var fx_pos: Vector2 = map_view.axial_to_pixel(res.get("hex", Vector2i.ZERO) as Vector2i)
+		if juice != null:
+			juice.emit_particles(&"morale_aura", fx_pos)
+			juice.spawn_floating_text(fx_pos, "TƯỚNG: %s" % str(res.get("general_name", "")), Color(1.0, 0.90, 0.35, 1.0))
+		if audio_mgr != null:
+			audio_mgr.play_battle_sfx(&"cast_skill", fx_pos)
+
 	elif cmd_type == &"upgrade_city" or cmd_type == &"build_district" or cmd_type == &"build_sub":
 		var fx_pos: Vector2 = map_view.axial_to_pixel(res.get("hex", Vector2i.ZERO) as Vector2i)
 		if juice != null:

@@ -1,15 +1,15 @@
 class_name TerrainInfoCard
 extends PanelContainer
-## Non-blocking floating terrain summary card displayed when tapping a map hex.
+## Compact top-left terrain & facility badge shown whenever a map hex (empty or occupied) is tapped.
 
 signal detail_requested()
 signal dismissed()
 
-@onready var tile_icon_rect: TextureRect = $Margin/VBox/TopRow/TileIcon
-@onready var title_label: Label = $Margin/VBox/TopRow/TitleBox/TerrainTitleLabel
-@onready var defense_label: Label = $Margin/VBox/TopRow/TitleBox/DefenseTagLabel
-@onready var detail_button: Button = $Margin/VBox/TopRow/DetailButton
-@onready var close_button: Button = $Margin/VBox/TopRow/CloseButton
+@onready var tile_icon_rect: TextureRect = $Margin/VBox/TileIcon
+@onready var title_label: Label = $Margin/VBox/HeaderRow/TerrainTitleLabel
+@onready var detail_button: Button = $Margin/VBox/HeaderRow/DetailButton
+@onready var close_button: Button = $Margin/VBox/HeaderRow/CloseButton
+@onready var defense_label: Label = $Margin/VBox/DefenseRow/DefenseTagLabel
 @onready var move_label: Label = $Margin/VBox/MoveRow/MoveCostLabel
 @onready var effect_label: Label = $Margin/VBox/EffectLabel
 
@@ -17,14 +17,14 @@ signal dismissed()
 func _ready() -> void:
 	visible = false
 	if detail_button != null:
-		UiIcons.set_button_icon(detail_button, &"info", 18)
+		UiIcons.set_button_icon(detail_button, &"info", 12)
 		UiMotion.bind_button_feedback(detail_button)
 		detail_button.pressed.connect(func() -> void:
 			AudioService.play_ui_click()
 			detail_requested.emit()
 		)
 	if close_button != null:
-		UiIcons.set_button_icon(close_button, &"close", 16)
+		UiIcons.set_button_icon(close_button, &"close", 10)
 		UiMotion.bind_button_feedback(close_button)
 		close_button.pressed.connect(func() -> void:
 			AudioService.play_ui_cancel()
@@ -41,7 +41,6 @@ func show_hex_info(info: Dictionary, _ctx: BattleContext = null) -> void:
 	var explored: bool = bool(info.get("explored", true))
 	var terrain_id: int = int(info.get("terrain", -1))
 	var td: Dictionary = UnitInspectorPanel.get_terrain_details(terrain_id, str(info.get("landform_name", "")), explored)
-	var u: BattleUnit = info.get("unit", null) as BattleUnit
 	var fac: BattleMapState.FacilityInstance = info.get("facility", null) as BattleMapState.FacilityInstance
 
 	if tile_icon_rect != null:
@@ -50,10 +49,7 @@ func show_hex_info(info: Dictionary, _ctx: BattleContext = null) -> void:
 		tile_icon_rect.visible = icon_tex != null
 
 	if title_label != null:
-		var title_txt: String = str(td.get("title", "Địa hình"))
-		if fac != null and explored:
-			title_txt += " · %s" % fac.display_name
-		title_label.text = title_txt
+		title_label.text = fac.display_name if (fac != null and explored) else str(td.get("title", "Địa hình"))
 
 	if defense_label != null:
 		defense_label.text = str(td.get("defense_text", ""))
@@ -62,13 +58,18 @@ func show_hex_info(info: Dictionary, _ctx: BattleContext = null) -> void:
 		defense_label.add_theme_color_override("font_color", col)
 
 	if move_label != null:
-		var m_txt: String = str(td.get("move_text", ""))
-		if u != null and u.troop_def != null and explored:
-			m_txt = "%s (%d/%d HP) · %s" % [u.troop_def.display_name, u.cur_hp, u.total_max_hp, m_txt]
-		move_label.text = m_txt
+		move_label.text = str(td.get("move_text", ""))
 
 	if effect_label != null:
-		effect_label.text = str(td.get("effect_text", ""))
+		if fac != null and explored:
+			effect_label.visible = true
+			if fac.max_hp > 0:
+				effect_label.text = "Cấp %d · Tường %d/%d" % [fac.city_level, fac.building_hp, fac.max_hp]
+			else:
+				effect_label.text = "Cấp %d" % fac.city_level
+		else:
+			effect_label.visible = false
+			effect_label.text = ""
 
 	visible = true
 	if was_hidden:

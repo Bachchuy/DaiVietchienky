@@ -50,44 +50,97 @@ func test_ui_scenes_clean_of_placeholders_and_emojis_and_sim_clean() -> void:
 		assert_false(stxt.contains("res://assets_"), "Asset path leaked into sim/: %s" % spath)
 
 
-func test_unit_quick_card_flow_and_screen_reachability() -> void:
+func test_terrain_card_unit_info_assign_general_and_unified_generals() -> void:
 	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var test_save_dir := "user://saves_test_ui_design"
+	var sm := BattleSaveManager.new(test_save_dir)
+	var prof: Dictionary = CourtProfile.ensure_defaults({})
+	prof["owned_general_ids"] = [1008, 1002]
+	sm.save_player_profile(prof)
+
 	var battle: BattleScreen = (ResourceLoader.load("res://game/battle/battle.tscn") as PackedScene).instantiate() as BattleScreen
 	battle.auto_start_on_ready = false
 	battle.show_briefing_on_start = false
 	track_node(battle)
 	await pump_frames(1)
 
-	assert_true(battle.start_battle_stage(90102, 90102, reg))
+	battle.session.save_dir = test_save_dir
+	battle.session.auto_save_on_turn_boundary = false
+	assert_true(battle.start_battle_stage(10101, 1258, reg))
 	await pump_frames(2)
 	while battle.modals.active_modal == BattleModalsLayer.ActiveModal.DIALOGUE:
 		push_click_control(battle.modals.dialogue_modal.confirm_button)
 		await pump_frames(2)
 
-	# 1. Selecting unit shows UnitQuickCard while UnitInspector stays hidden (DEC-026)
-	var unit_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(2, 3))
-	battle.fsm.handle_hex_tap(unit_hex)
-	await pump_frames(2)
-	assert_true(battle.unit_quick_card.visible, "UnitQuickCard must appear when selecting a unit")
-	assert_false(battle.unit_inspector.visible, "UnitInspector modal must remain closed until [!] is clicked")
-	assert_button_reachable(battle.unit_quick_card.detail_button, Vector2.ZERO, "UnitQuickCard.Detail")
-	assert_button_reachable(battle.unit_quick_card.close_button, Vector2.ZERO, "UnitQuickCard.Close")
+	var ctx: BattleContext = battle.session.get_context()
+	var leaderless: Array[BattleUnit] = []
+	for u: BattleUnit in ctx.get_faction_units(1, true):
+		if u.general_def == null:
+			leaderless.append(u)
+	assert_gt(leaderless.size(), 1, "Stage 10101 must have at least 2 leaderless player units for assign general test")
+	var target_u: BattleUnit = leaderless[0]
+	var other_u: BattleUnit = leaderless[1]
 
-	# 2. Clicking detail button on UnitQuickCard opens UnitInspector
-	push_click_control(battle.unit_quick_card.detail_button)
+	# 1. Tapping a unit shows top-left TerrainInfoCard, keeps UnitInspector closed, enables [i] & [general] buttons
+	battle.fsm.handle_hex_tap(target_u.hex)
 	await pump_frames(2)
-	assert_true(battle.unit_inspector.visible, "UnitQuickCard [!] must open full UnitInspector")
+	assert_true(battle.terrain_info_card.visible, "Tapping unit hex must still show top-left TerrainInfoCard")
+	assert_false(battle.unit_inspector.visible, "Unit info must NOT auto-open on unit tap")
+	assert_button_reachable(battle.command_dock.inspect_button, Vector2.ZERO, "CommandDock.Inspect")
+	assert_true(battle.command_dock.assign_general_button.visible and not battle.command_dock.assign_general_button.disabled)
+	assert_button_reachable(battle.command_dock.assign_general_button, Vector2.ZERO, "CommandDock.AssignGeneral")
+
+	# 2. Clicking [i] button opens UnitInspector on demand
+	push_click_control(battle.command_dock.inspect_button)
+	await pump_frames(2)
+	assert_true(battle.unit_inspector.visible, "Clicking [i] must open UnitInspector")
 	push_click_control(battle.unit_inspector.close_button)
 	await pump_frames(1)
 
-	# 3. Cancel + tapping empty hex hides UnitQuickCard and shows TerrainInfoCard
-	battle.fsm.handle_cancel()
-	await pump_frames(1)
-	assert_false(battle.unit_quick_card.visible)
-	battle.fsm.handle_hex_tap(HexMath.odd_r_to_axial(Vector2i(4, 2)))
+	# 3. Clicking General helmet opens AssignGeneralModal; assigning 1002 attaches general & locks button
+	push_click_control(battle.command_dock.assign_general_button)
 	await pump_frames(2)
-	assert_false(battle.unit_quick_card.visible)
-	assert_true(battle.terrain_info_card.visible)
+	assert_true(battle.assign_general_modal.visible, "AssignGeneralButton must open AssignGeneralModal")
+	var pick_btn: Button = battle.assign_general_modal.assign_buttons.get(1002, null) as Button
+	assert_not_null(pick_btn, "Owned general 1002 must appear in AssignGeneralModal")
+	assert_false(pick_btn.disabled)
+	push_click_control(pick_btn)
+	await pump_frames(2)
+	assert_false(battle.assign_general_modal.visible)
+	assert_not_null(target_u.general_def)
+	assert_eq(target_u.general_def.general_id, 1002)
+	var uv: UnitView = battle.unit_layer.get_unit_view(target_u.unit_id)
+	assert_not_null(uv)
+	assert_true(uv.general_portrait_pin.visible, "UnitView must display general portrait pin right after assignment")
+	assert_true(battle.command_dock.assign_general_button.disabled, "Already-led unit cannot assign another general")
+
+	# 4. Cannot deploy same general twice onto another unit
+	var dup_cmd := AssignGeneralCommand.new(1, other_u.unit_id, 1002, [1008, 1002])
+	assert_false(bool(dup_cmd.validate(ctx).get("ok", true)), "Already-deployed general cannot be assigned twice")
+
+	# 5. CampaignScreen and CourtScreen share unified GeneralsScreen & return routing
+	var camp: CampaignScreen = (ResourceLoader.load("res://ui/campaign/campaign_screen.tscn") as PackedScene).instantiate() as CampaignScreen
+	camp.auto_load_world_map = false
+	track_node(camp)
+	await pump_frames(1)
+	var camp_gen_emitted: Array[bool] = [false]
+	camp.generals_requested.connect(func() -> void: camp_gen_emitted[0] = true)
+	push_click_control(camp.generals_button)
+	await pump_frames(1)
+	assert_true(camp_gen_emitted[0], "Campaign GeneralsButton must emit generals_requested")
+	assert_eq(SceneRouter.generals_return_target, &"campaign", "Generals opened from Campaign must remember campaign return target")
+	SceneRouter.generals_return_target = &"court"
+
+	var d: DirAccess = DirAccess.open(test_save_dir)
+	if d != null:
+		d.list_dir_begin()
+		var f: String = d.get_next()
+		while not f.is_empty():
+			if not d.current_is_dir():
+				d.remove(f)
+			f = d.get_next()
+		d.list_dir_end()
+		DirAccess.remove_absolute(test_save_dir)
 
 
 func test_all_screens_layout_and_button_reachability() -> void:

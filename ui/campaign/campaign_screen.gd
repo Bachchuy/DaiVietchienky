@@ -4,6 +4,7 @@ extends Control
 
 signal back_to_menu_requested()
 signal stage_selected(stage_id: int)
+signal generals_requested()
 
 const MASTER_MAP_PATH := "res://data/maps/vietnam_master_map.res"
 const REGISTRY_PATH := "res://data/registry.tres"
@@ -43,7 +44,7 @@ func _ready() -> void:
 	UiIcons.set_button_icon(chapter_01_button, &"sword", 20)
 	UiIcons.set_button_icon(chapter_02_button, &"lock", 16)
 	UiIcons.set_button_icon(chapter_03_button, &"lock", 16)
-	UiIcons.set_button_icon(generals_button, &"shield", 18)
+	UiIcons.set_button_icon(generals_button, &"general", 18)
 	UiIcons.set_button_icon(archive_button, &"codex", 18)
 	for b: Button in [back_button, stage_01_button, chapter_00_button, chapter_01_button, generals_button]:
 		UiMotion.bind_button_feedback(b)
@@ -245,22 +246,13 @@ func _open_stage(stage_id: int) -> void:
 
 func _on_generals_pressed() -> void:
 	AudioService.play_ui_click()
-	if info_modal == null:
-		return
-	var lines: PackedStringArray = ["Danh sách Tướng lĩnh Đại Việt & Đối phương:", ""]
-	if _registry != null:
-		for g: GeneralDef in _registry.generals:
-			if g != null:
-				lines.append("• %s — Chỉ huy %d | Kỹ năng: %s" % [g.display_name, g.command_stat, str(g.unique_skill_id)])
-	var prof: Dictionary = BattleSaveManager.new().load_player_profile()
-	var vets: Dictionary = VeteranCorps.get_campaign_veterans(prof, &"tran_1258")
-	if not vets.is_empty():
-		lines.append("")
-		lines.append("Quân đoàn Cựu binh (Veteran Corps):")
-		for v_key: Variant in vets.keys():
-			var vd: Dictionary = vets[v_key] as Dictionary
-			lines.append("• %s — Cấp %d (%d EXP)" % [str(vd.get("display_name", v_key)), int(vd.get("level", 1)), int(vd.get("exp", 0))])
-	info_modal.open_modal("TƯỚNG LĨNH ĐẠI VIỆT", "\n".join(lines), "ĐÓNG", "")
+	generals_requested.emit()
+	if SceneRouter != null:
+		SceneRouter.pending_campaign_id = active_campaign_id
+		if is_inside_tree() and get_tree().current_scene == self:
+			SceneRouter.go_to_generals(&"campaign")
+		else:
+			SceneRouter.generals_return_target = &"campaign"
 
 
 func _on_back_pressed() -> void:

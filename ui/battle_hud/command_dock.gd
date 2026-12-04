@@ -3,6 +3,7 @@ extends Control
 ## Map-first Bottom Floating Dock: Briefing bottom-left, Context tray bottom-center, Royal End Turn Seal bottom-right.
 
 signal inspect_pressed()
+signal assign_general_pressed()
 signal city_pressed()
 signal reinforce_pressed()
 signal plunder_pressed()
@@ -19,6 +20,7 @@ signal end_turn_pressed()
 @onready var reinforce_button: Button = $CenterTray/CenterRow/ReinforceButton
 @onready var plunder_button: Button = $CenterTray/CenterRow/PlunderButton
 @onready var tactic_button: Button = $CenterTray/CenterRow/TacticButton
+@onready var assign_general_button: Button = $CenterTray/CenterRow/AssignGeneralButton
 @onready var inspect_button: Button = $CenterTray/CenterRow/InspectButton
 @onready var skill_button: Button = $CenterTray/CenterRow/SkillButton
 @onready var undo_button: Button = $CenterTray/CenterRow/UndoButton
@@ -29,7 +31,8 @@ signal end_turn_pressed()
 
 func _ready() -> void:
 	_bind_btn(briefing_button, &"scroll", 24, func() -> void: briefing_pressed.emit())
-	_bind_btn(inspect_button, &"info", 18, func() -> void: inspect_pressed.emit(), true)
+	_bind_btn(assign_general_button, &"general", 24, func() -> void: assign_general_pressed.emit(), true, false)
+	_bind_btn(inspect_button, &"info", 24, func() -> void: inspect_pressed.emit(), true)
 	_bind_btn(city_button, &"city", 18, func() -> void: city_pressed.emit(), false, false)
 	_bind_btn(reinforce_button, &"reinforce", 18, func() -> void: reinforce_pressed.emit(), false, false)
 	_bind_btn(plunder_button, &"plunder", 18, func() -> void: plunder_pressed.emit(), false, false)
@@ -67,6 +70,14 @@ func sync_state(session: BattleSession, fsm: BattleInputFSM, has_inspected_targe
 
 	if inspect_button != null:
 		inspect_button.disabled = (not has_inspected_target) and (sel_u == null)
+	if assign_general_button != null:
+		var show_assign: bool = can_act and sel_u != null and sel_u.is_alive() and sel_u.faction_id == session.get_player_faction_id()
+		assign_general_button.visible = show_assign
+		assign_general_button.disabled = not (show_assign and sel_u.general_def == null)
+		if show_assign and sel_u.general_def != null:
+			assign_general_button.tooltip_text = "Đang được chỉ huy bởi %s" % sel_u.general_def.display_name
+		else:
+			assign_general_button.tooltip_text = "Chỉ định Danh tướng lãnh đạo"
 	var ctx: BattleContext = session.get_context() if session != null else null
 	var sel_fac: BattleMapState.FacilityInstance = (ctx.map_state.get_facility_at(sel_u.hex) if (ctx != null and sel_u != null) else null)
 	var on_friendly_city: bool = can_act and ctx != null and ctx.enable_economy and sel_fac != null and sel_fac.owner_faction_id == session.get_player_faction_id() and sel_fac.is_military
