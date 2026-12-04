@@ -155,7 +155,9 @@ layout_mode = 1
 title_text = "DANH TƯỚNG"
 
 [node name="DetailModal" parent="." instance=ExtResource("5_modal")]
+z_index = 25
 layout_mode = 1
 
 [node name="RecruitModal" parent="." instance=ExtResource("5_modal")]
+z_index = 20
 layout_mode = 1

@@ -205,10 +205,15 @@ func test_generals_screen_slots_detail_and_recruit_persistence() -> void:
 	await pump_frames(1)
 	assert_false(gens.detail_modal.visible)
 
-	# Click empty '+' slot opens RecruitModal and recruits Tran Quoc Tuan (1001)
+	# Click empty '+' slot opens RecruitModal above slot cards as 5-column parchment grid
 	push_click_control(gens.slot_cards[1].action_button)
 	await pump_frames(1)
 	assert_true(gens.recruit_modal.visible)
+	assert_gt(gens.recruit_modal.z_index, gens.slot_cards[0].z_index, "RecruitModal must render in front of general portraits")
+	assert_gt(gens.detail_modal.z_index, gens.recruit_modal.z_index, "DetailModal must render above RecruitModal")
+	var rec_grid: GridContainer = gens.recruit_modal.find_child("RecruitGrid", true, false) as GridContainer
+	assert_not_null(rec_grid, "RecruitModal must display candidates in a GridContainer")
+	assert_eq(rec_grid.columns, 5, "RecruitModal grid must have 5 columns")
 	assert_true((gens.recruit_modal.get_node("Center/Panel") as Control).get_combined_minimum_size().y <= 680.0, "RecruitModal must fit inside 720px viewport")
 	assert_has(gens.recruit_rows, 1001, "RecruitModal must list Tran Quoc Tuan")
 	var row_tqt: RecruitGeneralRow = gens.recruit_rows[1001] as RecruitGeneralRow

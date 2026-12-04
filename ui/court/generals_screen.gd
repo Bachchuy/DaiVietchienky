@@ -53,11 +53,14 @@ func _wire_controls() -> void:
 	if recruit_modal != null:
 		recruit_modal.confirmed.connect(func() -> void: recruit_modal.close_modal())
 		recruit_modal.cancelled.connect(func() -> void: recruit_modal.close_modal())
-		var r_panel: Control = recruit_modal.get_node_or_null("Center/Panel") as Control
+		var r_panel: PanelContainer = recruit_modal.get_node_or_null("Center/Panel") as PanelContainer
 		if r_panel != null:
-			r_panel.custom_minimum_size = Vector2(560, 440)
+			r_panel.custom_minimum_size = Vector2(920, 560)
+			r_panel.theme_type_variation = &"PanelParchment"
+		if recruit_modal.body_label != null:
+			recruit_modal.body_label.theme_type_variation = &"LabelInk"
 		if recruit_modal.body_scroll != null:
-			recruit_modal.body_scroll.custom_minimum_size = Vector2(510, 320)
+			recruit_modal.body_scroll.custom_minimum_size = Vector2(860, 385)
 
 
 func refresh_view() -> void:
@@ -195,14 +198,72 @@ func _on_open_recruit_modal() -> void:
 		return
 
 	if recruit_modal.extra_slot != null:
+		var tabs_row := HBoxContainer.new()
+		tabs_row.add_theme_constant_override("separation", 10)
+		tabs_row.alignment = BoxContainer.ALIGNMENT_CENTER
+		recruit_modal.extra_slot.add_child(tabs_row)
+
+		var tab_all := Button.new()
+		tab_all.custom_minimum_size = Vector2(210, 40)
+		tab_all.text = "TẤT CẢ (%d)" % candidates.size()
+		tab_all.theme_type_variation = &"ButtonPrimary"
+		UiIcons.set_button_icon(tab_all, &"general", 20)
+		tabs_row.add_child(tab_all)
+
+		var tab_top := Button.new()
+		tab_top.custom_minimum_size = Vector2(210, 40)
+		tab_top.text = "TUYỆT THẾ"
+		tab_top.theme_type_variation = &"ButtonSecondary"
+		UiIcons.set_button_icon(tab_top, &"general", 20)
+		tabs_row.add_child(tab_top)
+
+		var tab_mid := Button.new()
+		tab_mid.custom_minimum_size = Vector2(210, 40)
+		tab_mid.text = "CHIẾN TƯỚNG"
+		tab_mid.theme_type_variation = &"ButtonSecondary"
+		UiIcons.set_button_icon(tab_mid, &"general", 20)
+		tabs_row.add_child(tab_mid)
+
+		var grid := GridContainer.new()
+		grid.name = "RecruitGrid"
+		grid.columns = 5
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_theme_constant_override("h_separation", 14)
+		grid.add_theme_constant_override("v_separation", 14)
+		recruit_modal.extra_slot.add_child(grid)
+
 		for g: GeneralDef in candidates:
 			var row: RecruitGeneralRow = RECRUIT_ROW_SCENE.instantiate() as RecruitGeneralRow
-			recruit_modal.extra_slot.add_child(row)
+			grid.add_child(row)
 			row.bind_candidate(g, _profile)
 			row.recruit_requested.connect(_on_recruit_candidate)
+			row.inspect_requested.connect(_on_inspect_candidate)
 			recruit_rows[g.general_id] = row
 
+		var apply_filter := func(mode: StringName, active_btn: Button) -> void:
+			for b: Button in [tab_all, tab_top, tab_mid]:
+				b.theme_type_variation = &"ButtonPrimary" if b == active_btn else &"ButtonSecondary"
+			for gid_v: Variant in recruit_rows.keys():
+				var r_item: RecruitGeneralRow = recruit_rows[gid_v] as RecruitGeneralRow
+				if r_item == null or r_item.general_def == null:
+					continue
+				if mode == &"all":
+					r_item.visible = true
+				elif mode == &"top":
+					r_item.visible = r_item.general_def.rarity == "red" or r_item.general_def.rarity == "orange"
+				else:
+					r_item.visible = r_item.general_def.rarity != "red" and r_item.general_def.rarity != "orange"
+
+		tab_all.pressed.connect(apply_filter.bind(&"all", tab_all))
+		tab_top.pressed.connect(apply_filter.bind(&"top", tab_top))
+		tab_mid.pressed.connect(apply_filter.bind(&"mid", tab_mid))
+
 	recruit_modal.open_modal("CHIÊU MỘ DANH TƯỚNG", header_text, "ĐÓNG", "")
+
+
+func _on_inspect_candidate(g: GeneralDef) -> void:
+	if g != null and detail_modal != null:
+		detail_modal.open_modal(g.display_name.to_upper(), CourtProfile.format_general_detail_text(g), "ĐÓNG", "")
 
 
 func _on_recruit_candidate(g: GeneralDef) -> void:

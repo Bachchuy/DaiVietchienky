@@ -1,58 +1,100 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ui/court/recruit_general_row.gd" id="1_row"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_card"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_circle"]
+bg_color = Color(0.30, 0.32, 0.36, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.96, 0.93, 0.86, 1)
+corner_radius_top_left = 57
+corner_radius_top_right = 57
+corner_radius_bottom_right = 57
+corner_radius_bottom_left = 57
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_namebar"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.34, 0.28, 0.21, 0.82)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="RecruitGeneralRow" type="PanelContainer"]
-custom_minimum_size = Vector2(460, 82)
+custom_minimum_size = Vector2(158, 206)
 size_flags_horizontal = 3
 theme = ExtResource("2_theme")
-theme_type_variation = &"PanelCardDark"
+theme_override_styles/panel = SubResource("StyleBoxEmpty_card")
 script = ExtResource("1_row")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+theme_override_constants/separation = 5
+alignment = 1
 
-[node name="HBox" type="HBoxContainer" parent="Margin"]
+[node name="CircleFrame" type="PanelContainer" parent="VBox"]
+clip_children = 2
+custom_minimum_size = Vector2(114, 114)
 layout_mode = 2
-theme_override_constants/separation = 12
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_circle")
 
-[node name="PortraitRect" type="TextureRect" parent="Margin/HBox"]
-custom_minimum_size = Vector2(64, 70)
+[node name="PortraitCrop" type="Control" parent="VBox/CircleFrame"]
+custom_minimum_size = Vector2(108, 108)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="PortraitRect" type="TextureRect" parent="VBox/CircleFrame/PortraitCrop"]
+layout_mode = 0
+offset_left = -20.0
+offset_top = -6.0
+offset_right = 128.0
+offset_bottom = 142.0
+mouse_filter = 2
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 6
 
-[node name="InfoVBox" type="VBoxContainer" parent="Margin/HBox"]
+[node name="InspectButton" type="Button" parent="VBox/CircleFrame"]
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 3
+tooltip_text = "Xem chi tiết Danh tướng"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_card")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_card")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_card")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_card")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_card")
+flat = true
 
-[node name="NameLabel" type="Label" parent="Margin/HBox/InfoVBox"]
+[node name="NameBar" type="PanelContainer" parent="VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Danh tướng"
-text_overrun_behavior = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_namebar")
 
-[node name="StatsLabel" type="Label" parent="Margin/HBox/InfoVBox"]
+[node name="NameLabel" type="Label" parent="VBox/NameBar"]
 layout_mode = 2
-theme_type_variation = &"LabelMuted"
-theme_override_font_sizes/font_size = 12
-text = "Chỉ huy +28"
-text_overrun_behavior = 3
-
-[node name="CostLabel" type="Label" parent="Margin/HBox/InfoVBox"]
-layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.88, 1)
 theme_override_font_sizes/font_size = 13
-text = "Chi phí: 1500 Tiền Đồng | 120 Huân Chương"
+text = "Danh tướng"
+horizontal_alignment = 1
+text_overrun_behavior = 3
 
-[node name="RecruitActionButton" type="Button" parent="Margin/HBox"]
-custom_minimum_size = Vector2(124, 44)
+[node name="CostLabel" type="Label" parent="VBox"]
 layout_mode = 2
-size_flags_vertical = 4
+theme_type_variation = &"LabelInk"
+theme_override_font_sizes/font_size = 11
+text = "1500 Đồng · 120 HC"
+horizontal_alignment = 1
+
+[node name="RecruitActionButton" type="Button" parent="VBox"]
+custom_minimum_size = Vector2(134, 34)
+layout_mode = 2
+size_flags_horizontal = 4
 theme_type_variation = &"ButtonPrimary"
+theme_override_font_sizes/font_size = 13
 text = "CHIÊU MỘ"
