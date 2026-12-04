@@ -17,6 +17,7 @@ const REGISTRY_PATH := "res://data/registry.tres"
 @onready var recruit_button: Button = $BottomBar/HBox/RecruitButton
 @onready var detail_modal: ModalFrame = $DetailModal
 @onready var recruit_modal: ModalFrame = $RecruitModal
+@onready var general_info_modal: GeneralInfoModal = $GeneralInfoModal
 
 var save_dir: String = "user://saves"
 var slot_cards: Array[GeneralSlotCard] = []
@@ -61,6 +62,8 @@ func _wire_controls() -> void:
 			recruit_modal.body_label.theme_type_variation = &"LabelInk"
 		if recruit_modal.body_scroll != null:
 			recruit_modal.body_scroll.custom_minimum_size = Vector2(860, 385)
+	if general_info_modal != null:
+		general_info_modal.recruit_requested.connect(_on_recruit_candidate)
 
 
 func refresh_view() -> void:
@@ -109,7 +112,7 @@ func _update_selected_summary() -> void:
 func _input(event: InputEvent) -> void:
 	if slots_scroll == null or not is_visible_in_tree():
 		return
-	if (detail_modal != null and detail_modal.visible) or (recruit_modal != null and recruit_modal.visible):
+	if (detail_modal != null and detail_modal.visible) or (recruit_modal != null and recruit_modal.visible) or (general_info_modal != null and general_info_modal.visible):
 		_is_dragging = false
 		return
 	var scroll_rect: Rect2 = slots_scroll.get_global_rect()
@@ -156,7 +159,9 @@ func _on_slot_activated(slot_data: Dictionary) -> void:
 			refresh_view()
 			var vets: Dictionary = VeteranCorps.get_campaign_veterans(_profile, &"tran_1258")
 			var vet_entry: Dictionary = vets.get("gen_%d" % gen.general_id, {}) as Dictionary
-			if detail_modal != null:
+			if general_info_modal != null:
+				general_info_modal.open_general(gen, _profile, true, vet_entry)
+			elif detail_modal != null:
 				detail_modal.open_modal(gen.display_name.to_upper(), CourtProfile.format_general_detail_text(gen, vet_entry), "ĐÓNG", "")
 	elif state == "empty":
 		_on_open_recruit_modal()
@@ -262,7 +267,11 @@ func _on_open_recruit_modal() -> void:
 
 
 func _on_inspect_candidate(g: GeneralDef) -> void:
-	if g != null and detail_modal != null:
+	if g == null:
+		return
+	if general_info_modal != null:
+		general_info_modal.open_general(g, _profile, false)
+	elif detail_modal != null:
 		detail_modal.open_modal(g.display_name.to_upper(), CourtProfile.format_general_detail_text(g), "ĐÓNG", "")
 
 
@@ -277,6 +286,8 @@ func _on_recruit_candidate(g: GeneralDef) -> void:
 	BattleSaveManager.new(save_dir).save_player_profile(_profile)
 	general_recruited.emit(g.general_id)
 	refresh_view()
+	if general_info_modal != null:
+		general_info_modal.close_modal()
 	if recruit_modal != null:
 		recruit_modal.close_modal()
 	if detail_modal != null:

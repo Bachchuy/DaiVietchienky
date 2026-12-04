@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://ui/court/generals_screen.gd" id="1_gens"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://ui/court/court_top_bar.tscn" id="3_topbar"]
 [ext_resource type="Texture2D" path="res://assets_clean/emblems/dai_viet_emblem.png" id="4_emblem"]
 [ext_resource type="PackedScene" path="res://ui/common/modal_frame.tscn" id="5_modal"]
+[ext_resource type="PackedScene" path="res://ui/court/general_info_modal.tscn" id="6_ginfo"]
 
 [node name="GeneralsScreen" type="Control"]
 layout_mode = 3
@@ -160,4 +161,8 @@ layout_mode = 1
 
 [node name="RecruitModal" parent="." instance=ExtResource("5_modal")]
 z_index = 20
+layout_mode = 1
+
+[node name="GeneralInfoModal" parent="." instance=ExtResource("6_ginfo")]
+z_index = 26
 layout_mode = 1
