@@ -27,7 +27,7 @@ const SUITE_ALIASES: Dictionary = {
 	"map_view": ["battle_ui_and_fx", "battle_map_view"],
 	"unit_view": ["battle_ui_and_fx"],
 	"slice01": ["ai", "scenario", "smoke"],
-	"tran_campaign": ["battle_ui_and_fx", "smoke"],
+	"tran_campaign": ["tran_campaign", "battle_ui_and_fx", "smoke"],
 	"ui_design": ["ui_design_system"],
 	"release_export": ["release_export", "asset_ip"],
 }

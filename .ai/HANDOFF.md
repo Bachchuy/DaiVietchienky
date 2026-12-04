@@ -1,8 +1,10 @@
 # HANDOFF — Đại Việt Chiến Kỳ
 - **Status:** READY_FOR_CODEX_REVIEW
-- **Branch:** `develop` (đã merge `--no-ff` từ `feature/p5-ui-overhaul-health`)
-- **Completed:**
-  - Chặng 1: Tách 4 file `> 400` dòng (`battle_map_fog.gd`, `battle_map_facility_layer.gd`, `unit_view_decorations.gd`, `test_battle_map_view.gd`), gỡ asset path khỏi `sim/economy/court_profile.gd` (`CourtBuildingVisuals`), thêm `--sim` vào `tests/run_tests.gd`.
-  - Chặng 3A & 2+3B: Cài 2 font OFL (`BeVietnamPro`, `EBGaramond`), tạo tranh nền `dv_main_menu_bg.png` + 21 9-slice `StyleBoxTexture` + atlas 36 icon (`UiIcons`) + `UiMotion`, tái thiết kế `theme.tres` (19 Theme Variations) và toàn bộ `Battle HUD` (kèm `UnitQuickCard`), `MainMenu`, `CampaignScreen`, `StageBriefingScreen`, `CourtScreen`, `GeneralsScreen`; viết `tests/test_ui_design_system.gd`.
-- **Verification:** `.\godot.cmd --headless --script res://tests/run_tests.gd -- --assets` → **87/87 passed (`20 suites`)**, `0` lỗi; `0` file `> 400` dòng; `0` `gc_rome`/emoji trong `ui/` & `scenes/`; `0` asset path trong `sim/`.
-- **Next:** Hoàn thiện phần sa bàn/lính của `P5-T1` (Cutout Unit Rig, công trình & địa hình Đại Việt) rồi sang Pha 6 (`P6-T1`, `P6-T2`).
+- **Branch:** `feature/p6-tran-campaign` (đã tách từ `develop`; giữ `TASKS.md` `[ ]` cho `P6-T1` vì còn Chương 2 & Chương 3)
+- **Completed (P6-T1 Đợt 1 — Chương 1 `tran_1258`):**
+  - Bổ sung điều kiện thắng `capture_facility` trong `sim/scenario/scenario_victory_evaluator.gd`.
+  - Tạo 3 màn Chương 1 (`stage_10102.tres` Phù Lỗ, `stage_10103.tres` Đông Bộ Đầu, `stage_10104.tres` Quy Hóa) và 3 mục Codex tương ứng (`phu_lo_1258.tres`, `dong_bo_dau_1258.tres`, `quy_hoa_1258.tres`), đăng ký vào `data/registry.tres`.
+  - Nâng cấp `CampaignScreen` (`ui/campaign/campaign_screen.gd`, `.tscn`) hiển thị đủ 4 pin Chương 1 chống chồng chéo kèm sao & tiến độ, bật nút `SỬ SÁCH` mở modal Codex.
+  - Bổ sung `tests/test_tran_campaign.gd` (4 test) + cập nhật `tests/test_data_resources.gd` & `tests/run_tests.gd`.
+- **Verification:** `.\godot.cmd --headless --script res://tests/run_tests.gd` → **87/87 passed (`19 suites`)**, `0` lỗi; mọi script sửa `<= 360` dòng.
+- **Next:** Tiếp tục P6-T1 với Chương 2 (`10201–10205`) hoặc hoàn thiện P5-T1 mỹ thuật trước Chương 3 Thủy chiến (`10301–10304`).

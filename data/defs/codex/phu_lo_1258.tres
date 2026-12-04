@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CodexEntryDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/portraits/le_phu_tran.png" id="1_port"]
+[ext_resource type="Script" path="res://data/defs/codex_entry_def.gd" id="2_codex"]
+
+[resource]
+script = ExtResource("2_codex")
+entry_id = &"phu_lo_1258"
+title = "Phòng Tuyến Phù Lỗ 1258"
+year_label = "1258"
+summary = "Sau trận Bình Lệ Nguyên, quân Đại Việt rút có trật tự qua sông Cà Lồ về Phù Lỗ, phá cầu chặn đường tiến của kỵ binh Mông Cổ để bảo toàn chủ lực."
+source_refs = PackedStringArray("[S12]")
+portrait = ExtResource("1_port")

@@ -32,6 +32,7 @@ const REGISTRY_PATH := "res://data/registry.tres"
 
 var active_campaign_id: StringName = &"tran_1258"
 var tutorial_stage_buttons: Dictionary = {}
+var campaign_stage_buttons: Dictionary = {}
 var _registry: DataRegistry = null
 var _world_map: WorldMapDef = null
 
@@ -39,20 +40,18 @@ var _world_map: WorldMapDef = null
 func _ready() -> void:
 	UiIcons.set_button_icon(back_button, &"back", 16)
 	UiIcons.set_button_icon(stage_01_button, &"sword", 18)
-	UiIcons.set_button_icon(stage_02_button, &"lock", 16)
+	UiIcons.set_button_icon(stage_02_button, &"sword", 18)
 	UiIcons.set_button_icon(chapter_00_button, &"scroll", 20)
 	UiIcons.set_button_icon(chapter_01_button, &"sword", 20)
 	UiIcons.set_button_icon(chapter_02_button, &"lock", 16)
 	UiIcons.set_button_icon(chapter_03_button, &"lock", 16)
 	UiIcons.set_button_icon(generals_button, &"general", 18)
 	UiIcons.set_button_icon(archive_button, &"codex", 18)
-	for b: Button in [back_button, stage_01_button, chapter_00_button, chapter_01_button, generals_button]:
+	for b: Button in [back_button, stage_01_button, stage_02_button, chapter_00_button, chapter_01_button, generals_button, archive_button]:
 		UiMotion.bind_button_feedback(b)
 
 	if back_button != null:
 		back_button.pressed.connect(_on_back_pressed)
-	if stage_01_button != null:
-		stage_01_button.pressed.connect(func() -> void: _open_stage(10101))
 	if chapter_00_button != null:
 		chapter_00_button.pressed.connect(func() -> void:
 			AudioService.play_ui_click()
@@ -65,12 +64,15 @@ func _ready() -> void:
 		)
 	if generals_button != null:
 		generals_button.pressed.connect(_on_generals_pressed)
+	if archive_button != null:
+		archive_button.pressed.connect(_on_archive_pressed)
 	if info_modal != null:
 		info_modal.confirmed.connect(func() -> void: info_modal.close_modal())
 		info_modal.cancelled.connect(func() -> void: info_modal.close_modal())
 
 	_load_master_map_and_bind()
 	_rebuild_tutorial_chapter_cards()
+	_rebuild_campaign_stage_pins()
 	var initial_cid: StringName = &"tran_1258"
 	if SceneRouter != null and SceneRouter.pending_campaign_id == &"tutorial":
 		initial_cid = &"tutorial"
@@ -207,22 +209,103 @@ func _process(_delta: float) -> void:
 		_sync_stage_pin_positions()
 
 
+func _rebuild_campaign_stage_pins() -> void:
+	campaign_stage_buttons.clear()
+	if stage_pin_anchor == null or _registry == null:
+		return
+	var prof: Dictionary = BattleSaveManager.new().load_player_profile()
+	var stars_map: Dictionary = prof.get("stage_stars", {}) as Dictionary
+	var ch1_stages: Array[StageDef] = _registry.get_stages_by_campaign(&"tran_1258")
+	var completed: int = 0
+
+	for idx: int in range(ch1_stages.size()):
+		var st: StageDef = ch1_stages[idx]
+		if st == null:
+			continue
+		var earned: int = clampi(int(stars_map.get(str(st.stage_id), 0)), 0, 3)
+		if earned > 0:
+			completed += 1
+		var btn: Button = _get_or_create_stage_pin_button(idx)
+		btn.disabled = false
+		btn.visible = true
+		btn.theme_type_variation = &"ButtonStageOpen"
+		btn.text = "%02d · %s · %d/3 sao" % [st.stage_order, st.stage_name, earned]
+		btn.custom_minimum_size = Vector2(244, 54)
+		btn.size = Vector2(maxf(btn.size.x, 256.0), 54.0)
+		UiIcons.set_button_icon(btn, &"sword", 18)
+		_bind_stage_pin_press(btn, st.stage_id)
+		campaign_stage_buttons[st.stage_id] = btn
+
+	if chapter_01_button != null:
+		chapter_01_button.text = "CHƯƠNG I (1258)\nKháng Nguyên Lần I (%d/%d trận)" % [completed, ch1_stages.size()]
+	_sync_stage_pin_positions()
+
+
+func _get_or_create_stage_pin_button(idx: int) -> Button:
+	if idx == 0 and stage_01_button != null:
+		return stage_01_button
+	if idx == 1 and stage_02_button != null:
+		return stage_02_button
+	var node_name: String = "Stage%02dButton" % (idx + 1)
+	var existing: Button = stage_pin_anchor.get_node_or_null(node_name) as Button
+	if existing != null:
+		return existing
+	var btn := Button.new()
+	btn.name = node_name
+	stage_pin_anchor.add_child(btn)
+	UiMotion.bind_button_feedback(btn)
+	return btn
+
+
+func _bind_stage_pin_press(btn: Button, sid: int) -> void:
+	if btn.has_meta(&"stage_callable"):
+		var prev_cb: Variant = btn.get_meta(&"stage_callable")
+		if prev_cb is Callable and btn.pressed.is_connected(prev_cb as Callable):
+			btn.pressed.disconnect(prev_cb as Callable)
+	var cb := func() -> void: _open_stage(sid)
+	btn.set_meta(&"stage_callable", cb)
+	btn.pressed.connect(cb)
+
+
 func _sync_stage_pin_positions() -> void:
-	if map_view == null or camera == null or _registry == null:
+	if _registry == null or campaign_stage_buttons.is_empty():
 		return
-	var stage: StageDef = _registry.get_stage(10101)
-	if stage == null or stage_01_button == null:
-		return
-	var world_pt: Vector2 = map_view.odd_r_to_pixel(stage.crop_origin_odd_r + Vector2i(5, 5))
-	var screen_pt: Vector2 = _world_to_screen(world_pt)
 	var vp_rect: Rect2 = get_viewport_rect()
-	if vp_rect.size.x > 0.0 and vp_rect.size.y > 0.0:
-		stage_01_button.position = Vector2(
-			clampf(screen_pt.x - stage_01_button.size.x * 0.5, 48.0, vp_rect.size.x - 360.0),
-			clampf(screen_pt.y - stage_01_button.size.y * 0.5, 76.0, vp_rect.size.y - 160.0)
-		)
-		if stage_02_button != null:
-			stage_02_button.position = stage_01_button.position + Vector2(120.0, 88.0)
+	var vp_w: float = vp_rect.size.x if vp_rect.size.x > 0.0 else 1280.0
+	var vp_h: float = vp_rect.size.y if vp_rect.size.y > 0.0 else 720.0
+	var placed_rects: Array[Rect2] = []
+	var ch1_stages: Array[StageDef] = _registry.get_stages_by_campaign(&"tran_1258")
+
+	for idx: int in range(ch1_stages.size()):
+		var st: StageDef = ch1_stages[idx]
+		if st == null:
+			continue
+		var btn: Button = campaign_stage_buttons.get(st.stage_id, null) as Button
+		if btn == null:
+			continue
+		var bw: float = maxf(btn.size.x, 256.0)
+		var bh: float = maxf(btn.size.y, 54.0)
+		var target_pos: Vector2
+		if auto_load_world_map and map_view != null and camera != null:
+			var center_cell: Vector2i = st.crop_origin_odd_r + Vector2i(st.map_width / 2, st.map_height / 2)
+			var screen_pt: Vector2 = _world_to_screen(map_view.odd_r_to_pixel(center_cell))
+			target_pos = Vector2(screen_pt.x - bw * 0.5, screen_pt.y - bh * 0.5)
+		else:
+			target_pos = Vector2(180.0 + float(idx % 2) * 290.0, 96.0 + float(idx) * 76.0)
+		target_pos.x = clampf(target_pos.x, 48.0, vp_w - 360.0 - bw)
+		target_pos.y = clampf(target_pos.y, 24.0, vp_h - 140.0 - bh)
+		for _step: int in range(6):
+			var candidate := Rect2(target_pos, Vector2(bw + 12.0, bh + 10.0))
+			var overlapped: bool = false
+			for other: Rect2 in placed_rects:
+				if candidate.intersects(other):
+					overlapped = true
+					break
+			if not overlapped:
+				break
+			target_pos.y = clampf(target_pos.y + bh + 12.0, 24.0, vp_h - 140.0 - bh)
+		btn.position = target_pos
+		placed_rects.append(Rect2(target_pos, Vector2(bw + 12.0, bh + 10.0)))
 
 
 func _world_to_screen(world_pos: Vector2) -> Vector2:
@@ -253,6 +336,21 @@ func _on_generals_pressed() -> void:
 			SceneRouter.go_to_generals(&"campaign")
 		else:
 			SceneRouter.generals_return_target = &"campaign"
+
+
+func _on_archive_pressed() -> void:
+	AudioService.play_ui_click()
+	if info_modal == null:
+		return
+	var lines: PackedStringArray = []
+	if _registry != null:
+		for entry: CodexEntryDef in _registry.codex_entries:
+			if entry == null:
+				continue
+			var refs: String = ", ".join(entry.source_refs)
+			lines.append("[%s] %s (%s)\n%s" % [entry.year_label, entry.title, refs, entry.summary])
+	var body: String = "\n\n".join(lines) if not lines.is_empty() else "Chưa có dữ liệu Sử Sách."
+	info_modal.open_modal("SỬ SÁCH ĐẠI VIỆT · CODEX", body, "ĐÓNG", "")
 
 
 func _on_back_pressed() -> void:

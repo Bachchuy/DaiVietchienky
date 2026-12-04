@@ -44,6 +44,10 @@ static func evaluate(ctx: BattleContext, is_round_limit_reached: bool = false) -
 			var target_gid: int = int(v_cond.target_id)
 			if not _is_general_alive(ctx, target_gid) and _are_all_objectives_held(ctx, player_fid):
 				return _make_victory_result(ctx, player_fid, "defeat_general_and_hold")
+		elif v_cond.condition_type == &"capture_facility":
+			var fac: BattleMapState.FacilityInstance = ctx.map_state.get_facility_by_id(v_cond.target_id)
+			if fac != null and fac.owner_faction_id == player_fid and _are_all_objectives_held(ctx, player_fid):
+				return _make_victory_result(ctx, player_fid, "capture_facility")
 
 	# 3. Round-limit resolution: check hold_and_kill_ratio vs max_rounds_reached defeat.
 	if is_round_limit_reached:

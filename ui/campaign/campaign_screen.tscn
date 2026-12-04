@@ -83,11 +83,10 @@ text = "01 · Bình Lệ Nguyên (1258)"
 layout_mode = 0
 offset_left = 460.0
 offset_top = 268.0
-offset_right = 684.0
-offset_bottom = 318.0
-disabled = true
-theme_type_variation = &"ButtonStageLocked"
-text = "02 · Phù Lỗ (Sắp mở)"
+offset_right = 704.0
+offset_bottom = 324.0
+theme_type_variation = &"ButtonStageOpen"
+text = "02 · Phòng Tuyến Phù Lỗ"
 
 [node name="TutorialChapterPanel" type="PanelContainer" parent="HudLayer"]
 visible = false
@@ -209,7 +208,6 @@ text = "TƯỚNG LĨNH"
 [node name="ArchiveButton" type="Button" parent="HudLayer/BottomActions"]
 custom_minimum_size = Vector2(128, 48)
 layout_mode = 2
-disabled = true
 theme_type_variation = &"ButtonSecondary"
 text = "SỬ SÁCH"
 
