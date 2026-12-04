@@ -167,6 +167,23 @@ func test_all_screens_layout_and_button_reachability() -> void:
 	await pump_frames(1)
 	assert_button_reachable(brief.back_button, Vector2.ZERO, "Design.Briefing.Back")
 	assert_button_reachable(brief.deploy_button, Vector2.ZERO, "Design.Briefing.Deploy")
+	assert_null(brief.find_child("SpeakerRibbon", true, false), "Briefing must not frame speaker name in SpeakerRibbon")
+	var brief_box: Control = brief.get_node_or_null("HudLayer/BottomBar/DialogueBox") as Control
+	assert_not_null(brief_box)
+	assert_gt(brief.portrait_rect.offset_right, brief_box.offset_left, "Briefing portrait must overlap dialogue bar")
+	assert_true(is_zero_approx(brief_box.offset_bottom) and is_zero_approx(brief.portrait_rect.offset_bottom), "Briefing portrait and dialogue bar must sit flush at bottom")
+	assert_gt(brief.portrait_rect.z_index, brief_box.z_index, "Briefing portrait must render in front of dialogue bar")
+
+	var dlg: DialogueBox = (ResourceLoader.load("res://ui/battle_hud/dialogue_box.tscn") as PackedScene).instantiate() as DialogueBox
+	track_node(dlg)
+	await pump_frames(1)
+	assert_null(dlg.find_child("TitleRibbon", true, false), "DialogueBox must not frame speaker name in TitleRibbon")
+	var dummy_tex: Texture2D = UiIcons.get_icon(&"general")
+	dlg.open_dialogue("Trần Quốc Tuấn", "Thử nghiệm gắn chân dung vào thanh hội thoại.", dummy_tex)
+	await pump_frames(1)
+	assert_gt(dlg.portrait_rect.offset_right, dlg.panel.offset_left, "DialogueBox portrait must overlap dialogue bar")
+	assert_true(is_zero_approx(dlg.panel.offset_bottom) and is_zero_approx(dlg.portrait_rect.offset_bottom), "DialogueBox portrait and dialogue bar must sit flush at bottom")
+	assert_gt(dlg.portrait_rect.z_index, dlg.panel.z_index, "DialogueBox portrait must render in front of dialogue bar")
 
 
 func _collect_files(dir_path: String, exts: Array[String], out: Array[String]) -> void:

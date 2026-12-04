@@ -6,10 +6,10 @@ const DEFAULT_FRAMES_PATH := "res://assets_placeholder/gc_rome/units/infantry_sp
 const EMBARK_BOAT_FRAMES_PATH := "res://assets_placeholder/gc_rome/units/navy_light_boat_frames.tres"
 const COMMON_ANIMS_PATH := "res://assets_placeholder/gc_rome/units/unit_common_anims.tres"
 const MORALE_ICONS: Dictionary = {
-	UnitCombatState.MoraleLevel.HIGH: preload("res://assets_clean/icons/morale_high.svg"),
+	UnitCombatState.MoraleLevel.HIGH: preload("res://assets_clean/daiviet/ui/morale/morale_elevated.png"),
 	UnitCombatState.MoraleLevel.NORMAL: preload("res://assets_clean/icons/morale_normal.svg"),
-	UnitCombatState.MoraleLevel.LOW: preload("res://assets_clean/icons/morale_low.svg"),
-	UnitCombatState.MoraleLevel.CHAOS: preload("res://assets_clean/icons/morale_chaos.svg"),
+	UnitCombatState.MoraleLevel.LOW: preload("res://assets_clean/daiviet/ui/morale/morale_weakened.png"),
+	UnitCombatState.MoraleLevel.CHAOS: preload("res://assets_clean/daiviet/ui/morale/morale_chaos.png"),
 }
 
 const FACTION_PALETTE: Dictionary = {

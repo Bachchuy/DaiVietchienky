@@ -1,0 +1,391 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://ui/court/general_info_modal.gd" id="1_script"]
+[ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets_clean/emblems/dai_viet_emblem.png" id="3_emblem"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_info.tres" id="4_info"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_general.tres" id="5_gen"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+content_margin_left = 14.0
+content_margin_top = 4.0
+content_margin_right = 14.0
+content_margin_bottom = 4.0
+bg_color = Color(0.95, 0.91, 0.82, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.42, 0.25, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gear"]
+bg_color = Color(0.84, 0.78, 0.66, 0.85)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.45, 0.36, 0.24, 0.92)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rank"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.14, 0.10, 0.08, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.79, 0.64, 0.29, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_statsbar"]
+content_margin_left = 12.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+bg_color = Color(0.32, 0.27, 0.21, 0.84)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="GeneralInfoModal" type="Control"]
+visible = false
+z_index = 26
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.03, 0.74)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(920, 540)
+custom_maximum_size = Vector2(980, 620)
+layout_mode = 2
+theme_type_variation = &"PanelParchment"
+
+[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="MainVBox" type="VBoxContainer" parent="Center/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderBar" type="PanelContainer" parent="Center/Panel/Margin/MainVBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderRibbon"
+
+[node name="HBox" type="HBoxContainer" parent="Center/Panel/Margin/MainVBox/HeaderBar"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="CloseButton" type="Button" parent="Center/Panel/Margin/MainVBox/HeaderBar/HBox"]
+custom_minimum_size = Vector2(40, 36)
+layout_mode = 2
+theme_type_variation = &"ButtonIconSquare"
+tooltip_text = "Đóng (Esc)"
+text = ""
+
+[node name="TitleLabel" type="Label" parent="Center/Panel/Margin/MainVBox/HeaderBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LabelHeading"
+theme_override_font_sizes/font_size = 21
+text = "THÔNG TIN DANH TƯỚNG"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightSpacer" type="Control" parent="Center/Panel/Margin/MainVBox/HeaderBar/HBox"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+
+[node name="BodyHBox" type="HBoxContainer" parent="Center/Panel/Margin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="PortraitStage" type="Control" parent="Center/Panel/Margin/MainVBox/BodyHBox"]
+custom_minimum_size = Vector2(380, 420)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Watermark" type="TextureRect" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage"]
+modulate = Color(0.18, 0.14, 0.10, 0.12)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -130.0
+offset_top = -130.0
+offset_right = 130.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_emblem")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PortraitRect" type="TextureRect" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 34.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RarityPill" type="PanelContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -95.0
+offset_top = 4.0
+offset_right = 95.0
+offset_bottom = 32.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="RarityLabel" type="Label" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/RarityPill"]
+layout_mode = 2
+theme_type_variation = &"LabelInk"
+theme_override_font_sizes/font_size = 13
+text = "Tuyệt Thế"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GearSlotsVBox" type="VBoxContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage"]
+layout_mode = 1
+offset_left = 6.0
+offset_top = 12.0
+offset_right = 68.0
+offset_bottom = 148.0
+theme_override_constants/separation = 12
+
+[node name="GearSlot1" type="PanelContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/GearSlotsVBox"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+tooltip_text = "Ô Vũ Khí / Bảo vật 1 (Sắp ra mắt)"
+theme_override_styles/panel = SubResource("StyleBoxFlat_gear")
+
+[node name="Plus1" type="Label" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/GearSlotsVBox/GearSlot1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.22, 0.16, 0.9)
+theme_override_font_sizes/font_size = 28
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GearSlot2" type="PanelContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/GearSlotsVBox"]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+tooltip_text = "Ô Hộ Giáp / Binh thư 2 (Sắp ra mắt)"
+theme_override_styles/panel = SubResource("StyleBoxFlat_gear")
+
+[node name="Plus2" type="Label" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/GearSlotsVBox/GearSlot2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.22, 0.16, 0.9)
+theme_override_font_sizes/font_size = 28
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SideToolsVBox" type="VBoxContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -92.0
+offset_top = 12.0
+offset_right = -2.0
+offset_bottom = 160.0
+grow_horizontal = 0
+theme_override_constants/separation = 10
+
+[node name="InfoButton" type="Button" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/SideToolsVBox"]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"ButtonIconSquare"
+icon = ExtResource("4_info")
+expand_icon = true
+tooltip_text = "Tiểu sử & Tư liệu lịch sử"
+text = ""
+
+[node name="TalentIcon" type="TextureRect" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/SideToolsVBox"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("5_gen")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TalentLabel" type="Label" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/SideToolsVBox"]
+layout_mode = 2
+theme_type_variation = &"LabelInk"
+theme_override_font_sizes/font_size = 13
+text = "Hào Quang"
+horizontal_alignment = 1
+
+[node name="TalentDescLabel" type="Label" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/SideToolsVBox"]
+layout_mode = 2
+theme_type_variation = &"LabelInk"
+theme_override_colors/font_color = Color(0.36, 0.22, 0.14, 0.92)
+theme_override_font_sizes/font_size = 11
+text = "+0% / +0%"
+horizontal_alignment = 1
+
+[node name="RankBanner" type="PanelContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -64.0
+offset_right = -6.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_rank")
+
+[node name="HBox" type="HBoxContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/RankBanner"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LevelLabel" type="Label" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/RankBanner/HBox"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.84, 0.36, 1)
+theme_override_font_sizes/font_size = 16
+text = "Lv.1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/RankBanner/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="GeneralNameLabel" type="Label" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/RankBanner/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.84, 1)
+theme_override_font_sizes/font_size = 15
+text = "Danh Tướng"
+text_overrun_behavior = 3
+
+[node name="ExpBar" type="ProgressBar" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/RankBanner/HBox/VBox"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+max_value = 100.0
+value = 35.0
+show_percentage = false
+
+[node name="ExpValueLabel" type="Label" parent="Center/Panel/Margin/MainVBox/BodyHBox/PortraitStage/RankBanner/HBox/VBox/ExpBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 11
+text = "HP +15%"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StatsVBox" type="VBoxContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="HeaderStatsBar" type="PanelContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox/StatsVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_statsbar")
+
+[node name="HeaderStatsLabel" type="Label" parent="Center/Panel/Margin/MainVBox/BodyHBox/StatsVBox/HeaderStatsBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.93, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+text = "Chỉ huy: +25   |   Khí vận: 80   |   HP thưởng: +20%"
+horizontal_alignment = 1
+
+[node name="CapabilityList" type="VBoxContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox/StatsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SkillsRow" type="HBoxContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox/StatsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="BioHintLabel" type="Label" parent="Center/Panel/Margin/MainVBox/BodyHBox/StatsVBox"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"LabelInk"
+theme_override_font_sizes/font_size = 12
+text = ""
+autowrap_mode = 3
+
+[node name="Spacer" type="Control" parent="Center/Panel/Margin/MainVBox/BodyHBox/StatsVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ActionRow" type="HBoxContainer" parent="Center/Panel/Margin/MainVBox/BodyHBox/StatsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="RecruitButton" type="Button" parent="Center/Panel/Margin/MainVBox/BodyHBox/StatsVBox/ActionRow"]
+visible = false
+custom_minimum_size = Vector2(270, 44)
+layout_mode = 2
+theme_type_variation = &"ButtonPrimary"
+text = "CHIÊU MỘ"
+
+[node name="ConfirmButton" type="Button" parent="Center/Panel/Margin/MainVBox/BodyHBox/StatsVBox/ActionRow"]
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+theme_type_variation = &"ButtonSecondary"
+text = "ĐÓNG"

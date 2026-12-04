@@ -12,7 +12,7 @@ const IGNORED_MODIFIER_KEYS: Array[int] = [
 @onready var panel: PanelContainer = $Panel
 @onready var panel_margin: MarginContainer = $Panel/Margin
 @onready var portrait_rect: TextureRect = $PortraitRect
-@onready var title_label: Label = $Panel/Margin/RightVBox/TitleRibbon/TitleLabel
+@onready var title_label: Label = $Panel/Margin/RightVBox/TitleLabel
 @onready var body_scroll: ScrollContainer = $Panel/Margin/RightVBox/BodyScroll
 @onready var body_label: Label = $Panel/Margin/RightVBox/BodyScroll/BodyLabel
 @onready var confirm_button: Button = $ConfirmButton
@@ -60,8 +60,10 @@ func open_dialogue(
 	if portrait_rect != null:
 		portrait_rect.texture = portrait
 		portrait_rect.visible = has_portrait
+	if panel != null:
+		panel.offset_left = 148.0 if has_portrait else 120.0
 	if panel_margin != null:
-		panel_margin.add_theme_constant_override("margin_left", 144 if has_portrait else 16)
+		panel_margin.add_theme_constant_override("margin_left", 168 if has_portrait else 24)
 	if body_scroll != null:
 		body_scroll.scroll_vertical = 0
 	_opened_frame = Engine.get_process_frames()

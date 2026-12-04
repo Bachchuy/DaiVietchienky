@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://ui/court/generals_screen.gd" id="1_gens"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://ui/court/court_top_bar.tscn" id="3_topbar"]
 [ext_resource type="Texture2D" path="res://assets_clean/emblems/dai_viet_emblem.png" id="4_emblem"]
 [ext_resource type="PackedScene" path="res://ui/common/modal_frame.tscn" id="5_modal"]
+[ext_resource type="PackedScene" path="res://ui/court/general_info_modal.tscn" id="6_ginfo"]
 
 [node name="GeneralsScreen" type="Control"]
 layout_mode = 3
@@ -25,22 +26,36 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.11, 0.08, 0.07, 1)
 
+[node name="StageBg" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.68, 0.63, 0.54, 1)
+
 [node name="GalleryPanel" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = 98.0
-offset_right = -18.0
-offset_bottom = -82.0
+offset_left = 16.0
+offset_top = 80.0
+offset_right = -16.0
+offset_bottom = -78.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"PanelCardDark"
 
+[node name="StageTint" type="ColorRect" parent="GalleryPanel"]
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.50, 0.45, 0.37, 0.94)
+
 [node name="Watermark" type="TextureRect" parent="GalleryPanel"]
-modulate = Color(1, 0.95, 0.85, 0.08)
-custom_minimum_size = Vector2(320, 320)
+modulate = Color(0.18, 0.14, 0.10, 0.14)
+custom_minimum_size = Vector2(360, 360)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
@@ -51,19 +66,20 @@ stretch_mode = 5
 
 [node name="Margin" type="MarginContainer" parent="GalleryPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 14
+theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 34
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 0
 
 [node name="SlotsScroll" type="ScrollContainer" parent="GalleryPanel/Margin"]
 layout_mode = 2
+follow_focus = false
 vertical_scroll_mode = 0
 
 [node name="SlotsRow" type="HBoxContainer" parent="GalleryPanel/Margin/SlotsScroll"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 14
+theme_override_constants/separation = -16
 
 [node name="CountBanner" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -71,9 +87,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -220.0
-offset_top = 74.0
+offset_top = 64.0
 offset_right = 220.0
-offset_bottom = 122.0
+offset_bottom = 108.0
 grow_horizontal = 2
 theme_type_variation = &"HeaderRibbon"
 
@@ -140,7 +156,13 @@ layout_mode = 1
 title_text = "DANH TƯỚNG"
 
 [node name="DetailModal" parent="." instance=ExtResource("5_modal")]
+z_index = 25
 layout_mode = 1
 
 [node name="RecruitModal" parent="." instance=ExtResource("5_modal")]
+z_index = 20
+layout_mode = 1
+
+[node name="GeneralInfoModal" parent="." instance=ExtResource("6_ginfo")]
+z_index = 26
 layout_mode = 1
