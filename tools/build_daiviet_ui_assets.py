@@ -280,6 +280,9 @@ def draw_icon(name):
         d.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill=OUTLINE)
         d.ellipse([cx - 26, cy - 26, cx - 8, cy - 8], fill=FG_BRIGHT)
     elif name == "coin":
+        res_path = UI_DIR / "resources" / "res_coin.png"
+        if res_path.exists():
+            return Image.open(res_path).convert("RGBA").resize((64, 64), Image.Resampling.LANCZOS)
         # Ancient Vietnamese square-hole bronze coin (Dong Tien)
         d.ellipse([36, 36, 220, 220], fill=ACCENT, outline=OUTLINE, width=7)
         d.ellipse([54, 54, 202, 202], fill=FG, outline=ACCENT, width=6)
@@ -287,6 +290,9 @@ def draw_icon(name):
         # Clear square hole
         d.rectangle([cx - 22, cy - 22, cx + 22, cy + 22], fill=(24, 18, 14, 220))
     elif name == "food":
+        res_path = UI_DIR / "resources" / "res_food.png"
+        if res_path.exists():
+            return Image.open(res_path).convert("RGBA").resize((64, 64), Image.Resampling.LANCZOS)
         # Golden rice sheaf (Bo Lua)
         for dx, ang in [(-24, -14), (0, 0), (24, 14)]:
             d.line([(cx + dx * 0.4, 208), (cx + dx * 1.4, 62)], fill=ACCENT, width=10)

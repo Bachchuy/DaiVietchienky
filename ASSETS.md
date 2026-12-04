@@ -191,6 +191,9 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 | `res://assets_clean/daiviet/portraits/tran_quang_khai.png` | Raster PNG `512×512` | Chân dung Chiêu Minh Vương Trần Quang Khải do người dùng cung cấp (tách nền sạch cho `1002_tran_quang_khai.tres`) | Người dùng cung cấp / Độc quyền dự án (100% sạch) | Chân dung Trần Quang Khải trong `GeneralDef`, `UnitInspector`, `StageBriefingScreen` & `DialogueModal`. |
 | `res://assets_clean/daiviet/portraits/tran_quoc_tuan.png` | Raster PNG `512×512` | Chân dung Hưng Đạo Vương Trần Quốc Tuấn do người dùng cung cấp (tách nền sạch cho `1001_tran_quoc_tuan.tres` & `bach_dang_1288.tres`) | Người dùng cung cấp / Độc quyền dự án (100% sạch) | Chân dung Trần Quốc Tuấn trong `GeneralDef`, `CodexEntryDef`, `UnitInspector`, `StageBriefingScreen` & `DialogueModal`. |
 | `res://assets_clean/daiviet/portraits/tran_khanh_du.png` | Raster PNG `512×512` | Chân dung Nhân Huệ Vương Trần Khánh Dư do người dùng cung cấp (tách nền sạch, sẵn sàng cho `GeneralDef`) | Người dùng cung cấp / Độc quyền dự án (100% sạch) | Chân dung Trần Khánh Dư trong `GeneralDef` & các màn chiến dịch Bạch Đằng / Vân Đồn. |
+| `res://assets_clean/daiviet/portraits/tran_nhat_duat.png` | Raster PNG `512×512` | Chân dung Chiêu Văn Vương Trần Nhật Duật do người dùng cung cấp (tách nền sạch) | Người dùng cung cấp / Độc quyền dự án (100% sạch) | Chân dung Trần Nhật Duật sẵn sàng cho `GeneralDef` & màn Danh Tướng. |
+| `res://assets_clean/daiviet/ui/resources/res_coin.png`, `res_food.png` | Raster PNG `128×128` | Biểu tượng Tiền Đồng & Bó Lúa do người dùng cung cấp (tách nền sạch, đồng bộ vào `ui_icons_atlas.png`) | Người dùng cung cấp / Độc quyền dự án (100% sạch) | Biểu tượng Tiền Đồng (`ic_coin`) & Lương Thực (`ic_food`) trong `TopBar` / `CourtTopBar` / HUD. |
+| `res://assets_clean/daiviet/ui/general_slot_silhouette.png` | Raster PNG `320×420` | Sinh offline bằng `tools/build_daiviet_ui_assets.py` | Độc quyền dự án (100% sạch) | Bóng dáng tướng ô trống (`+`) và ô khóa trên màn hình `GeneralsScreen`. |
 | `res://assets_clean/shaders/faction_tint.gdshader` | Godot Shader (`canvas_item`) | Tự biên soạn mới (`gl_compatibility` safe) | Độc quyền dự án (100% sạch) | Shader đổi màu phe, làm nét, hit-flash và giảm độ sáng đơn vị đã hành động cho `unit_view.tscn`. |
 | `res://assets_clean/daiviet/props/dv_hue_citadel.png` | Raster PNG `2048×2048` | Render Blender sạch (`dai_viet_gc`, contract `city_hex7_hd`, `scale=0.25`) từ thư mục `duyệt` | Độc quyền dự án (100% sạch) | Thành trì lớn / Kinh đô 7 hex (`Capital`) trên `BattleMapView`, Đại bản đồ (`thang_long`, `phu_xuan`, `gia_dinh`), `capital.tres` & `CityConstructionView` (`citadel`). |
 | `res://assets_clean/daiviet/props/dv_kinh_thien_hall.png` | Raster PNG `1024×1024` | Render Blender sạch (`dai_viet_gc`, `resolution_scale=4`, pivot `(512,928)`) từ thư mục `duyệt` | Độc quyền dự án (100% sạch) | Chính Điện (Điện Kính Thiên) trong `CourtProfile` (`chinh_dien`) & `CourtScreen`. |
@@ -202,6 +205,15 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 | `res://assets_clean/fonts/EBGaramond-Variable.ttf`, `EBGaramond-Bold.tres` | Font TTF / `FontVariation` | Google Fonts (`ebgaramond`) | `OFL-1.1` (Open Font License) | Font tiêu đề lịch sử có chân (Display Serif) cho logo và banner màn hình. |
 
 ---
+
+### Bộ biểu tượng tinh thần được duyệt — 2026-12-04
+
+| Đường dẫn | Loại | Nguồn gốc | Quyền sử dụng / phê duyệt | Mục đích |
+|---|---|---|---|---|
+| res://assets_clean/daiviet/ui/morale/morale_chaos.png | PNG RGBA 1254×1254 | OpenAI imagegen; mẫu được người dùng duyệt 2026-12-04 | AI-generated; người dùng cho phép thêm vào dự án | Hỗn loạn — xoáy góc cạnh số 2; asset dùng chung các phe, sẵn để gán vào UI. |
+| res://assets_clean/daiviet/ui/morale/morale_weakened.png | PNG RGBA 1254×1254 | OpenAI imagegen; mẫu được người dùng duyệt 2026-12-04 | AI-generated; người dùng cho phép thêm vào dự án | Suy nhược — một mũi tên xanh tím hướng xuống; asset dùng chung các phe, sẵn để gán vào UI. |
+| res://assets_clean/daiviet/ui/morale/morale_elevated.png | PNG RGBA 1254×1254 | OpenAI imagegen; mẫu được người dùng duyệt 2026-12-04 | AI-generated; người dùng cho phép thêm vào dự án | Tăng cao — một mũi tên vàng cam hướng lên; asset dùng chung các phe, sẵn để gán vào UI. |
+| res://assets_clean/daiviet/ui/morale/morale_intense.png | PNG RGBA 1254×1254 | OpenAI imagegen; mẫu được người dùng duyệt 2026-12-04 | AI-generated; người dùng cho phép thêm vào dự án | Mãnh liệt — ba mũi tên đỏ vàng hướng lên; asset dùng chung các phe, sẵn để gán vào UI. |
 
 ## 3. Tài nguyên Tạm Giai đoạn Dev (`DEV_PLACEHOLDER` — Pha 0–4, Xóa sạch ở Pha 6)
 

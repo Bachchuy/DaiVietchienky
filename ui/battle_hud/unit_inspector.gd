@@ -12,10 +12,10 @@ const MORALE_NAMES: Dictionary = {
 	UnitCombatState.MoraleLevel.HIGH: "Hăng hái",
 }
 const MORALE_ICONS: Dictionary = {
-	UnitCombatState.MoraleLevel.HIGH: preload("res://assets_clean/icons/morale_high.svg"),
+	UnitCombatState.MoraleLevel.HIGH: preload("res://assets_clean/daiviet/ui/morale/morale_elevated.png"),
 	UnitCombatState.MoraleLevel.NORMAL: preload("res://assets_clean/icons/morale_normal.svg"),
-	UnitCombatState.MoraleLevel.LOW: preload("res://assets_clean/icons/morale_low.svg"),
-	UnitCombatState.MoraleLevel.CHAOS: preload("res://assets_clean/icons/morale_chaos.svg"),
+	UnitCombatState.MoraleLevel.LOW: preload("res://assets_clean/daiviet/ui/morale/morale_weakened.png"),
+	UnitCombatState.MoraleLevel.CHAOS: preload("res://assets_clean/daiviet/ui/morale/morale_chaos.png"),
 }
 const MORALE_COLORS: Dictionary = {
 	UnitCombatState.MoraleLevel.HIGH: Color(0.55, 0.96, 0.45, 1.0),
