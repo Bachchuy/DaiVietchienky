@@ -197,3 +197,199 @@ func test_ai_exchange_respects_origin_terrain_and_hides_unexplored_minor_facilit
 	ctrl.ctx.map_state.recompute_fog(2)
 	var view_fog: AIVisibleMapView = AIVisibleMapView.build(ctrl.ctx, 2)
 	assert_null(view_fog.get_facility_at(minor_fac.hex), "Non-objective facility in UNEXPLORED fog must be masked")
+
+
+func test_ai_easy_does_not_wander_and_engages_purposefully() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var tut_stage: StageDef = reg.get_stage(90101)
+	assert_true(tut_stage != null)
+
+	for s: int in [101, 202, 303, 404, 505]:
+		var ctrl := BattleGameController.new()
+		ctrl.start_battle(tut_stage, reg, s)
+		ctrl.submit_command(BattleCommands.EndTurnCommand.new(1))
+		var u101: BattleUnit = ctrl.ctx.get_unit(101)
+		var u102: BattleUnit = ctrl.ctx.get_unit(102)
+		var u202: BattleUnit = ctrl.ctx.get_unit(202)
+		var d202_before: int = mini(HexMath.hex_distance(u202.hex, u101.hex), HexMath.hex_distance(u202.hex, u102.hex))
+
+		var planner := AIFactionTurnPlanner.new()
+		planner.difficulty = &"easy"
+		planner.fast_ai = true
+		planner.run_full_faction_turn(ctrl)
+
+		var d202_after: int = mini(HexMath.hex_distance(u202.hex, u101.hex), HexMath.hex_distance(u202.hex, u102.hex))
+		assert_lt(d202_after, d202_before, "Easy AI ranged unit without objectives must advance toward enemies (seed %d)" % s)
+
+	var pair: Array = _load_10101()
+	var stage_10101: StageDef = pair[1] as StageDef
+	var ctrl_b := BattleGameController.new()
+	ctrl_b.start_battle(stage_10101, reg, 1258)
+	ctrl_b.submit_command(BattleCommands.EndTurnCommand.new(1))
+	var fort_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(7, 10))
+	var sum_before: int = 0
+	for u: BattleUnit in ctrl_b.ctx.get_faction_units(2, true):
+		sum_before += HexMath.hex_distance(u.hex, fort_hex)
+	var u201: BattleUnit = ctrl_b.ctx.get_unit(201)
+	var d201_before: int = HexMath.hex_distance(u201.hex, fort_hex)
+
+	var planner_b := AIFactionTurnPlanner.new()
+	planner_b.difficulty = &"easy"
+	planner_b.fast_ai = true
+	planner_b.run_full_faction_turn(ctrl_b)
+
+	var sum_after: int = 0
+	for u: BattleUnit in ctrl_b.ctx.get_faction_units(2, true):
+		sum_after += HexMath.hex_distance(u.hex, fort_hex)
+	var d201_after: int = HexMath.hex_distance(u201.hex, fort_hex)
+	assert_true(sum_after <= sum_before - 8, "Easy AI on 10101 must advance decisively toward Fort Binh Le")
+	assert_lt(d201_after, d201_before, "Easy AI commander u201 must advance rather than idling turn 1")
+	assert_eq(u201.skill_cooldown_remaining, 0, "u201 must not waste skill at spawn on turn 1")
+
+
+func test_ai_naval_avoids_revealed_staked_water_and_land_disembarks() -> void:
+	var pair: Array = _load_10101()
+	var reg: DataRegistry = pair[0] as DataRegistry
+	var stage: StageDef = pair[1] as StageDef
+	var ctrl := BattleGameController.new()
+	ctrl.start_battle(stage, reg, 424)
+
+	var warship: TroopDef = reg.get_troop(40901)
+	var ship := BattleUnit.new()
+	ship.setup(911, 2, warship, HexMath.odd_r_to_axial(Vector2i(8, 5)), 2, null, reg.unit_level_table)
+	ctrl.ctx.register_unit(ship)
+
+	var deep_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(9, 5))
+	var staked_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(10, 5))
+	ctrl.ctx.map_state.set_terrain(deep_hex, BattleMapState.TerrainType.DEEP_WATER)
+	ctrl.ctx.map_state.set_terrain(staked_hex, BattleMapState.TerrainType.STAKED_WATER)
+	ctrl.ctx.map_state.recompute_fog(2)
+
+	var view: AIVisibleMapView = AIVisibleMapView.build(ctrl.ctx, 2)
+	var dir: ScenarioDirector = ScenarioDirector.build(ctrl.ctx, view)
+	var arch: AIArchetypeDef = AIUtilityScorer.resolve_archetype(ctrl.ctx, 2)
+	var s_deep: float = AIUtilityScorer.eval_position(ship, deep_hex, view, dir, arch)
+	var s_staked: float = AIUtilityScorer.eval_position(ship, staked_hex, view, dir, arch)
+	assert_true(s_staked <= s_deep - 40.0, "NAVAL unit must strongly avoid revealed STAKED_WATER")
+
+	var cav_troop: TroopDef = reg.get_troop(40903)
+	var cav := BattleUnit.new()
+	var river_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(5, 5))
+	var land_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(5, 6))
+	ctrl.ctx.map_state.set_terrain(river_hex, BattleMapState.TerrainType.SHALLOW_RIVER)
+	ctrl.ctx.map_state.set_terrain(land_hex, BattleMapState.TerrainType.PLAINS)
+	cav.setup(912, 2, cav_troop, river_hex, 2, null, reg.unit_level_table)
+	cav.is_embarked = true
+	ctrl.ctx.register_unit(cav)
+	var view2: AIVisibleMapView = AIVisibleMapView.build(ctrl.ctx, 2)
+	var dir2: ScenarioDirector = ScenarioDirector.build(ctrl.ctx, view2)
+	assert_gt(
+		AIUtilityScorer.eval_position(cav, land_hex, view2, dir2, arch),
+		AIUtilityScorer.eval_position(cav, river_hex, view2, dir2, arch),
+		"Embarked LAND unit must prefer disembarking onto PLAINS over staying in river"
+	)
+
+
+func test_ai_skill_gating_and_focus_fire_difficulty_scaling() -> void:
+	var pair: Array = _load_10101()
+	var reg: DataRegistry = pair[0] as DataRegistry
+	var stage: StageDef = pair[1] as StageDef
+	var ctrl := BattleGameController.new()
+	ctrl.start_battle(stage, reg, 616)
+	ctrl.submit_command(BattleCommands.EndTurnCommand.new(1))
+
+	var u201: BattleUnit = ctrl.ctx.get_unit(201)
+	var view: AIVisibleMapView = AIVisibleMapView.build(ctrl.ctx, 2)
+	var dir: ScenarioDirector = ScenarioDirector.build(ctrl.ctx, view)
+	assert_lt(AICombatEstimator.eval_cast_skill_from(u201, u201.hex, view), 25.0, "No-threat turn 1 skill must stay below cast threshold")
+	var plan_t1: Dictionary = AIUtilityScorer.choose_best_plan_for_unit(u201, ctrl.ctx, view, dir, &"hard")
+	assert_true(plan_t1["action_kind"] != &"cast_skill", "u201 must not cast skill with no nearby enemies or shaken allies")
+
+	var u103: BattleUnit = ctrl.ctx.get_unit(103)
+	u103.hex = HexMath.odd_r_to_axial(Vector2i(7, 3))
+	ctrl.ctx.sync_unit_presence(u103)
+	ctrl.ctx.map_state.recompute_fog(2)
+	var view_near: AIVisibleMapView = AIVisibleMapView.build(ctrl.ctx, 2)
+	assert_true(AICombatEstimator.eval_cast_skill_from(u201, u201.hex, view_near) >= 25.0, "thiet_ky_vu_hoi must score >= 25 when enemy enters radius 2")
+
+	var inf_troop: TroopDef = reg.get_troop(40101)
+	var u203: BattleUnit = ctrl.ctx.get_unit(203)
+	var h_full: Vector2i = HexMath.odd_r_to_axial(Vector2i(2, 1))
+	var h_low: Vector2i = HexMath.odd_r_to_axial(Vector2i(4, 1))
+	ctrl.ctx.map_state.set_terrain(h_full, BattleMapState.TerrainType.PLAINS)
+	ctrl.ctx.map_state.set_terrain(h_low, BattleMapState.TerrainType.PLAINS)
+	var d_full := BattleUnit.new()
+	d_full.setup(921, 1, inf_troop, h_full, 3, null, reg.unit_level_table)
+	var d_low := BattleUnit.new()
+	d_low.setup(922, 1, inf_troop, h_low, 3, null, reg.unit_level_table)
+	d_low.apply_damage(int(float(d_low.total_max_hp) * 0.65))
+	ctrl.ctx.register_unit(d_full)
+	ctrl.ctx.register_unit(d_low)
+	ctrl.ctx.map_state.recompute_fog(2)
+	var vf: AIVisibleMapView = AIVisibleMapView.build(ctrl.ctx, 2)
+	var arch: AIArchetypeDef = AIUtilityScorer.resolve_archetype(ctrl.ctx, 2)
+	var prof_hard: Dictionary = AIUtilityScorer.get_difficulty_profile(&"hard")
+	var prof_easy: Dictionary = AIUtilityScorer.get_difficulty_profile(&"easy")
+	var s_full_h: float = AICombatEstimator.eval_attack(u203, u203.hex, {"hex": h_full, "unit": d_full, "facility": null}, vf, ctrl.ctx, arch, prof_hard)
+	var s_low_h: float = AICombatEstimator.eval_attack(u203, u203.hex, {"hex": h_low, "unit": d_low, "facility": null}, vf, ctrl.ctx, arch, prof_hard)
+	var s_full_e: float = AICombatEstimator.eval_attack(u203, u203.hex, {"hex": h_full, "unit": d_full, "facility": null}, vf, ctrl.ctx, arch, prof_easy)
+	var s_low_e: float = AICombatEstimator.eval_attack(u203, u203.hex, {"hex": h_low, "unit": d_low, "facility": null}, vf, ctrl.ctx, arch, prof_easy)
+	assert_gt(s_low_h, s_full_h, "Hard AI must focus-fire wounded target over full-HP target")
+	assert_gt(s_low_h - s_full_h, s_low_e - s_full_e, "Hard AI must focus-fire more strongly than Easy AI")
+
+
+func test_ai_ranged_kiting_retreat_gradient_and_smart_order() -> void:
+	var pair: Array = _load_10101()
+	var reg: DataRegistry = pair[0] as DataRegistry
+	var stage: StageDef = pair[1] as StageDef
+	var ctrl := BattleGameController.new()
+	ctrl.start_battle(stage, reg, 808)
+	ctrl.submit_command(BattleCommands.EndTurnCommand.new(1))
+
+	var u202: BattleUnit = ctrl.ctx.get_unit(202)
+	var u103: BattleUnit = ctrl.ctx.get_unit(103)
+	var r2_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(5, 4))
+	var r1_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(6, 4))
+	var foe_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(7, 4))
+	for h: Vector2i in [r2_hex, r1_hex, foe_hex]:
+		ctrl.ctx.map_state.set_terrain(h, BattleMapState.TerrainType.PLAINS)
+	u202.hex = r2_hex
+	u103.hex = foe_hex
+	ctrl.ctx.sync_unit_presence(u202)
+	ctrl.ctx.sync_unit_presence(u103)
+	ctrl.ctx.map_state.recompute_fog(2)
+
+	var view: AIVisibleMapView = AIVisibleMapView.build(ctrl.ctx, 2)
+	var dir: ScenarioDirector = ScenarioDirector.build(ctrl.ctx, view)
+	var arch: AIArchetypeDef = AIUtilityScorer.resolve_archetype(ctrl.ctx, 2)
+	var prof_hard: Dictionary = AIUtilityScorer.get_difficulty_profile(&"hard")
+	assert_gt(
+		AIUtilityScorer.eval_position(u202, r2_hex, view, dir, arch, &"move_attack", prof_hard),
+		AIUtilityScorer.eval_position(u202, r1_hex, view, dir, arch, &"move_attack", prof_hard),
+		"Hard AI horse archer must prefer kiting at range 2 over adjacent range 1"
+	)
+
+	var planner := AIFactionTurnPlanner.new()
+	planner.difficulty = &"hard"
+	planner.begin_faction_turn(ctrl.ctx, 2)
+	var first_unit: BattleUnit = ctrl.ctx.get_unit(planner._ready_unit_ids[0])
+	assert_true(first_unit != null and first_unit.troop_def.max_range >= 2, "Hard smart ordering must act with ranged/siege units before rear heavy cavalry")
+
+	var u204: BattleUnit = ctrl.ctx.get_unit(204)
+	var camp: BattleMapState.FacilityInstance = ctrl.ctx.map_state.get_facility_by_id(&"camp_mong_co")
+	camp.army_recovery = maxi(camp.army_recovery, 15)
+	var far_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(8, 4))
+	var near_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(7, 2))
+	ctrl.ctx.map_state.set_terrain(far_hex, BattleMapState.TerrainType.PLAINS)
+	ctrl.ctx.map_state.set_terrain(near_hex, BattleMapState.TerrainType.PLAINS)
+	u204.hex = far_hex
+	u204.apply_damage(int(float(u204.total_max_hp) * 0.7))
+	ctrl.ctx.sync_unit_presence(u204)
+	var view_ret: AIVisibleMapView = AIVisibleMapView.build(ctrl.ctx, 2)
+	var dir_ret: ScenarioDirector = ScenarioDirector.build(ctrl.ctx, view_ret)
+	var prof_norm: Dictionary = AIUtilityScorer.get_difficulty_profile(&"normal")
+	assert_gt(
+		AIUtilityScorer.eval_position(u204, near_hex, view_ret, dir_ret, arch, &"march", prof_norm),
+		AIUtilityScorer.eval_position(u204, far_hex, view_ret, dir_ret, arch, &"march", prof_norm),
+		"Wounded unit must get positive retreat gradient toward distant recovery facility"
+	)
