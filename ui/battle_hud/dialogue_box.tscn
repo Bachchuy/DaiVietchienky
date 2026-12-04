@@ -31,10 +31,10 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 248.0
-offset_top = -184.0
-offset_right = -124.0
-offset_bottom = -14.0
+offset_left = 148.0
+offset_top = -180.0
+offset_right = -96.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -43,10 +43,10 @@ theme_type_variation = &"PanelParchment"
 [node name="Margin" type="MarginContainer" parent="Panel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 144
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 168
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
 
 [node name="RightVBox" type="VBoxContainer" parent="Panel/Margin"]
 layout_mode = 2
@@ -54,16 +54,12 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="TitleRibbon" type="PanelContainer" parent="Panel/Margin/RightVBox"]
-size_flags_horizontal = 0
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HeaderRibbon"
-
-[node name="TitleLabel" type="Label" parent="Panel/Margin/RightVBox/TitleRibbon"]
+[node name="TitleLabel" type="Label" parent="Panel/Margin/RightVBox"]
 layout_mode = 2
 theme_type_variation = &"LabelHeading"
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.28, 0.11, 0.06, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 20
 text = "Hưng Đạo Vương Trần Quốc Tuấn"
 
 [node name="BodyScroll" type="ScrollContainer" parent="Panel/Margin/RightVBox"]
@@ -98,9 +94,9 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 76.0
-offset_top = -316.0
-offset_right = 392.0
+offset_left = 0.0
+offset_top = -320.0
+offset_right = 320.0
 offset_bottom = 0.0
 grow_vertical = 0
 mouse_filter = 2

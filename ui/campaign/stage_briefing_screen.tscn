@@ -90,39 +90,37 @@ mouse_filter = 2
 theme = ExtResource("2_theme")
 
 [node name="DialogueBox" type="PanelContainer" parent="HudLayer/BottomBar"]
+z_index = 1
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 230.0
-offset_top = -176.0
+offset_left = 148.0
+offset_top = -180.0
 offset_right = -278.0
-offset_bottom = -12.0
+offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_type_variation = &"PanelParchment"
 
 [node name="Margin" type="MarginContainer" parent="HudLayer/BottomBar/DialogueBox"]
 layout_mode = 2
-theme_override_constants/margin_left = 44
-theme_override_constants/margin_top = 8
+theme_override_constants/margin_left = 152
+theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_bottom = 10
 
 [node name="VBox" type="VBoxContainer" parent="HudLayer/BottomBar/DialogueBox/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="SpeakerRibbon" type="PanelContainer" parent="HudLayer/BottomBar/DialogueBox/Margin/VBox"]
-size_flags_horizontal = 0
-layout_mode = 2
-theme_type_variation = &"HeaderRibbon"
-
-[node name="SpeakerLabel" type="Label" parent="HudLayer/BottomBar/DialogueBox/Margin/VBox/SpeakerRibbon"]
+[node name="SpeakerLabel" type="Label" parent="HudLayer/BottomBar/DialogueBox/Margin/VBox"]
 layout_mode = 2
 theme_type_variation = &"LabelHeading"
-theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.28, 0.11, 0.06, 1)
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 20
 text = "Vua Trần Thái Tông"
 
 [node name="Scroll" type="ScrollContainer" parent="HudLayer/BottomBar/DialogueBox/Margin/VBox"]
@@ -137,13 +135,14 @@ text = "Thiết kỵ giặc tuy mạnh, nhưng rừng đồi Bình Lệ chính l
 autowrap_mode = 3
 
 [node name="PortraitHero" type="TextureRect" parent="HudLayer/BottomBar"]
+z_index = 2
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 4.0
-offset_top = -270.0
-offset_right = 274.0
+offset_left = 0.0
+offset_top = -310.0
+offset_right = 310.0
 offset_bottom = 0.0
 grow_vertical = 0
 mouse_filter = 2
