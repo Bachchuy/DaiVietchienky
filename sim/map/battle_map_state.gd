@@ -303,53 +303,17 @@ func get_all_units() -> Array[MapUnitPresence]:
 	return out
 
 func compute_unit_vision_range(unit: MapUnitPresence) -> int:
-	if unit == null or unit.troop_def == null:
-		return 2
-	var bonus: int = 1 if get_terrain(unit.hex) == TerrainType.HILLS else 0
-	return unit.troop_def.vision_range + bonus
+	return BattleMapFog.compute_unit_vision_range(self, unit)
 
 func _reveal_disk(center: Vector2i, radius: int, vis: Dictionary, exp_map: Dictionary) -> void:
-	for h: Vector2i in HexMath.collect_hex_disk(center, radius):
-		if is_valid_hex(h):
-			vis[h] = true
-			exp_map[h] = true
+	BattleMapFog.reveal_disk(self, center, radius, vis, exp_map)
 
 func recompute_fog(faction_id: int, allied_factions: Array[int] = []) -> Array[Vector2i]:
-	var prev_vis: Dictionary = _fog_visible.get(faction_id, {}) as Dictionary
-	var new_vis: Dictionary = {}
-	var exp_map: Dictionary = _fog_explored.get(faction_id, {}) as Dictionary
-	var newly_visible: Array[Vector2i] = []
-
-	for u: MapUnitPresence in get_all_units():
-		if u.is_alive and (u.faction_id == faction_id or allied_factions.has(u.faction_id)):
-			_reveal_disk(u.hex, compute_unit_vision_range(u), new_vis, exp_map)
-
-	for fac: FacilityInstance in get_all_facilities():
-		if fac.owner_faction_id == faction_id or allied_factions.has(fac.owner_faction_id):
-			for fh: Vector2i in fac.get_footprint_hexes():
-				if is_valid_hex(fh):
-					_reveal_disk(fh, fac.vision_range, new_vis, exp_map)
-
-	for h_var: Variant in new_vis.keys():
-		var h: Vector2i = h_var as Vector2i
-		if not prev_vis.has(h):
-			newly_visible.append(h)
-
-	_fog_visible[faction_id] = new_vis
-	_fog_explored[faction_id] = exp_map
-	return newly_visible
+	return BattleMapFog.recompute_fog(self, _fog_visible, _fog_explored, faction_id, allied_factions)
 
 
 func get_fog_state(faction_id: int, hex: Vector2i) -> int:
-	if not enable_fog:
-		return FogState.VISIBLE
-	var vis: Dictionary = _fog_visible.get(faction_id, {}) as Dictionary
-	if vis.has(hex):
-		return FogState.VISIBLE
-	var exp_map: Dictionary = _fog_explored.get(faction_id, {}) as Dictionary
-	if exp_map.has(hex):
-		return FogState.SHROUDED
-	return FogState.UNEXPLORED
+	return BattleMapFog.get_fog_state(self, _fog_visible, _fog_explored, faction_id, hex)
 
 
 func reveal_unit_to_faction(unit_id: int, faction_id: int) -> void:
@@ -359,24 +323,7 @@ func reveal_unit_to_faction(unit_id: int, faction_id: int) -> void:
 
 
 func is_unit_visible_to(target: MapUnitPresence, viewer_faction_id: int, allied_factions: Array[int] = []) -> bool:
-	if target == null or not target.is_alive:
-		return false
-	if target.faction_id == viewer_faction_id or allied_factions.has(target.faction_id):
-		return true
-	if enable_fog and get_fog_state(viewer_faction_id, target.hex) != FogState.VISIBLE:
-		return false
-	var terrain: int = get_terrain(target.hex)
-	if target.is_invisible and (terrain == TerrainType.FOREST or terrain == TerrainType.SWAMP):
-		if target.revealed_for_factions.has(viewer_faction_id):
-			return true
-		for u: MapUnitPresence in get_all_units():
-			if not u.is_alive:
-				continue
-			if u.faction_id == viewer_faction_id or allied_factions.has(u.faction_id):
-				if HexMath.hex_distance(u.hex, target.hex) <= 1:
-					return true
-		return false
-	return true
+	return BattleMapFog.is_unit_visible_to(self, _fog_visible, _fog_explored, target, viewer_faction_id, allied_factions)
 
 
 func can_target_in_range(attacker: MapUnitPresence, target: MapUnitPresence, allied_factions: Array[int] = []) -> bool:
@@ -389,30 +336,13 @@ func can_target_in_range(attacker: MapUnitPresence, target: MapUnitPresence, all
 	return dist >= attacker.troop_def.min_range and dist <= attacker.troop_def.max_range
 
 
-func _export_fog_dict(src: Dictionary) -> Dictionary:
-	var out: Dictionary = {}
-	for fid: Variant in src.keys():
-		var cells: Array[Vector2i] = []
-		for h: Variant in (src[fid] as Dictionary).keys():
-			cells.append(h as Vector2i)
-		out[fid] = cells
-	return out
-
-
-func _import_fog_dict(src: Dictionary) -> Dictionary:
-	var out: Dictionary = {}
-	for fid: Variant in src.keys():
-		var m: Dictionary = {}
-		for h: Variant in (src[fid] as Array):
-			m[h as Vector2i] = true
-		out[int(fid)] = m
-	return out
-
-
 func export_fog_state() -> Dictionary:
-	return {"visible": _export_fog_dict(_fog_visible), "explored": _export_fog_dict(_fog_explored)}
+	return {
+		"visible": BattleMapFog.export_fog_dict(_fog_visible),
+		"explored": BattleMapFog.export_fog_dict(_fog_explored),
+	}
 
 
 func import_fog_state(data: Dictionary) -> void:
-	_fog_visible = _import_fog_dict(data.get("visible", {}) as Dictionary)
-	_fog_explored = _import_fog_dict(data.get("explored", {}) as Dictionary)
+	_fog_visible = BattleMapFog.import_fog_dict(data.get("visible", {}) as Dictionary)
+	_fog_explored = BattleMapFog.import_fog_dict(data.get("explored", {}) as Dictionary)
