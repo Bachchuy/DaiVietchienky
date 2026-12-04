@@ -7,7 +7,6 @@ signal stage_selected(stage_id: int)
 
 const MASTER_MAP_PATH := "res://data/maps/vietnam_master_map.res"
 const REGISTRY_PATH := "res://data/registry.tres"
-const PRIMARY_BTN_STYLE_PATH := "res://assets_placeholder/gc_rome/ui/button_primary.tres"
 
 @export var auto_load_world_map: bool = true
 
@@ -24,19 +23,31 @@ const PRIMARY_BTN_STYLE_PATH := "res://assets_placeholder/gc_rome/ui/button_prim
 @onready var chapter_list: VBoxContainer = $HudLayer/ChapterSidebar/Scroll/ChapterVBox
 @onready var chapter_00_button: Button = $HudLayer/ChapterSidebar/Scroll/ChapterVBox/Chapter00Button
 @onready var chapter_01_button: Button = $HudLayer/ChapterSidebar/Scroll/ChapterVBox/Chapter01Button
+@onready var chapter_02_button: Button = $HudLayer/ChapterSidebar/Scroll/ChapterVBox/Chapter02Button
+@onready var chapter_03_button: Button = $HudLayer/ChapterSidebar/Scroll/ChapterVBox/Chapter03Button
 @onready var generals_button: Button = $HudLayer/BottomActions/GeneralsButton
+@onready var archive_button: Button = $HudLayer/BottomActions/ArchiveButton
 @onready var info_modal: ModalFrame = $HudLayer/InfoModal
 
 var active_campaign_id: StringName = &"tran_1258"
 var tutorial_stage_buttons: Dictionary = {}
 var _registry: DataRegistry = null
 var _world_map: WorldMapDef = null
-var _primary_btn_style: StyleBox = null
 
 
 func _ready() -> void:
-	if ResourceLoader.exists(PRIMARY_BTN_STYLE_PATH):
-		_primary_btn_style = ResourceLoader.load(PRIMARY_BTN_STYLE_PATH) as StyleBox
+	UiIcons.set_button_icon(back_button, &"back", 16)
+	UiIcons.set_button_icon(stage_01_button, &"sword", 18)
+	UiIcons.set_button_icon(stage_02_button, &"lock", 16)
+	UiIcons.set_button_icon(chapter_00_button, &"scroll", 20)
+	UiIcons.set_button_icon(chapter_01_button, &"sword", 20)
+	UiIcons.set_button_icon(chapter_02_button, &"lock", 16)
+	UiIcons.set_button_icon(chapter_03_button, &"lock", 16)
+	UiIcons.set_button_icon(generals_button, &"shield", 18)
+	UiIcons.set_button_icon(archive_button, &"codex", 18)
+	for b: Button in [back_button, stage_01_button, chapter_00_button, chapter_01_button, generals_button]:
+		UiMotion.bind_button_feedback(b)
+
 	if back_button != null:
 		back_button.pressed.connect(_on_back_pressed)
 	if stage_01_button != null:
@@ -102,10 +113,7 @@ func select_chapter(campaign_id: StringName) -> void:
 func _apply_chapter_button_style(btn: Button, is_active: bool) -> void:
 	if btn == null:
 		return
-	if is_active and _primary_btn_style != null:
-		btn.add_theme_stylebox_override("normal", _primary_btn_style)
-	else:
-		btn.remove_theme_stylebox_override("normal")
+	btn.theme_type_variation = &"ButtonPrimary" if is_active else &"ButtonSecondary"
 
 
 func _rebuild_tutorial_chapter_cards() -> void:
@@ -127,12 +135,11 @@ func _rebuild_tutorial_chapter_cards() -> void:
 		var earned: int = clampi(int(stars_map.get(str(st.stage_id), 0)), 0, 3)
 		if earned > 0:
 			completed_count += 1
-		var card := _build_tutorial_card(st, earned)
-		tutorial_cards_row.add_child(card)
+		tutorial_cards_row.add_child(_build_tutorial_card(st, earned))
 
 	if chapter_00_button != null:
-		var suffix: String = " ✓" if tut_stages.size() > 0 and completed_count >= tut_stages.size() else ""
-		chapter_00_button.text = "📖 CHƯƠNG 0 (LUYỆN QUÂN)\n%d/%d Bài Hướng Dẫn%s" % [completed_count, tut_stages.size(), suffix]
+		var suffix: String = " [Xong]" if tut_stages.size() > 0 and completed_count >= tut_stages.size() else ""
+		chapter_00_button.text = "CHƯƠNG 0 (LUYỆN QUÂN)\n%d/%d Bài Hướng Dẫn%s" % [completed_count, tut_stages.size(), suffix]
 
 
 func _build_tutorial_card(st: StageDef, earned_stars: int) -> PanelContainer:
@@ -140,39 +147,33 @@ func _build_tutorial_card(st: StageDef, earned_stars: int) -> PanelContainer:
 	card.custom_minimum_size = Vector2(268, 320)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	card.theme_type_variation = &"PanelCardDark"
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 14)
-	margin.add_theme_constant_override("margin_top", 14)
-	margin.add_theme_constant_override("margin_right", 14)
-	margin.add_theme_constant_override("margin_bottom", 14)
+	for side: String in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
+		margin.add_theme_constant_override(side, 12)
 	card.add_child(margin)
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 8)
 	margin.add_child(vbox)
 
-	var star_txt: String = ""
-	for i: int in range(3):
-		star_txt += "★ " if i < earned_stars else "☆ "
 	var era_lbl := Label.new()
-	era_lbl.text = "%s  ·  %s" % [st.historical_era, star_txt.strip_edges()]
+	era_lbl.text = "%s  ·  %d/3 sao" % [st.historical_era, earned_stars]
 	era_lbl.add_theme_color_override("font_color", Color(0.95, 0.82, 0.36))
 	era_lbl.add_theme_font_size_override("font_size", 13)
 	vbox.add_child(era_lbl)
 
 	var title_lbl := Label.new()
 	title_lbl.text = st.stage_name
-	title_lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.78))
-	title_lbl.add_theme_font_size_override("font_size", 17)
+	title_lbl.theme_type_variation = &"LabelHeading"
+	title_lbl.add_theme_font_size_override("font_size", 18)
 	title_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(title_lbl)
 
 	var tags: PackedStringArray = ["Bản đồ %dx%d" % [st.map_width, st.map_height]]
-	if st.enable_fog:
-		tags.append("Sương mù")
-	if st.enable_economy:
-		tags.append("Hậu cần")
+	if st.enable_fog: tags.append("Sương mù")
+	if st.enable_economy: tags.append("Hậu cần")
 	var tag_lbl := Label.new()
 	tag_lbl.text = " · ".join(tags)
 	tag_lbl.add_theme_color_override("font_color", Color(0.75, 0.86, 0.92))
@@ -189,9 +190,10 @@ func _build_tutorial_card(st: StageDef, earned_stars: int) -> PanelContainer:
 	var start_btn := Button.new()
 	start_btn.name = "TutorialStage%dButton" % st.stage_id
 	start_btn.custom_minimum_size = Vector2(0, 44)
-	start_btn.text = "▶ VÀO TẬP TRẬN" if earned_stars == 0 else "▶ TẬP LẠI"
-	if _primary_btn_style != null:
-		start_btn.add_theme_stylebox_override("normal", _primary_btn_style)
+	start_btn.theme_type_variation = &"ButtonPrimary"
+	start_btn.text = "VÀO TẬP TRẬN" if earned_stars == 0 else "TẬP LẠI"
+	UiIcons.set_button_icon(start_btn, &"sword", 18)
+	UiMotion.bind_button_feedback(start_btn)
 	var sid: int = st.stage_id
 	start_btn.pressed.connect(func() -> void: _open_stage(sid))
 	vbox.add_child(start_btn)

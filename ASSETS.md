@@ -195,6 +195,11 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 | `res://assets_clean/daiviet/props/dv_hue_citadel.png` | Raster PNG `2048×2048` | Render Blender sạch (`dai_viet_gc`, contract `city_hex7_hd`, `scale=0.25`) từ thư mục `duyệt` | Độc quyền dự án (100% sạch) | Thành trì lớn / Kinh đô 7 hex (`Capital`) trên `BattleMapView`, Đại bản đồ (`thang_long`, `phu_xuan`, `gia_dinh`), `capital.tres` & `CityConstructionView` (`citadel`). |
 | `res://assets_clean/daiviet/props/dv_kinh_thien_hall.png` | Raster PNG `1024×1024` | Render Blender sạch (`dai_viet_gc`, `resolution_scale=4`, pivot `(512,928)`) từ thư mục `duyệt` | Độc quyền dự án (100% sạch) | Chính Điện (Điện Kính Thiên) trong `CourtProfile` (`chinh_dien`) & `CourtScreen`. |
 | `res://assets_clean/daiviet/ui/dv_court_panorama.jpg` | Raster JPG `1024×576` | Toàn cảnh Hoàng thành Triều Đình Đại Việt (16:9) do người dùng cung cấp | Người dùng cung cấp / Độc quyền dự án (100% sạch) | Ảnh nền toàn cảnh (`CitadelPanorama`) cho màn hình Triều Đình (`ui/court/court_screen.tscn`). |
+| `res://assets_clean/daiviet/ui/dv_main_menu_bg.png` | Raster PNG `16:9` | Sinh mới bằng AI (`image-generator`, Mẫu B) — thành cổ & chiến thuyền Đại Việt bên cửa sông hoàng hôn | Độc quyền dự án (100% sạch) | Ảnh nền chính cho `scenes/main_menu.tscn`. |
+| `res://assets_clean/daiviet/ui/styles/*.png`, `*.tres` | 21 Texture 9-slice + `StyleBoxTexture` | Sinh offline bằng `tools/build_daiviet_ui_assets.py` (Python/PIL) | Độc quyền dự án (100% sạch) | Bộ khung HUD, Modal, Giấy dó, Ribbon, Nút bấm Sơn son – Thếp vàng – Gỗ lim chuẩn Mẫu B. |
+| `res://assets_clean/daiviet/ui/ui_icons_atlas.png` + `icons/ic_*.tres` | Atlas PNG `384×384` + 36 `AtlasTexture` | Sinh offline bằng `tools/build_daiviet_ui_assets.py` (4x supersampling) | Độc quyền dự án (100% sạch) | 36 biểu tượng UI thống nhất thay thế hoàn toàn Unicode emoji. |
+| `res://assets_clean/fonts/BeVietnamPro-Medium.ttf`, `BeVietnamPro-Bold.ttf` | Font TTF | Google Fonts (`bevietnampro`) | `OFL-1.1` (Open Font License) | Font giao diện tiếng Việt chính cho toàn bộ nút, chỉ số và mô tả. |
+| `res://assets_clean/fonts/EBGaramond-Variable.ttf`, `EBGaramond-Bold.tres` | Font TTF / `FontVariation` | Google Fonts (`ebgaramond`) | `OFL-1.1` (Open Font License) | Font tiêu đề lịch sử có chân (Display Serif) cho logo và banner màn hình. |
 
 ---
 

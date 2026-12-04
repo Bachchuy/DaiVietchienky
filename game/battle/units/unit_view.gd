@@ -81,39 +81,9 @@ func _process(delta: float) -> void:
 func _build_ready_ring() -> void:
 	if ready_ring != null:
 		return
-	ready_ring = Node2D.new()
-	ready_ring.name = "ReadyRing"
-	ready_ring.position = Vector2(0.0, 14.0)
-	ready_ring.scale = Vector2(1.0, 0.48)
-	ready_ring.z_index = -1
-	ready_ring.visible = false
-	add_child(ready_ring)
-	move_child(ready_ring, 0)
-	_ready_ring_spin = Node2D.new()
-	_ready_ring_spin.name = "Spin"
-	ready_ring.add_child(_ready_ring_spin)
-	var inner := Line2D.new()
-	inner.width = 1.6
-	inner.default_color = Color(1.0, 0.90, 0.45, 0.38)
-	inner.closed = true
-	var inner_pts := PackedVector2Array()
-	for s: int in range(32):
-		var ang: float = TAU * float(s) / 32.0
-		inner_pts.append(Vector2(cos(ang), sin(ang)) * 27.0)
-	inner.points = inner_pts
-	_ready_ring_spin.add_child(inner)
-	for q: int in range(4):
-		var arc := Line2D.new()
-		arc.width = 3.8
-		arc.default_color = Color(1.0, 0.85, 0.22, 0.94)
-		arc.begin_cap_mode = Line2D.LINE_CAP_ROUND
-		arc.end_cap_mode = Line2D.LINE_CAP_ROUND
-		var pts := PackedVector2Array()
-		for i: int in range(9):
-			var ang: float = float(q) * (PI * 0.5) + deg_to_rad(14.0 + float(i) * 7.75)
-			pts.append(Vector2(cos(ang), sin(ang)) * 33.0)
-		arc.points = pts
-		_ready_ring_spin.add_child(arc)
+	var built: Dictionary = UnitViewDecorations.build_ready_ring(self)
+	ready_ring = built["ring"] as Node2D
+	_ready_ring_spin = built["spin"] as Node2D
 
 func set_ready_ring(active: bool) -> void:
 	_ready_ring_active = active
@@ -122,46 +92,9 @@ func set_ready_ring(active: bool) -> void:
 func _build_general_portrait_pin() -> void:
 	if general_portrait_pin != null or world_hud == null:
 		return
-	general_portrait_pin = Control.new()
-	general_portrait_pin.name = "GeneralPortraitPin"
-	general_portrait_pin.position = Vector2(-26.0, -133.0)
-	general_portrait_pin.size = Vector2(52.0, 62.0)
-	general_portrait_pin.pivot_offset = Vector2(26.0, 61.0)
-	general_portrait_pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	general_portrait_pin.visible = false
-	world_hud.add_child(general_portrait_pin)
-	var pointer := Polygon2D.new()
-	pointer.polygon = PackedVector2Array([Vector2(19.0, 49.0), Vector2(33.0, 49.0), Vector2(26.0, 61.0)])
-	pointer.color = Color(0.95, 0.78, 0.26, 1.0)
-	general_portrait_pin.add_child(pointer)
-	var clip_panel := Panel.new()
-	clip_panel.size = Vector2(52.0, 52.0)
-	clip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	clip_panel.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	clip_panel.add_theme_stylebox_override("panel", _circle_style(Color(0.14, 0.10, 0.08, 0.96), Color.TRANSPARENT, 0))
-	general_portrait_pin.add_child(clip_panel)
-	general_portrait_rect = TextureRect.new()
-	# Zoom and frame the upper-center so the general's head and face fill the 52x52 circle clearly.
-	general_portrait_rect.position = Vector2(-22.0, -5.0)
-	general_portrait_rect.size = Vector2(96.0, 96.0)
-	general_portrait_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	general_portrait_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	general_portrait_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	clip_panel.add_child(general_portrait_rect)
-	var rim := Panel.new()
-	rim.size = Vector2(52.0, 52.0)
-	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rim.add_theme_stylebox_override("panel", _circle_style(Color.TRANSPARENT, Color(0.96, 0.80, 0.28, 1.0), 3))
-	general_portrait_pin.add_child(rim)
-
-
-func _circle_style(bg: Color, border: Color, border_w: int) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = border
-	sb.set_border_width_all(border_w)
-	sb.set_corner_radius_all(26)
-	return sb
+	var built: Dictionary = UnitViewDecorations.build_general_portrait_pin(world_hud)
+	general_portrait_pin = built["pin"] as Control
+	general_portrait_rect = built["rect"] as TextureRect
 
 func _ensure_unique_shader_material() -> void:
 	if sprite != null and sprite.material is ShaderMaterial:

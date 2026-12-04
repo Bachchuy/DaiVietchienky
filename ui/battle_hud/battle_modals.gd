@@ -66,7 +66,9 @@ func _ready() -> void:
 		if result_modal.extra_slot != null:
 			_result_next_button = Button.new()
 			_result_next_button.name = "ResultNextButton"
-			_result_next_button.text = "▶ BÀI TIẾP THEO"
+			_result_next_button.text = "BÀI TIẾP THEO"
+			_result_next_button.theme_type_variation = &"ButtonPrimary"
+			UiIcons.set_button_icon(_result_next_button, &"next_unit", 18)
 			_result_next_button.custom_minimum_size = Vector2(200, 40)
 			_result_next_button.visible = false
 			_result_next_button.pressed.connect(func() -> void:
@@ -189,7 +191,7 @@ func show_pause() -> void:
 func show_save_feedback(ok: bool) -> void:
 	if _save_feedback_label == null:
 		return
-	_save_feedback_label.text = "✓ Đã lưu tiến trình trận đấu!" if ok else "✕ Lưu trận đấu thất bại"
+	_save_feedback_label.text = "Đã lưu tiến trình trận đấu!" if ok else "Lưu trận đấu thất bại"
 	_save_feedback_label.add_theme_color_override("font_color", Color(0.42, 0.92, 0.52) if ok else Color(0.95, 0.36, 0.34))
 	_save_feedback_label.visible = true
 
@@ -203,11 +205,12 @@ func show_result(is_victory: bool, reason: String, stars: int, is_tutorial: bool
 		_result_next_button.visible = (_next_stage_id > 0)
 	if _result_campaign_button != null:
 		if is_tutorial:
-			_result_campaign_button.text = "⚔ VÀO CHIẾN DỊCH 1258" if (is_victory and next_stage_id <= 0) else "VỀ CHƯƠNG 0"
+			_result_campaign_button.text = "VÀO CHIẾN DỊCH 1258" if (is_victory and next_stage_id <= 0) else "VỀ CHƯƠNG 0"
+			UiIcons.set_button_icon(_result_campaign_button, &"sword", 18)
 		else:
 			_result_campaign_button.text = "VỀ CHIẾN DỊCH"
 	var reason_text: String = str(REASON_LABELS.get(reason, reason))
-	var title: String = "CHIẾN THẮNG! (%d ★)" % stars if is_victory else "THẤT BẠI"
+	var title: String = "CHIẾN THẮNG! (%d / 3 SAO)" % stars if is_victory else "THẤT BẠI"
 	var body: String = "Kết quả: %s\nĐánh giá: %d / 3 sao" % [reason_text, stars]
 	visible = true
 	active_modal = ActiveModal.RESULT

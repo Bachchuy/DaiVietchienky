@@ -37,6 +37,8 @@ func _wire_controls() -> void:
 		top_bar.back_pressed.connect(_on_back_pressed)
 		top_bar.add_currency_pressed.connect(_on_currency_info_pressed)
 	if recruit_button != null:
+		UiIcons.set_button_icon(recruit_button, &"sword", 20)
+		UiMotion.bind_button_feedback(recruit_button)
 		recruit_button.pressed.connect(_on_open_recruit_modal)
 	if detail_modal != null:
 		detail_modal.confirmed.connect(func() -> void: detail_modal.close_modal())
@@ -136,7 +138,7 @@ func _on_open_recruit_modal() -> void:
 	candidates.sort_custom(func(a: GeneralDef, b: GeneralDef) -> bool: return a.general_id < b.general_id)
 	var owned_count: int = CourtProfile.get_owned_general_ids(_profile).size()
 	var slot_cap: int = CourtProfile.get_unlocked_slot_count(int(_profile["court_level"]))
-	var header_text: String = "Số dư: 🪙 %d Tiền Đồng  |  🏅 %d Huân Chương  |  Ô trống: %d/%d" % [
+	var header_text: String = "Số dư: %d Tiền Đồng  |  %d Huân Chương  |  Ô trống: %d/%d" % [
 		int(_profile["gold"]),
 		int(_profile["medals"]),
 		maxi(0, slot_cap - owned_count),

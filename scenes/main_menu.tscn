@@ -1,10 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_01.webp" id="3_hero"]
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_02.webp" id="4_ally"]
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_primary.tres" id="5_btnp"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/dv_main_menu_bg.png" id="3_bg"]
+[ext_resource type="Texture2D" path="res://assets_clean/emblems/dai_viet_emblem.png" id="4_emblem"]
+[ext_resource type="LabelSettings" path="res://ui/common/styles/title_main_settings.tres" id="5_titleset"]
 [ext_resource type="PackedScene" path="res://ui/common/modal_frame.tscn" id="6_modal"]
 
 [node name="MainMenu" type="Control"]
@@ -17,96 +17,79 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_menu")
 
-[node name="SkyBackdrop" type="ColorRect" parent="."]
+[node name="BackdropImage" type="TextureRect" parent="."]
+texture_filter = 2
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.18, 0.21, 0.24, 1)
-
-[node name="HorizonWarmGlow" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -320.0
-grow_horizontal = 2
-grow_vertical = 0
-color = Color(0.36, 0.19, 0.11, 0.55)
-
-[node name="HeroLeft" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 36.0
-offset_top = -610.0
-offset_right = 560.0
-offset_bottom = 12.0
-grow_vertical = 0
-texture = ExtResource("3_hero")
+texture = ExtResource("3_bg")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 6
 
-[node name="HeroRightSupport" type="TextureRect" parent="."]
-modulate = Color(0.9, 0.85, 0.8, 0.72)
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -560.0
-offset_top = -460.0
-offset_right = -210.0
-offset_bottom = 20.0
-grow_horizontal = 0
-grow_vertical = 0
-texture = ExtResource("4_ally")
-expand_mode = 1
-stretch_mode = 5
-flip_h = true
-
-[node name="RightGradient" type="ColorRect" parent="."]
+[node name="RightScrim" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -520.0
+offset_left = -560.0
 grow_horizontal = 0
 grow_vertical = 2
-color = Color(0.06, 0.05, 0.05, 0.52)
+color = Color(0.08, 0.05, 0.04, 0.56)
+
+[node name="BottomScrim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -110.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.07, 0.05, 0.04, 0.58)
+
+[node name="EmblemBadge" type="TextureRect" parent="."]
+modulate = Color(1, 0.96, 0.88, 0.92)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -336.0
+offset_top = 24.0
+offset_right = -246.0
+offset_bottom = 114.0
+grow_horizontal = 0
+mouse_filter = 2
+texture = ExtResource("4_emblem")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="TitleBlock" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -610.0
-offset_top = 48.0
-offset_right = -64.0
-offset_bottom = 210.0
+offset_left = -560.0
+offset_top = 118.0
+offset_right = -40.0
+offset_bottom = 240.0
 grow_horizontal = 0
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="TitleMain" type="Label" parent="TitleBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.84, 0.44, 1)
-theme_override_colors/font_outline_color = Color(0.12, 0.07, 0.03, 0.98)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 46
+label_settings = ExtResource("5_titleset")
 text = "ĐẠI VIỆT CHIẾN KỲ"
 horizontal_alignment = 1
 
 [node name="TitleSub" type="Label" parent="TitleBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 1)
-theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 24
+theme_type_variation = &"LabelHeading"
+theme_override_colors/font_color = Color(0.95, 0.90, 0.78, 1)
+theme_override_font_sizes/font_size = 20
 text = "BÌNH NGUYÊN · BẠCH ĐẰNG"
 horizontal_alignment = 1
 
@@ -117,38 +100,41 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -410.0
+offset_left = -450.0
 offset_top = -36.0
-offset_right = -70.0
-offset_bottom = 250.0
+offset_right = -110.0
+offset_bottom = 248.0
 grow_horizontal = 0
 grow_vertical = 2
 theme_override_constants/separation = 14
 
 [node name="StartButton" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(320, 56)
+custom_minimum_size = Vector2(320, 58)
 layout_mode = 2
+theme_type_variation = &"ButtonPrimary"
 theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = ExtResource("5_btnp")
-text = "⚔  CHIẾN DỊCH"
+text = "CHIẾN DỊCH"
 
 [node name="ConquestButton" type="Button" parent="MenuColumn"]
 custom_minimum_size = Vector2(320, 52)
 layout_mode = 2
+theme_type_variation = &"ButtonSecondary"
 theme_override_font_sizes/font_size = 18
-text = "🗺  CHINH PHẠT"
+text = "CHINH PHẠT"
 
 [node name="CourtButton" type="Button" parent="MenuColumn"]
 custom_minimum_size = Vector2(320, 52)
 layout_mode = 2
+theme_type_variation = &"ButtonSecondary"
 theme_override_font_sizes/font_size = 18
-text = "🏛  TRIỀU ĐÌNH"
+text = "TRIỀU ĐÌNH"
 
 [node name="ArchiveButton" type="Button" parent="MenuColumn"]
 custom_minimum_size = Vector2(320, 52)
 layout_mode = 2
+theme_type_variation = &"ButtonSecondary"
 theme_override_font_sizes/font_size = 18
-text = "☁  LƯU TRỮ"
+text = "LƯU TRỮ"
 
 [node name="BottomIcons" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -156,8 +142,8 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = -76.0
-offset_right = 416.0
+offset_top = -74.0
+offset_right = 440.0
 offset_bottom = -20.0
 grow_vertical = 0
 theme_override_constants/separation = 10
@@ -165,30 +151,35 @@ theme_override_constants/separation = 10
 [node name="IconSettingsButton" type="Button" parent="BottomIcons"]
 custom_minimum_size = Vector2(52, 48)
 layout_mode = 2
+theme_type_variation = &"ButtonIconSquare"
 tooltip_text = "Cài đặt & Trợ năng"
-text = "⚙"
+text = ""
 
 [node name="IconAudioButton" type="Button" parent="BottomIcons"]
 custom_minimum_size = Vector2(52, 48)
 layout_mode = 2
+theme_type_variation = &"ButtonIconSquare"
 tooltip_text = "Bật/tắt nhạc nền"
-text = "🔊"
+text = ""
 
 [node name="ContinueButton" type="Button" parent="BottomIcons"]
-custom_minimum_size = Vector2(104, 48)
+custom_minimum_size = Vector2(128, 48)
 layout_mode = 2
+theme_type_variation = &"ButtonPrimary"
 tooltip_text = "Tiếp tục trận đang lưu"
-text = "▶ TIẾP TỤC"
+text = "TIẾP TỤC"
 
 [node name="IconCodexButton" type="Button" parent="BottomIcons"]
 custom_minimum_size = Vector2(52, 48)
 layout_mode = 2
+theme_type_variation = &"ButtonIconSquare"
 tooltip_text = "Sử ký & Trợ giúp"
-text = "?"
+text = ""
 
 [node name="QuitButton" type="Button" parent="BottomIcons"]
-custom_minimum_size = Vector2(86, 48)
+custom_minimum_size = Vector2(88, 48)
 layout_mode = 2
+theme_type_variation = &"ButtonSecondary"
 text = "THOÁT"
 
 [node name="FooterLabel" type="Label" parent="."]
@@ -204,8 +195,8 @@ offset_right = 220.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.96, 0.85, 0.35, 1)
-text = "Kháng chiến Nguyên-Mông · v0.2"
+theme_override_colors/font_color = Color(0.95, 0.85, 0.42, 1)
+text = "Kháng chiến Nguyên-Mông · v0.3"
 horizontal_alignment = 1
 
 [node name="SettingsModal" parent="." instance=ExtResource("6_modal")]

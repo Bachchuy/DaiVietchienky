@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://ui/battle_hud/terrain_info_card.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_boots.tres" id="3_boots"]
 
 [node name="TerrainInfoCard" type="PanelContainer"]
 visible = false
@@ -9,12 +10,13 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 14.0
-offset_top = -236.0
-offset_right = 344.0
+offset_top = -238.0
+offset_right = 352.0
 offset_bottom = -94.0
 grow_vertical = 0
-custom_minimum_size = Vector2(310, 0)
+custom_minimum_size = Vector2(320, 0)
 theme = ExtResource("1_theme")
+theme_type_variation = &"PanelCardDark"
 script = ExtResource("2_script")
 
 [node name="Margin" type="MarginContainer" parent="."]
@@ -26,7 +28,7 @@ theme_override_constants/margin_bottom = 8
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 5
 
 [node name="TopRow" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
@@ -45,7 +47,7 @@ theme_override_constants/separation = 2
 
 [node name="TerrainTitleLabel" type="Label" parent="Margin/VBox/TopRow/TitleBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.93, 0.66, 1)
+theme_override_colors/font_color = Color(0.98, 0.88, 0.48, 1)
 theme_override_font_sizes/font_size = 15
 text = "Rừng rậm"
 autowrap_mode = 3
@@ -53,34 +55,47 @@ autowrap_mode = 3
 [node name="DefenseTagLabel" type="Label" parent="Margin/VBox/TopRow/TitleBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "🛡 Giảm 20% ST nhận"
+text = "Giảm 20% ST nhận"
 
 [node name="DetailButton" type="Button" parent="Margin/VBox/TopRow"]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_colors/font_color = Color(1, 0.92, 0.45, 1)
-theme_override_font_sizes/font_size = 16
+theme_type_variation = &"ButtonIconSquare"
 tooltip_text = "Xem chi tiết"
-text = "!"
+text = ""
 
 [node name="CloseButton" type="Button" parent="Margin/VBox/TopRow"]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 0
-theme_override_font_sizes/font_size = 13
-text = "✕"
+theme_type_variation = &"ButtonIconSquare"
+tooltip_text = "Đóng"
+text = ""
 
-[node name="MoveCostLabel" type="Label" parent="Margin/VBox"]
+[node name="MoveRow" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="MoveIcon" type="TextureRect" parent="Margin/VBox/MoveRow"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_boots")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MoveCostLabel" type="Label" parent="Margin/VBox/MoveRow"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.84, 0.92, 0.98, 1)
 theme_override_font_sizes/font_size = 12
-text = "🥾 Bộ/Cung: 3 MP · Kỵ/Pháo: 4 MP"
+text = "Bộ/Cung: 3 MP · Kỵ/Pháo: 4 MP"
 autowrap_mode = 3
 
 [node name="EffectLabel" type="Label" parent="Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.90, 0.84, 1)
+theme_type_variation = &"LabelMuted"
 theme_override_font_sizes/font_size = 12
 text = "Giảm 20% sát thương nhận; quân Phục kích đánh không bị phản kích."
 autowrap_mode = 3

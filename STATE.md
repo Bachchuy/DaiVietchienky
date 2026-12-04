@@ -2,9 +2,9 @@
 
 - **Dự án:** Đại Việt Chiến Kỳ (`VietNamHistoryStrategy`) — Godot 4.7.2, Thuần GDScript 2.0 (`gl_compatibility`), Gitflow 6 Pha.
 - **Tài liệu chuẩn:** **GDD v4.0** ([docs/gdd/00_index.md](docs/gdd/00_index.md)), quy chuẩn [AGENTS.md](AGENTS.md), kỹ năng `.agents/skills/project-architecture/SKILL.md`. *(Bản GDD v3.5 cũ lưu tại `docs/archive/gdd_v3.5/`)*.
-- **Trạng thái hiện tại:** **Hoàn thành Pha 0–4 (`v0.2.0-slice01`) & đợt ổn định kỹ thuật sau kiểm toán (`feature/p4-audit-stabilize`)** — đồng bộ `data/registry.tres` pure `ExtResource`, tách asset ref khỏi `sim/`, sửa công thức giáp âm/tiếp viện/phản kích AI/xung đột CoC-ambush/tồn tại Save & Touch/HUD/Shader/AI perf; toàn bộ asset đồ họa/âm thanh hiện dùng (`assets_placeholder/gc_rome/` và `assets_clean/`) được giữ nguyên để thay thế dần ở Pha 5–6.
-- **Bước kế tiếp ngay lập tức:** **🛑 Cổng Dừng Pha 5 (`P5-T1` `feature/p5-art-mau-b` — `DEC-022`)** — dừng hỏi người dùng chọn phương án & công cụ trước khi thay dần asset Đại Việt Mẫu B (`res://assets_clean/daiviet/`), sau đó hoàn thiện phần mở rộng `P5-T2` (`RobAreaIncome`, `TradeCommand`, `ApplyTactic`, `UnlockBattleTech`, `Veteran Corps`).
-- **Tiến độ Lộ trình Gitflow 6 Pha (`P0–P6`):** `11 / 15` task chính (Pha 0: **`2/2`**, Pha 1: **`2/2`**, Pha 2: **`2/2`**, Pha 3: **`2/2`**, Pha 4: **`3/3`** + `v0.2.0-slice01`, Pha 5: `0/2` *(lõi kinh tế & xây thành đã hoàn thành sớm ở P4)*, Pha 6: `0/2`).
+- **Trạng thái hiện tại:** **Hoàn thành Pha 0–4 (`v0.2.0-slice01`), `P5-T2` (Kinh tế P3), Chương 0 Tutorial, Triều Đình / Danh Tướng, và Đợt Dọn Sức khỏe Kỹ thuật + Thiết kế lại Toàn bộ UI Đại Việt Mẫu B (`feature/p5-ui-overhaul-health`)** — 0 file `> 400` dòng, 0 asset ref trong `sim/`, 0 `gc_rome`/emoji trong `ui/` & `scenes/`, bộ font OFL `BeVietnamPro` + `EBGaramond`, UI kit 9-slice Sơn son–Thếp vàng–Giấy dó–Gỗ lim, atlas 36 icon, tranh nền Main Menu sạch và `UnitQuickCard`.
+- **Bước kế tiếp ngay lập tức:** **Hoàn tất phần còn lại của `P5-T1` (`feature/p5-art-mau-b`)** — thay thế nốt Cutout Unit Rig (`cutout-unit-rig`), công trình & địa hình trên sa bàn sang `res://assets_clean/daiviet/`, trước khi sang Pha 6 (`P6-T1` Chiến dịch 3 Chương, `P6-T2` IP Audit & Export).
+- **Tiến độ Lộ trình Gitflow 6 Pha (`P0–P6`):** `12 / 15` task chính (Pha 0: **`2/2`**, Pha 1: **`2/2`**, Pha 2: **`2/2`**, Pha 3: **`2/2`**, Pha 4: **`3/3`** + `v0.2.0-slice01`, Pha 5: **`1/2`** + hoàn tất toàn bộ UI Kit & UI Overhaul của `P5-T1`, Pha 6: `0/2`).
 
 ---
 

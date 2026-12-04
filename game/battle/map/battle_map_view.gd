@@ -303,50 +303,11 @@ func bind_battle_map(map_state: BattleMapState, stage: StageDef = null, master_m
 
 
 func _spawn_facility_sprite(spec_key: StringName, pos: Vector2, is_broken: bool) -> void:
-	var spec: Dictionary = FACILITY_SPRITE_SPECS.get(spec_key, FACILITY_SPRITE_SPECS[&"Camp"]) as Dictionary
-	var tex_path: String = str(spec.get("path", ""))
-	var tex: Texture2D = ResourceLoader.load(tex_path) as Texture2D if not tex_path.is_empty() and ResourceLoader.exists(tex_path) else null
-	if tex == null:
-		return
-	var sp := Sprite2D.new()
-	sp.texture = tex
-	sp.centered = true
-	if bool(spec.get("linear_no_repeat", false)):
-		sp.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		sp.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
-	var sc: float = float(spec.get("scale", 0.92))
-	sp.scale = Vector2(sc, sc)
-	sp.position = pos + (spec.get("offset", Vector2(0.0, -4.0)) as Vector2)
-	if is_broken:
-		sp.modulate = Color(0.55, 0.5, 0.48)  # broken walls
-	building_layer.add_child(sp)
+	BattleMapFacilityLayer.spawn_facility_sprite(building_layer, FACILITY_SPRITE_SPECS, spec_key, pos, is_broken)
 
 
 func refresh_facilities(map_state: BattleMapState) -> void:
-	for ch: Node in building_layer.get_children():
-		ch.queue_free()
-	_facility_names.clear()
-	if map_state == null:
-		return
-	var banners: Array[Dictionary] = []
-	for fac: BattleMapState.FacilityInstance in map_state.get_all_facilities():
-		var odd_r: Vector2i = HexMath.axial_to_odd_r(fac.hex)
-		var pos: Vector2 = odd_r_to_pixel(odd_r)
-		for fh: Vector2i in fac.get_footprint_hexes():
-			var fcell: Vector2i = HexMath.axial_to_odd_r(fh)
-			if is_in_bounds_odd_r(fcell):
-				_facility_names[fcell] = fac.display_name
-		var spec_key: StringName = &"Camp_hostile" if (fac.facility_type == &"Camp" and fac.owner_faction_id != 1) else fac.facility_type
-		_spawn_facility_sprite(spec_key, pos, fac.max_hp > 0 and fac.building_hp <= 0)
-		banners.append({
-			"id": fac.facility_instance_id,
-			"text": fac.display_name,
-			"world_pos": pos,
-			"tier": 1 if (fac.is_objective or fac.footprint_radius > 0) else 2,
-			"stage_id": 0,
-			"faction_id": fac.owner_faction_id,
-		})
-	banner_layer.set_banners(banners)
+	BattleMapFacilityLayer.refresh_facilities(self, map_state, FACILITY_SPRITE_SPECS, _facility_names)
 
 
 func refresh_fog(map_state: BattleMapState, viewer_faction_id: int) -> void:

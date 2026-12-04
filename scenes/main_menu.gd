@@ -30,8 +30,19 @@ var _archive_can_resume: bool = false
 
 func _ready() -> void:
 	_refresh_continue_button()
+	UiIcons.set_button_icon(start_button, &"sword", 22)
+	UiIcons.set_button_icon(conquest_button, &"map", 20)
+	UiIcons.set_button_icon(court_button, &"court", 20)
+	UiIcons.set_button_icon(archive_button, &"scroll", 20)
+	UiIcons.set_button_icon(continue_button, &"next_unit", 18)
+	UiIcons.set_button_icon(icon_settings_button, &"settings", 20)
+	UiIcons.set_button_icon(icon_audio_button, &"audio", 20)
+	UiIcons.set_button_icon(icon_codex_button, &"codex", 20)
+	for b: Button in [start_button, conquest_button, court_button, archive_button, continue_button, icon_settings_button, icon_audio_button, icon_codex_button, quit_button]:
+		UiMotion.bind_button_feedback(b)
 	if start_button != null:
 		start_button.pressed.connect(_on_start_pressed)
+		start_button.grab_focus()
 	if conquest_button != null:
 		conquest_button.pressed.connect(_on_conquest_pressed)
 	if court_button != null:
@@ -134,12 +145,12 @@ func _on_archive_pressed() -> void:
 		"",
 		"• Triều Đình: Cấp %d" % int(prof["court_level"]),
 		"• Danh tướng sở hữu: %d / %d" % [owned_count, slot_cap],
-		"• Tài nguyên: 🪙 %d Tiền Đồng  |  🏅 %d Huân Chương" % [int(prof["gold"]), int(prof["medals"])],
-		"• Tổng sao Chiến dịch: %d ★" % total_stars,
+		"• Tài nguyên: %d Tiền Đồng  |  %d Huân Chương" % [int(prof["gold"]), int(prof["medals"])],
+		"• Tổng sao Chiến dịch: %d sao" % total_stars,
 		"• Bản lưu trận đang đánh: %s" % ("Có thể tiếp tục ngay" if has_save else "Chưa có trận đang lưu"),
 	]
 	if has_save:
-		info_modal.open_modal("LƯU TRỮ & HỒ SƠ", "\n".join(lines), "▶ TIẾP TỤC TRẬN", "ĐÓNG")
+		info_modal.open_modal("LƯU TRỮ & HỒ SƠ", "\n".join(lines), "TIẾP TỤC TRẬN", "ĐÓNG")
 	else:
 		info_modal.open_modal("LƯU TRỮ & HỒ SƠ", "\n".join(lines), "ĐÓNG", "")
 

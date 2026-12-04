@@ -23,6 +23,7 @@ const DRAG_THRESHOLD_PX: float = 6.0
 @onready var tutorial_beacon: TutorialHexBeacon = $BattleMap/TutorialHexBeacon
 @onready var tutorial_guide: TutorialGuidePanel = $ScreenHudCanvasLayer/TutorialGuidePanel
 @onready var terrain_info_card: TerrainInfoCard = $ScreenHudCanvasLayer/TerrainInfoCard
+@onready var unit_quick_card: UnitQuickCard = $ScreenHudCanvasLayer/UnitQuickCard
 @onready var modals: BattleModalsLayer = $ScreenHudCanvasLayer/BattleModals
 
 var _press_pos: Vector2 = Vector2.ZERO
@@ -62,21 +63,15 @@ func _wire_signals() -> void:
 		session.ai_turn_finished.connect(func(_fid: int) -> void: _refresh_hud())
 		session.command_executed.connect(func(_t: StringName, _r: Dictionary) -> void: _refresh_hud())
 		session.march_undone.connect(func(_r: Dictionary) -> void: _refresh_hud())
-		session.fast_ai_changed.connect(func(v: bool) -> void:
-			if top_bar != null:
-				top_bar.set_fast_ai_state(v)
-		)
-		session.fog_updated.connect(func(fid: int) -> void:
-			if map_view != null and session.get_context() != null:
-				map_view.refresh_fog(session.get_context().map_state, fid)
-		)
+		session.fast_ai_changed.connect(func(v: bool) -> void: if top_bar != null: top_bar.set_fast_ai_state(v))
+		session.fog_updated.connect(func(fid: int) -> void: if map_view != null and session.get_context() != null: map_view.refresh_fog(session.get_context().map_state, fid))
 		session.camera_lock_changed.connect(func(_locked: bool) -> void: _sync_ui_input_lock())
 		session.battle_ended.connect(_on_battle_ended)
 
 	if fsm != null:
 		fsm.selection_changed.connect(func(uid: int, _st: BattleInputFSM.State) -> void:
-			if terrain_info_card != null and uid >= 0:
-				terrain_info_card.hide_card()
+			if terrain_info_card != null and uid >= 0: terrain_info_card.hide_card()
+			if unit_quick_card != null and uid < 0: unit_quick_card.hide_card()
 			_refresh_hud()
 		)
 		fsm.highlights_changed.connect(_on_highlights_changed)
@@ -85,38 +80,22 @@ func _wire_signals() -> void:
 		fsm.modal_cancel_requested.connect(_on_modal_cancel_requested)
 
 	if terrain_info_card != null:
-		terrain_info_card.detail_requested.connect(func() -> void:
-			if unit_inspector != null:
-				unit_inspector.open_inspector()
-		)
+		terrain_info_card.detail_requested.connect(func() -> void: if unit_inspector != null: unit_inspector.open_inspector())
 		terrain_info_card.dismissed.connect(func() -> void:
 			if fsm != null and fsm.current_state == BattleInputFSM.State.IDLE and map_view != null:
 				map_view.set_highlights([], [], [], Vector2i(-999, -999))
 		)
-
+	if unit_quick_card != null:
+		unit_quick_card.detail_requested.connect(func() -> void: if unit_inspector != null: unit_inspector.open_inspector())
 	if camera != null:
-		camera.right_click_cancelled.connect(func() -> void:
-			if fsm != null:
-				fsm.handle_cancel()
-		)
-		camera.strategic_zoom_changed.connect(func(is_strat: bool) -> void:
-			if unit_layer != null:
-				unit_layer.set_strategic_zoom(is_strat)
-		)
-		camera.lod_changed.connect(func(_tier: StringName, z: float) -> void:
-			if map_view != null:
-				map_view.update_lod(z)
-		)
-
+		camera.right_click_cancelled.connect(func() -> void: if fsm != null: fsm.handle_cancel())
+		camera.strategic_zoom_changed.connect(func(is_strat: bool) -> void: if unit_layer != null: unit_layer.set_strategic_zoom(is_strat))
+		camera.lod_changed.connect(func(_tier: StringName, z: float) -> void: if map_view != null: map_view.update_lod(z))
 	if top_bar != null:
 		top_bar.pause_pressed.connect(_on_pause_requested)
 		top_bar.fast_ai_toggled.connect(func(v: bool) -> void: session.set_fast_ai(v))
-
 	if command_dock != null:
-		command_dock.inspect_pressed.connect(func() -> void:
-			if unit_inspector != null:
-				unit_inspector.open_inspector()
-		)
+		command_dock.inspect_pressed.connect(func() -> void: if unit_inspector != null: unit_inspector.open_inspector())
 		command_dock.city_pressed.connect(_on_command_dock_city_pressed)
 		command_dock.reinforce_pressed.connect(_on_command_dock_reinforce_pressed)
 		command_dock.plunder_pressed.connect(_on_command_dock_plunder_pressed)
@@ -145,8 +124,7 @@ func _wire_signals() -> void:
 
 	if modals != null:
 		modals.modal_state_changed.connect(func(is_open: bool) -> void:
-			if is_open and terrain_info_card != null:
-				terrain_info_card.hide_card()
+			if is_open: _hide_floating_cards()
 			_sync_ui_input_lock()
 		)
 		modals.save_requested.connect(func() -> void:
@@ -215,20 +193,34 @@ func _sync_ui_input_lock() -> void:
 
 
 func _on_modal_cancel_requested() -> void:
-	if tactic_modal != null and tactic_modal.visible:
-		tactic_modal.close_modal()
-	elif recruit_modal != null and recruit_modal.visible:
-		recruit_modal.close_modal()
-	elif unit_inspector != null and unit_inspector.visible:
-		unit_inspector.close_inspector()
-	elif terrain_info_card != null and terrain_info_card.visible:
-		terrain_info_card.hide_card()
-		if map_view != null and fsm != null and fsm.current_state == BattleInputFSM.State.IDLE:
-			map_view.set_highlights([], [], [], Vector2i(-999, -999))
-	elif modals != null and modals.active_modal == BattleModalsLayer.ActiveModal.PAUSE:
+	if _try_close_top_overlay():
+		return
+	if modals != null and modals.active_modal == BattleModalsLayer.ActiveModal.PAUSE:
 		modals.close_all()
 	elif modals != null and modals.active_modal == BattleModalsLayer.ActiveModal.NONE:
 		_on_pause_requested()
+
+
+func _try_close_top_overlay() -> bool:
+	if tactic_modal != null and tactic_modal.visible:
+		tactic_modal.close_modal(); return true
+	if recruit_modal != null and recruit_modal.visible:
+		recruit_modal.close_modal(); return true
+	if unit_inspector != null and unit_inspector.visible:
+		unit_inspector.close_inspector(); return true
+	if unit_quick_card != null and unit_quick_card.visible:
+		unit_quick_card.hide_card(); return true
+	if terrain_info_card != null and terrain_info_card.visible:
+		terrain_info_card.hide_card()
+		if map_view != null and fsm != null and fsm.current_state == BattleInputFSM.State.IDLE:
+			map_view.set_highlights([], [], [], Vector2i(-999, -999))
+		return true
+	return false
+
+
+func _hide_floating_cards() -> void:
+	if terrain_info_card != null: terrain_info_card.hide_card()
+	if unit_quick_card != null: unit_quick_card.hide_card()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -260,8 +252,7 @@ func _on_battle_started(stage_def: StageDef, ctx: BattleContext) -> void:
 	_refresh_hud()
 	if unit_inspector != null:
 		unit_inspector.clear_inspection()
-	if terrain_info_card != null:
-		terrain_info_card.hide_card()
+	_hide_floating_cards()
 	if tutorial_guide != null:
 		tutorial_guide.bind_battle(session, fsm, map_view, camera, command_dock, unit_inspector, tactic_modal, tutorial_beacon, modals, recruit_modal)
 	if show_briefing_on_start and modals != null and stage_def != null:
@@ -292,10 +283,16 @@ func _on_hex_inspected(info: Dictionary) -> void:
 			enriched["landform_name"] = str(summary.get("terrain_name", ""))
 	if unit_inspector != null:
 		unit_inspector.set_inspected_data(enriched, session.get_context())
+	var insp_u: BattleUnit = enriched.get("unit", null) as BattleUnit
+	if unit_quick_card != null:
+		if bool(enriched.get("valid", false)) and insp_u != null and insp_u.is_alive() and not _is_any_ui_modal_open():
+			unit_quick_card.show_unit(insp_u, session.get_context())
+		else:
+			unit_quick_card.hide_card()
 	if terrain_info_card != null:
 		var fac: Variant = enriched.get("facility", null)
 		var is_city_fac: bool = fac is BattleMapState.FacilityInstance and ((fac as BattleMapState.FacilityInstance).facility_type == &"City" or (fac as BattleMapState.FacilityInstance).facility_type == &"Capital")
-		if fsm != null and fsm.current_state == BattleInputFSM.State.IDLE and bool(enriched.get("valid", false)) and not _is_any_ui_modal_open() and not is_city_fac:
+		if fsm != null and fsm.current_state == BattleInputFSM.State.IDLE and bool(enriched.get("valid", false)) and insp_u == null and not _is_any_ui_modal_open() and not is_city_fac:
 			terrain_info_card.show_hex_info(enriched, session.get_context())
 		else:
 			terrain_info_card.hide_card()
@@ -305,16 +302,14 @@ func _on_hex_inspected(info: Dictionary) -> void:
 
 
 func _on_pause_requested() -> void:
-	if terrain_info_card != null:
-		terrain_info_card.hide_card()
+	_hide_floating_cards()
 	if modals != null:
 		modals.show_pause()
 
 
 func _on_battle_ended(winner_fid: int, reason: String, stars: int) -> void:
 	_refresh_hud()
-	if terrain_info_card != null:
-		terrain_info_card.hide_card()
+	_hide_floating_cards()
 	if recruit_modal != null:
 		recruit_modal.close_modal()
 	if tactic_modal != null:
@@ -341,8 +336,7 @@ func _find_next_tutorial_stage_id(ctx: BattleContext) -> int:
 
 
 func _on_facility_recruit_requested(hex: Vector2i) -> void:
-	if terrain_info_card != null:
-		terrain_info_card.hide_card()
+	_hide_floating_cards()
 	if recruit_modal != null and session != null and session.get_context() != null:
 		recruit_modal.open_for_facility(session.get_context(), session, hex)
 
@@ -380,7 +374,6 @@ func _on_command_dock_plunder_pressed() -> void:
 
 
 func _on_command_dock_tactic_pressed() -> void:
-	if terrain_info_card != null:
-		terrain_info_card.hide_card()
+	_hide_floating_cards()
 	if tactic_modal != null and session != null and session.get_context() != null:
 		tactic_modal.open_for_context(session.get_context(), session)

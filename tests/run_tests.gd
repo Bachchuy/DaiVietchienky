@@ -24,16 +24,18 @@ const SUITE_ALIASES: Dictionary = {
 	"smoke": ["smoke"],
 	"camera": ["battle_ui_and_fx"],
 	"juice": ["battle_ui_and_fx"],
-	"map_view": ["battle_ui_and_fx"],
+	"map_view": ["battle_ui_and_fx", "battle_map_view"],
 	"unit_view": ["battle_ui_and_fx"],
 	"slice01": ["ai", "scenario", "smoke"],
 	"tran_campaign": ["battle_ui_and_fx", "smoke"],
+	"ui_design": ["ui_design_system"],
 	"release_export": ["release_export", "asset_ip"],
 }
 
 var _suites_filter: Array[String] = []
 var _include_stress: bool = false
 var _include_assets: bool = false
+var _sim_only: bool = false
 
 
 func _initialize() -> void:
@@ -48,6 +50,8 @@ func _parse_args() -> void:
 			_include_stress = true
 		elif raw_arg == "--assets":
 			_include_assets = true
+		elif raw_arg == "--sim":
+			_sim_only = true
 		elif raw_arg.begins_with("--suite="):
 			var list_str: String = raw_arg.substr("--suite=".length()).strip_edges()
 			for token: String in list_str.split(",", false):
@@ -83,6 +87,10 @@ func _should_include_file(filename: String) -> bool:
 			return false
 		if is_asset_heavy and not _include_assets:
 			return false
+		if _sim_only:
+			var is_ui_heavy: bool = lower.contains("battle_ui") or lower.contains("battle_map_view") or lower.contains("smoke") or lower.contains("court") or lower.contains("tutorial") or lower.contains("ui_design")
+			if is_ui_heavy:
+				return false
 		return true
 	var stem: String = lower.trim_suffix(".gd")
 	for token: String in _suites_filter:

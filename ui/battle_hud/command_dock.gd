@@ -1,6 +1,6 @@
 class_name CommandDock
 extends Control
-## Map-first Bottom Floating Buttons: bottom-left Briefing, bottom-center Medallions ([!], Skill, Undo, Wait, Next), bottom-right End Turn.
+## Map-first Bottom Floating Dock: Briefing bottom-left, Context tray bottom-center, Royal End Turn Seal bottom-right.
 
 signal inspect_pressed()
 signal city_pressed()
@@ -15,79 +15,43 @@ signal next_unit_pressed()
 signal end_turn_pressed()
 
 @onready var briefing_button: Button = $BriefingButton
-@onready var city_button: Button = $CenterRow/CityButton
-@onready var reinforce_button: Button = $CenterRow/ReinforceButton
-@onready var plunder_button: Button = $CenterRow/PlunderButton
-@onready var tactic_button: Button = $CenterRow/TacticButton
-@onready var inspect_button: Button = $CenterRow/InspectButton
-@onready var skill_button: Button = $CenterRow/SkillButton
-@onready var undo_button: Button = $CenterRow/UndoButton
-@onready var wait_button: Button = $CenterRow/WaitButton
-@onready var next_button: Button = $CenterRow/NextUnitButton
+@onready var city_button: Button = $CenterTray/CenterRow/CityButton
+@onready var reinforce_button: Button = $CenterTray/CenterRow/ReinforceButton
+@onready var plunder_button: Button = $CenterTray/CenterRow/PlunderButton
+@onready var tactic_button: Button = $CenterTray/CenterRow/TacticButton
+@onready var inspect_button: Button = $CenterTray/CenterRow/InspectButton
+@onready var skill_button: Button = $CenterTray/CenterRow/SkillButton
+@onready var undo_button: Button = $CenterTray/CenterRow/UndoButton
+@onready var wait_button: Button = $CenterTray/CenterRow/WaitButton
+@onready var next_button: Button = $CenterTray/CenterRow/NextUnitButton
 @onready var end_turn_button: Button = $EndTurnButton
 
 
 func _ready() -> void:
-	if briefing_button != null:
-		briefing_button.pressed.connect(func() -> void:
-			AudioService.play_ui_click()
-			briefing_pressed.emit()
-		)
-	if inspect_button != null:
-		inspect_button.disabled = true
-		inspect_button.pressed.connect(func() -> void:
-			AudioService.play_ui_click()
-			inspect_pressed.emit()
-		)
-	if city_button != null:
-		city_button.visible = false
-		city_button.pressed.connect(func() -> void:
-			AudioService.play_ui_click()
-			city_pressed.emit()
-		)
-	if reinforce_button != null:
-		reinforce_button.visible = false
-		reinforce_button.pressed.connect(func() -> void:
-			AudioService.play_ui_click()
-			reinforce_pressed.emit()
-		)
-	if plunder_button != null:
-		plunder_button.visible = false
-		plunder_button.pressed.connect(func() -> void:
-			AudioService.play_ui_click()
-			plunder_pressed.emit()
-		)
-	if tactic_button != null:
-		tactic_button.visible = false
-		tactic_button.pressed.connect(func() -> void:
-			AudioService.play_ui_click()
-			tactic_pressed.emit()
-		)
-	if skill_button != null:
-		skill_button.pressed.connect(func() -> void:
-			AudioService.play_ui_click()
-			skill_pressed.emit()
-		)
-	if undo_button != null:
-		undo_button.pressed.connect(func() -> void:
-			AudioService.play_ui_click()
-			undo_pressed.emit()
-		)
-	if wait_button != null:
-		wait_button.pressed.connect(func() -> void:
-			AudioService.play_ui_click()
-			wait_pressed.emit()
-		)
-	if next_button != null:
-		next_button.pressed.connect(func() -> void:
-			AudioService.play_ui_click()
-			next_unit_pressed.emit()
-		)
-	if end_turn_button != null:
-		end_turn_button.pressed.connect(func() -> void:
-			AudioService.play_ui_click()
-			end_turn_pressed.emit()
-		)
+	_bind_btn(briefing_button, &"scroll", 24, func() -> void: briefing_pressed.emit())
+	_bind_btn(inspect_button, &"info", 18, func() -> void: inspect_pressed.emit(), true)
+	_bind_btn(city_button, &"city", 18, func() -> void: city_pressed.emit(), false, false)
+	_bind_btn(reinforce_button, &"reinforce", 18, func() -> void: reinforce_pressed.emit(), false, false)
+	_bind_btn(plunder_button, &"plunder", 18, func() -> void: plunder_pressed.emit(), false, false)
+	_bind_btn(tactic_button, &"tactic", 18, func() -> void: tactic_pressed.emit(), false, false)
+	_bind_btn(skill_button, &"skill", 18, func() -> void: skill_pressed.emit())
+	_bind_btn(undo_button, &"undo", 18, func() -> void: undo_pressed.emit())
+	_bind_btn(wait_button, &"wait", 18, func() -> void: wait_pressed.emit())
+	_bind_btn(next_button, &"next_unit", 18, func() -> void: next_unit_pressed.emit())
+	_bind_btn(end_turn_button, &"end_turn", 22, func() -> void: end_turn_pressed.emit())
+
+
+func _bind_btn(btn: Button, icon_key: StringName, icon_w: int, cb: Callable, start_disabled: bool = false, start_visible: bool = true) -> void:
+	if btn == null:
+		return
+	UiIcons.set_button_icon(btn, icon_key, icon_w)
+	UiMotion.bind_button_feedback(btn)
+	btn.disabled = start_disabled
+	btn.visible = start_visible
+	btn.pressed.connect(func() -> void:
+		AudioService.play_ui_click()
+		cb.call()
+	)
 
 
 func set_can_inspect(can_inspect: bool) -> void:
@@ -115,7 +79,7 @@ func sync_state(session: BattleSession, fsm: BattleInputFSM, has_inspected_targe
 		if show_rep:
 			var can_rep: bool = bool(BattleEconomy.can_replenish(ctx, session.get_player_faction_id(), sel_u).get("ok", false))
 			var rc: Dictionary = BattleEconomy.calc_replenish_cost(sel_u)
-			reinforce_button.text = "+1 ĐỘI\n(%d🪙)" % int(rc["coin"])
+			reinforce_button.text = "+1 ĐỘI (%d)" % int(rc["coin"])
 			reinforce_button.disabled = not can_rep
 	if plunder_button != null:
 		var rob_hex: Vector2i = BattleTechAndTactics.find_first_robbable_hex(ctx, session.get_player_faction_id(), sel_u) if (can_act and sel_u != null) else Vector2i(-999, -999)

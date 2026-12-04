@@ -1,7 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://ui/battle_hud/top_bar.gd" id="1_top"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets_clean/emblems/dai_viet_emblem.png" id="3_emblem"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_hourglass.tres" id="4_hg"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_coin.tres" id="5_coin"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_food.tres" id="6_food"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_tech.tres" id="7_tech"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_mana.tres" id="8_mana"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_sword.tres" id="9_sword"]
 
 [node name="TopBar" type="Control"]
 layout_mode = 3
@@ -13,66 +20,183 @@ mouse_filter = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_top")
 
-[node name="LeftRow" type="HBoxContainer" parent="."]
+[node name="LeftBar" type="PanelContainer" parent="."]
 layout_mode = 1
 offset_left = 12.0
 offset_top = 10.0
-offset_right = 880.0
-offset_bottom = 50.0
+offset_right = 920.0
+offset_bottom = 52.0
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_type_variation = &"PanelHudDark"
 
-[node name="FactionPill" type="PanelContainer" parent="LeftRow"]
+[node name="LeftRow" type="HBoxContainer" parent="LeftBar"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 12
 
-[node name="FactionLabel" type="Label" parent="LeftRow/FactionPill"]
+[node name="FactionGroup" type="HBoxContainer" parent="LeftBar/LeftRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.86, 0.44, 1)
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="EmblemRect" type="TextureRect" parent="LeftBar/LeftRow/FactionGroup"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("3_emblem")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FactionLabel" type="Label" parent="LeftBar/LeftRow/FactionGroup"]
+layout_mode = 2
+theme_type_variation = &"LabelStat"
+theme_override_colors/font_color = Color(0.98, 0.86, 0.45, 1)
 text = "Đại Việt"
 
-[node name="RoundPill" type="PanelContainer" parent="LeftRow"]
+[node name="Sep1" type="ColorRect" parent="LeftBar/LeftRow"]
+custom_minimum_size = Vector2(1, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.79, 0.64, 0.29, 0.45)
+
+[node name="RoundGroup" type="HBoxContainer" parent="LeftBar/LeftRow"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 5
 
-[node name="RoundLabel" type="Label" parent="LeftRow/RoundPill"]
+[node name="RoundIcon" type="TextureRect" parent="LeftBar/LeftRow/RoundGroup"]
+custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
-text = "⌛ 01/10"
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_hg")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="EconomyBox" type="HBoxContainer" parent="LeftRow"]
+[node name="RoundLabel" type="Label" parent="LeftBar/LeftRow/RoundGroup"]
+layout_mode = 2
+theme_type_variation = &"LabelStat"
+text = "01/10"
+
+[node name="EconomyBox" type="HBoxContainer" parent="LeftBar/LeftRow"]
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="CoinLabel" type="Label" parent="LeftRow/EconomyBox"]
+[node name="SepEco" type="ColorRect" parent="LeftBar/LeftRow/EconomyBox"]
+custom_minimum_size = Vector2(1, 18)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.36, 1)
-text = "🪙 0"
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.79, 0.64, 0.29, 0.45)
 
-[node name="FoodLabel" type="Label" parent="LeftRow/EconomyBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.96, 0.56, 1)
-text = "🌾 0"
-
-[node name="TechLabel" type="Label" parent="LeftRow/EconomyBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.88, 1, 1)
-text = "⚙ 0"
-
-[node name="ManaLabel" type="Label" parent="LeftRow/EconomyBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.84, 0.72, 1, 1)
-text = "✨ 0"
-
-[node name="ObjectivePill" type="PanelContainer" parent="LeftRow"]
+[node name="CoinBox" type="HBoxContainer" parent="LeftBar/LeftRow/EconomyBox"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 4
 
-[node name="ObjectiveLabel" type="Label" parent="LeftRow/ObjectivePill"]
+[node name="CoinIcon" type="TextureRect" parent="LeftBar/LeftRow/EconomyBox/CoinBox"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CoinLabel" type="Label" parent="LeftBar/LeftRow/EconomyBox/CoinBox"]
+layout_mode = 2
+theme_type_variation = &"LabelStat"
+theme_override_colors/font_color = Color(1, 0.88, 0.36, 1)
+text = "0"
+
+[node name="FoodBox" type="HBoxContainer" parent="LeftBar/LeftRow/EconomyBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="FoodIcon" type="TextureRect" parent="LeftBar/LeftRow/EconomyBox/FoodBox"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_food")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FoodLabel" type="Label" parent="LeftBar/LeftRow/EconomyBox/FoodBox"]
+layout_mode = 2
+theme_type_variation = &"LabelStat"
+theme_override_colors/font_color = Color(0.78, 0.96, 0.56, 1)
+text = "0"
+
+[node name="TechBox" type="HBoxContainer" parent="LeftBar/LeftRow/EconomyBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="TechIcon" type="TextureRect" parent="LeftBar/LeftRow/EconomyBox/TechBox"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_tech")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TechLabel" type="Label" parent="LeftBar/LeftRow/EconomyBox/TechBox"]
+layout_mode = 2
+theme_type_variation = &"LabelStat"
+theme_override_colors/font_color = Color(0.68, 0.88, 1, 1)
+text = "0"
+
+[node name="ManaBox" type="HBoxContainer" parent="LeftBar/LeftRow/EconomyBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="ManaIcon" type="TextureRect" parent="LeftBar/LeftRow/EconomyBox/ManaBox"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_mana")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ManaLabel" type="Label" parent="LeftBar/LeftRow/EconomyBox/ManaBox"]
+layout_mode = 2
+theme_type_variation = &"LabelStat"
+theme_override_colors/font_color = Color(0.84, 0.72, 1, 1)
+text = "0"
+
+[node name="Sep2" type="ColorRect" parent="LeftBar/LeftRow"]
+custom_minimum_size = Vector2(1, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.79, 0.64, 0.29, 0.45)
+
+[node name="ObjectiveGroup" type="HBoxContainer" parent="LeftBar/LeftRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="ObjectiveIcon" type="TextureRect" parent="LeftBar/LeftRow/ObjectiveGroup"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_sword")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ObjectiveLabel" type="Label" parent="LeftBar/LeftRow/ObjectiveGroup"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "⚔ Bình Lệ Nguyên 1258"
+text = "Bình Lệ Nguyên 1258"
 
 [node name="RightStack" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -87,17 +211,17 @@ grow_horizontal = 0
 theme_override_constants/separation = 10
 
 [node name="PauseButton" type="Button" parent="RightStack"]
-custom_minimum_size = Vector2(62, 58)
+custom_minimum_size = Vector2(62, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"ButtonIconSquare"
 tooltip_text = "Tạm dừng"
-text = "⏸"
+text = ""
 
 [node name="FastAiButton" type="Button" parent="RightStack"]
-custom_minimum_size = Vector2(62, 58)
+custom_minimum_size = Vector2(62, 56)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
+theme_type_variation = &"ButtonSecondary"
+theme_override_font_sizes/font_size = 11
 toggle_mode = true
 tooltip_text = "Bật/tắt AI chạy nhanh"
-text = "⚡
-TẮT"
+text = "TẮT"

@@ -1,0 +1,95 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://ui/battle_hud/tactic_modal.gd" id="1_tac"]
+[ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_mana.tres" id="3_mana"]
+
+[node name="TacticModal" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_tac")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.03, 0.68)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(620, 380)
+custom_maximum_size = Vector2(760, 560)
+layout_mode = 2
+theme_type_variation = &"PanelModal"
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderBar" type="PanelContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"HeaderRibbon"
+
+[node name="HBox" type="HBoxContainer" parent="Center/Panel/VBox/HeaderBar"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TitleLabel" type="Label" parent="Center/Panel/VBox/HeaderBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LabelHeading"
+theme_override_font_sizes/font_size = 20
+text = "MƯU LƯỢC QUÂN SƯ"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Center/Panel/VBox/HeaderBar/HBox"]
+custom_minimum_size = Vector2(40, 36)
+layout_mode = 2
+theme_type_variation = &"ButtonIconSquare"
+tooltip_text = "Đóng (Esc)"
+text = ""
+
+[node name="ManaRow" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ManaIcon" type="TextureRect" parent="Center/Panel/VBox/ManaRow"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_mana")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ManaLabel" type="Label" parent="Center/Panel/VBox/ManaRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.72, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "Khí lực hiện có: 0"
+
+[node name="ListScroll" type="ScrollContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ListBox" type="VBoxContainer" parent="Center/Panel/VBox/ListScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8

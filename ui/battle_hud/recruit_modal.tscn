@@ -1,11 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/battle_hud/recruit_modal.gd" id="1_rec"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/panel_modal.tres" id="3_pmodal"]
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_action.tres" id="4_btna"]
-[ext_resource type="Script" path="res://ui/battle_hud/city_construction_view.gd" id="5_city"]
-[ext_resource type="Script" path="res://ui/battle_hud/city_market_tech_view.gd" id="6_mtech"]
+[ext_resource type="Script" path="res://ui/battle_hud/city_construction_view.gd" id="3_city"]
+[ext_resource type="Script" path="res://ui/battle_hud/city_market_tech_view.gd" id="4_mtech"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_sword.tres" id="5_sword"]
 
 [node name="RecruitModal" type="Control"]
 visible = false
@@ -25,7 +24,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.04, 0.04, 0.06, 0.62)
+color = Color(0.05, 0.04, 0.03, 0.68)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -37,7 +36,7 @@ grow_vertical = 2
 
 [node name="OuterRow" type="HBoxContainer" parent="Center"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="PrevDistrictButton" type="Button" parent="Center/OuterRow"]
@@ -45,56 +44,55 @@ visible = false
 custom_minimum_size = Vector2(46, 86)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(1, 0.88, 0.32, 1)
-theme_override_font_sizes/font_size = 28
-text = "◀"
+theme_type_variation = &"ButtonSecondary"
+tooltip_text = "Phân khu trước"
+text = ""
 
 [node name="Panel" type="PanelContainer" parent="Center/OuterRow"]
-custom_minimum_size = Vector2(780, 500)
+custom_minimum_size = Vector2(800, 520)
+custom_maximum_size = Vector2(960, 630)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("3_pmodal")
+theme_type_variation = &"PanelModal"
 
 [node name="VBox" type="VBoxContainer" parent="Center/OuterRow/Panel"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="HeaderBar" type="ColorRect" parent="Center/OuterRow/Panel/VBox"]
-custom_minimum_size = Vector2(0, 44)
+[node name="HeaderBar" type="PanelContainer" parent="Center/OuterRow/Panel/VBox"]
 layout_mode = 2
-color = Color(0.55, 0.09, 0.09, 1)
+theme_type_variation = &"HeaderRibbon"
 
 [node name="HBox" type="HBoxContainer" parent="Center/OuterRow/Panel/VBox/HeaderBar"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="CloseButton" type="Button" parent="Center/OuterRow/Panel/VBox/HeaderBar/HBox"]
-custom_minimum_size = Vector2(54, 40)
+custom_minimum_size = Vector2(42, 36)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.86, 0.35, 1)
-theme_override_font_sizes/font_size = 20
-text = "✕"
+theme_type_variation = &"ButtonIconSquare"
+tooltip_text = "Đóng (Esc)"
+text = ""
 
 [node name="TitleLabel" type="Label" parent="Center/OuterRow/Panel/VBox/HeaderBar/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(1, 0.9, 0.55, 1)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"LabelHeading"
+theme_override_font_sizes/font_size = 19
 text = "CHIÊU MỘ BINH SĨ"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="Spacer" type="Control" parent="Center/OuterRow/Panel/VBox/HeaderBar/HBox"]
+custom_minimum_size = Vector2(42, 0)
+layout_mode = 2
+
 [node name="Margin" type="MarginContainer" parent="Center/OuterRow/Panel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 16
+theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
 
 [node name="InnerVBox" type="VBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin"]
 layout_mode = 2
@@ -106,41 +104,46 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="RecruitTabButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
-custom_minimum_size = Vector2(126, 36)
+custom_minimum_size = Vector2(118, 38)
 layout_mode = 2
-text = "⚔ TUYỂN"
+theme_type_variation = &"ButtonTab"
+text = "TUYỂN QUÂN"
 
 [node name="BuildTabButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
-custom_minimum_size = Vector2(126, 36)
+custom_minimum_size = Vector2(118, 38)
 layout_mode = 2
-text = "🏛 XÂY"
+theme_type_variation = &"ButtonTab"
+text = "XÂY DỰNG"
 
 [node name="MarketTechTabButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
-custom_minimum_size = Vector2(138, 36)
+custom_minimum_size = Vector2(126, 38)
 layout_mode = 2
-text = "⚙ KHÍ GIỚI"
+theme_type_variation = &"ButtonTab"
+text = "KHÍ GIỚI"
 
 [node name="SummaryLabel" type="Label" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.95, 0.89, 0.72, 1)
-theme_override_font_sizes/font_size = 12
-text = "+15🪙 +5🌾/lượt"
+theme_override_font_sizes/font_size = 13
+text = "+15 Vàng  +5 Lương/lượt"
 horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="RepairFacilityButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
 visible = false
-custom_minimum_size = Vector2(118, 36)
+custom_minimum_size = Vector2(122, 38)
 layout_mode = 2
+theme_type_variation = &"ButtonSecondary"
 theme_override_font_sizes/font_size = 12
-text = "🔧 GIA CỐ"
+text = "GIA CỐ"
 
 [node name="UpgradeCityButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/ModeRow"]
-custom_minimum_size = Vector2(150, 36)
+custom_minimum_size = Vector2(154, 38)
 layout_mode = 2
+theme_type_variation = &"ButtonPrimary"
 theme_override_font_sizes/font_size = 12
-text = "NÂNG THÀNH (100🪙)"
+text = "NÂNG THÀNH (100)"
 
 [node name="RecruitView" type="VBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox"]
 layout_mode = 2
@@ -153,17 +156,31 @@ layout_mode = 2
 [node name="BranchBanner" type="PanelContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/BranchBannerRow"]
 custom_minimum_size = Vector2(320, 34)
 layout_mode = 2
+theme_type_variation = &"PanelPill"
 
-[node name="BranchLabel" type="Label" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/BranchBannerRow/BranchBanner"]
+[node name="HBox" type="HBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/BranchBannerRow/BranchBanner"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="BranchIcon" type="TextureRect" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/BranchBannerRow/BranchBanner/HBox"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_sword")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BranchLabel" type="Label" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/BranchBannerRow/BranchBanner/HBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.90, 0.74, 1)
 theme_override_font_sizes/font_size = 16
-text = "⚔ Binh Chủng Đại Việt"
+text = "Binh Chủng Đại Việt"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CardScroll" type="ScrollContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView"]
-custom_minimum_size = Vector2(730, 245)
+custom_minimum_size = Vector2(740, 245)
 layout_mode = 2
 size_flags_vertical = 3
 vertical_scroll_mode = 0
@@ -178,13 +195,14 @@ alignment = 1
 [node name="DetailBar" type="PanelContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView"]
 custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
+theme_type_variation = &"PanelCardDark"
 
 [node name="Margin" type="MarginContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar"]
 layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
 
 [node name="HBox" type="HBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar/Margin"]
 layout_mode = 2
@@ -194,53 +212,53 @@ theme_override_constants/separation = 16
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.90, 0.56, 1)
-theme_override_font_sizes/font_size = 16
-text = "❤ HP: 160/160"
+theme_override_font_sizes/font_size = 15
+text = "HP: 160/160"
 vertical_alignment = 1
 
 [node name="StatsLabel" type="Label" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar/Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.95, 0.92, 0.84, 1)
-theme_override_font_sizes/font_size = 15
-text = "⚔ 30–40    🛡 12
-🥾 6        👁 2"
+theme_override_font_sizes/font_size = 14
+text = "Công 30–40 | Thủ 12
+Đi 6 | Nhìn 2"
 vertical_alignment = 1
 
 [node name="CostLabel" type="Label" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar/Margin/HBox"]
-custom_minimum_size = Vector2(120, 0)
+custom_minimum_size = Vector2(130, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.88, 0.36, 1)
-theme_override_font_sizes/font_size = 16
-text = "🪙 120
-🌾 60"
+theme_override_font_sizes/font_size = 15
+text = "Vàng: 120
+Lương: 60"
 horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="RecruitConfirmButton" type="Button" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox/RecruitView/DetailBar/Margin/HBox"]
-custom_minimum_size = Vector2(154, 52)
+custom_minimum_size = Vector2(158, 50)
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = ExtResource("4_btna")
+theme_type_variation = &"ButtonPrimary"
+theme_override_font_sizes/font_size = 17
 text = "Chiêu mộ"
 
 [node name="CityConstructionView" type="VBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox"]
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
-script = ExtResource("5_city")
+script = ExtResource("3_city")
 
 [node name="CityMarketTechView" type="VBoxContainer" parent="Center/OuterRow/Panel/VBox/Margin/InnerVBox"]
 visible = false
 layout_mode = 2
 size_flags_vertical = 3
-script = ExtResource("6_mtech")
+script = ExtResource("4_mtech")
 
 [node name="NextDistrictButton" type="Button" parent="Center/OuterRow"]
 visible = false
 custom_minimum_size = Vector2(46, 86)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(1, 0.88, 0.32, 1)
-theme_override_font_sizes/font_size = 28
-text = "▶"
+theme_type_variation = &"ButtonSecondary"
+tooltip_text = "Phân khu sau"
+text = ""

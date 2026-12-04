@@ -17,7 +17,7 @@ const REGISTRY_PATH := "res://data/registry.tres"
 @onready var stage_title_label: Label = $HudLayer/TopBanner/HBox/StageTitleLabel
 @onready var year_label: Label = $HudLayer/YearLabel
 @onready var portrait_rect: TextureRect = $HudLayer/BottomBar/PortraitHero
-@onready var speaker_label: Label = $HudLayer/BottomBar/DialogueBox/Margin/VBox/SpeakerLabel
+@onready var speaker_label: Label = $HudLayer/BottomBar/DialogueBox/Margin/VBox/SpeakerRibbon/SpeakerLabel
 @onready var narrative_label: Label = $HudLayer/BottomBar/DialogueBox/Margin/VBox/Scroll/NarrativeLabel
 @onready var objective_label: Label = $HudLayer/RewardBox/VBox/ObjectiveLabel
 @onready var deploy_button: Button = $HudLayer/RewardBox/VBox/DeployButton
@@ -31,8 +31,12 @@ func _ready() -> void:
 	if SceneRouter != null and SceneRouter.pending_stage_id > 0:
 		stage_id = SceneRouter.pending_stage_id
 	if back_button != null:
+		UiIcons.set_button_icon(back_button, &"back", 16)
+		UiMotion.bind_button_feedback(back_button)
 		back_button.pressed.connect(_on_back_pressed)
 	if deploy_button != null:
+		UiIcons.set_button_icon(deploy_button, &"sword", 20)
+		UiMotion.bind_button_feedback(deploy_button)
 		deploy_button.pressed.connect(_on_deploy_pressed)
 		_wire_shortcuts()
 	if auto_load_stage:

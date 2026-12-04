@@ -1,6 +1,6 @@
 class_name DialogueBox
 extends Control
-## EasyTech-styled bottom dialogue panel: frameless speaker bust + translucent speech banner; any key or tap anywhere advances.
+## EasyTech-styled bottom dialogue panel: frameless speaker bust + warm Do parchment banner; any key or tap advances.
 
 signal confirmed()
 signal cancelled()
@@ -9,9 +9,10 @@ const IGNORED_MODIFIER_KEYS: Array[int] = [
 	KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META, KEY_CAPSLOCK, KEY_NUMLOCK, KEY_SCROLLLOCK,
 ]
 
+@onready var panel: PanelContainer = $Panel
 @onready var panel_margin: MarginContainer = $Panel/Margin
 @onready var portrait_rect: TextureRect = $PortraitRect
-@onready var title_label: Label = $Panel/Margin/RightVBox/TitleLabel
+@onready var title_label: Label = $Panel/Margin/RightVBox/TitleRibbon/TitleLabel
 @onready var body_scroll: ScrollContainer = $Panel/Margin/RightVBox/BodyScroll
 @onready var body_label: Label = $Panel/Margin/RightVBox/BodyScroll/BodyLabel
 @onready var confirm_button: Button = $ConfirmButton
@@ -65,6 +66,7 @@ func open_dialogue(
 		body_scroll.scroll_vertical = 0
 	_opened_frame = Engine.get_process_frames()
 	visible = true
+	UiMotion.animate_modal_open(self, panel)
 
 
 func open_modal(

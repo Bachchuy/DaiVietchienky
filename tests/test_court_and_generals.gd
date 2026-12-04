@@ -219,8 +219,8 @@ func test_generals_screen_slots_detail_and_recruit_persistence() -> void:
 	assert_false(gens.recruit_modal.visible, "RecruitModal closes after recruiting")
 	assert_true(gens.detail_modal.visible, "Success confirmation opens DetailModal")
 	assert_eq(gens.count_value_label.text, "2 / 3")
-	assert_eq(gens.top_bar.gold_label.text, "🪙 600")
-	assert_eq(gens.top_bar.medals_label.text, "🏅 125")
+	assert_eq(gens.top_bar.gold_label.text, "600")
+	assert_eq(gens.top_bar.medals_label.text, "125")
 
 	# Re-instantiate GeneralsScreen to confirm persistence in player_profile.json
 	var gens2: GeneralsScreen = (ResourceLoader.load("res://ui/court/generals_screen.tscn") as PackedScene).instantiate() as GeneralsScreen
