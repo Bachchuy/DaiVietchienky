@@ -223,7 +223,7 @@ script = ExtResource("2_dlg")
 dialogue_id = &"talk_10103_tap_kich"
 speaker_general_id = 1009
 speaker_name = "Lê Phụ Trần"
-text = "Hỏa công tập kích Đông Bộ Đầu thành công! Địch hoảng loạn bỏ trại, toàn quân thừa thắng xông lên!"
+text = "Đánh úp Đông Bộ Đầu trong đêm thành công! Giặc rối loạn bỏ trại, toàn quân thừa thắng xông lên!"
 
 [sub_resource type="Resource" id="Resource_evt1"]
 script = ExtResource("8_evt")

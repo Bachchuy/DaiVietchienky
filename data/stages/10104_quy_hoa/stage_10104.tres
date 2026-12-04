@@ -188,7 +188,7 @@ script = ExtResource("2_dlg")
 dialogue_id = &"talk_10104_phuc_kich"
 speaker_general_id = 1009
 speaker_name = "Lê Phụ Trần"
-text = "Dân binh trại Quy Hóa đã đổ ra sườn núi chặn đường rút! Giặc Mông Cổ khiếp sợ gọi là 'Giặc Bụt'!"
+text = "Chủ trại Quy Hóa là Hà Bổng đã chiêu tập dân binh chặn đường rút! Giặc tan vỡ, rút chạy mà chẳng dám cướp phá — dân gọi chúng là 'giặc Bụt'!"
 
 [sub_resource type="Resource" id="Resource_evt1"]
 script = ExtResource("8_evt")

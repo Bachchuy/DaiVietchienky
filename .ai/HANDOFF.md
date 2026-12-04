@@ -1,10 +1,10 @@
 # HANDOFF — Đại Việt Chiến Kỳ
-- **Status:** READY_FOR_CODEX_REVIEW
-- **Branch:** `feature/p6-tran-campaign` (đã tách từ `develop`; giữ `TASKS.md` `[ ]` cho `P6-T1` vì còn Chương 2 & Chương 3)
-- **Completed (P6-T1 Đợt 1 — Chương 1 `tran_1258`):**
-  - Bổ sung điều kiện thắng `capture_facility` trong `sim/scenario/scenario_victory_evaluator.gd`.
-  - Tạo 3 màn Chương 1 (`stage_10102.tres` Phù Lỗ, `stage_10103.tres` Đông Bộ Đầu, `stage_10104.tres` Quy Hóa) và 3 mục Codex tương ứng (`phu_lo_1258.tres`, `dong_bo_dau_1258.tres`, `quy_hoa_1258.tres`), đăng ký vào `data/registry.tres`.
-  - Nâng cấp `CampaignScreen` (`ui/campaign/campaign_screen.gd`, `.tscn`) hiển thị đủ 4 pin Chương 1 chống chồng chéo kèm sao & tiến độ, bật nút `SỬ SÁCH` mở modal Codex.
-  - Bổ sung `tests/test_tran_campaign.gd` (4 test) + cập nhật `tests/test_data_resources.gd` & `tests/run_tests.gd`.
-- **Verification:** `.\godot.cmd --headless --script res://tests/run_tests.gd` → **87/87 passed (`19 suites`)**, `0` lỗi; mọi script sửa `<= 360` dòng.
-- **Next:** Tiếp tục P6-T1 với Chương 2 (`10201–10205`) hoặc hoàn thiện P5-T1 mỹ thuật trước Chương 3 Thủy chiến (`10301–10304`).
+- **Status:** READY_FOR_USER_F5
+- **Branch:** `feature/p6-tran-campaign` (đã tách từ `develop`; chưa merge theo yêu cầu dừng kiểm tra F5 sau Gói A)
+- **Completed (Gói A — Chốt Chương 1 `tran_1258`):**
+  - Sửa sử liệu thoại & Codex ở `stage_10103`, `stage_10104`, `phu_lo_1258`, `quy_hoa_1258`.
+  - Cài mở khóa tuần tự `CampaignProgression` (`sim/campaign/campaign_progression.gd`) + tách `CampaignStagePins` (`ui/campaign/campaign_stage_pins.gd`), hỗ trợ `--unlock-all` / `debug_unlock_all`.
+  - Đồng bộ 4 chân dung 512×512 (`tran_nhat_duat`, `tran_quang_khai`, `le_phu_tran`, `tran_quoc_tuan`) và reimport Godot.
+  - Thêm `test_campaign_stages_paths_connected`, `test_campaign_progression_sequential_unlock`, `test_stress_campaign_balance.gd` (`--suite=stress_campaign`).
+- **Verification:** `--assets` → **97/97 passed (`21 suites`)**; `--suite=stress_campaign` → **1/1 passed** (`12/12` trận AI-vs-AI kết thúc sạch trong `2–9` vòng); mọi script `<= 366` dòng.
+- **Next:** Người dùng `F5` kiểm tra Chương 1, mở khóa tuần tự & 4 chân dung mới → chốt xong mới sang **Gói B** (`feature/p6-hang-tuong`).

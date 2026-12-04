@@ -8,6 +8,6 @@ script = ExtResource("2_codex")
 entry_id = &"quy_hoa_1258"
 title = "Truy Kích Quy Hóa 1258"
 year_label = "1258"
-summary = "Trên đường rút chạy về Vân Nam, tàn quân Ngột Lương Hợp Thai bị dân binh trại Quy Hóa (Hà Bổng) tập kích liên tục đến mức phải chạy một mạch, được gọi là 'Giặc Bụt'."
+summary = "Trên đường rút chạy về Vân Nam, tàn quân Ngột Lương Hợp Thai bị chủ trại Quy Hóa là Hà Bổng cùng dân binh tập kích liên tục. Quân Nguyên vội vã tháo chạy không dám cướp phá nên người đương thời gọi là 'giặc Phật' ('giặc Bụt')."
 source_refs = PackedStringArray("[S12]")
 portrait = ExtResource("1_port")

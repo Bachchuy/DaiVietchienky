@@ -10,6 +10,8 @@ const MASTER_MAP_PATH := "res://data/maps/vietnam_master_map.res"
 const REGISTRY_PATH := "res://data/registry.tres"
 
 @export var auto_load_world_map: bool = true
+@export var debug_unlock_all: bool = false
+@export var profile_save_dir: String = ""
 
 @onready var map_view: BattleMapView = $MapLayer/BattleMap
 @onready var camera: BattleCameraController = $MapLayer/CampaignCamera
@@ -62,6 +64,16 @@ func _ready() -> void:
 			AudioService.play_ui_click()
 			select_chapter(&"tran_1258")
 		)
+	if chapter_02_button != null:
+		chapter_02_button.pressed.connect(func() -> void:
+			AudioService.play_ui_click()
+			select_chapter(&"tran_1285")
+		)
+	if chapter_03_button != null:
+		chapter_03_button.pressed.connect(func() -> void:
+			AudioService.play_ui_click()
+			select_chapter(&"tran_1288")
+		)
 	if generals_button != null:
 		generals_button.pressed.connect(_on_generals_pressed)
 	if archive_button != null:
@@ -71,11 +83,14 @@ func _ready() -> void:
 		info_modal.cancelled.connect(func() -> void: info_modal.close_modal())
 
 	_load_master_map_and_bind()
-	_rebuild_tutorial_chapter_cards()
-	_rebuild_campaign_stage_pins()
 	var initial_cid: StringName = &"tran_1258"
 	if SceneRouter != null and SceneRouter.pending_campaign_id == &"tutorial":
 		initial_cid = &"tutorial"
+	elif SceneRouter != null and not SceneRouter.pending_campaign_id.is_empty():
+		if _is_unlock_all_enabled() or CampaignProgression.is_chapter_unlocked(_registry, _load_stars_map(), SceneRouter.pending_campaign_id):
+			initial_cid = SceneRouter.pending_campaign_id
+	active_campaign_id = initial_cid
+	refresh_progression()
 	select_chapter(initial_cid)
 
 
@@ -101,6 +116,10 @@ func _load_master_map_and_bind() -> void:
 
 
 func select_chapter(campaign_id: StringName) -> void:
+	var stars_map: Dictionary = _load_stars_map()
+	if campaign_id != &"tutorial" and not _is_unlock_all_enabled():
+		if _registry != null and not CampaignProgression.is_chapter_unlocked(_registry, stars_map, campaign_id):
+			return
 	active_campaign_id = campaign_id
 	var is_tut: bool = (campaign_id == &"tutorial")
 	if tutorial_panel != null:
@@ -108,9 +127,72 @@ func select_chapter(campaign_id: StringName) -> void:
 	if stage_pin_anchor != null:
 		stage_pin_anchor.visible = not is_tut
 	if gold_info_label != null:
-		gold_info_label.text = "CHƯƠNG 0 · LUYỆN QUÂN" if is_tut else "CHƯƠNG I · NĂM 1258"
-	_apply_chapter_button_style(chapter_00_button, is_tut)
-	_apply_chapter_button_style(chapter_01_button, not is_tut)
+		match campaign_id:
+			&"tutorial":
+				gold_info_label.text = "CHƯƠNG 0 · LUYỆN QUÂN"
+			&"tran_1285":
+				gold_info_label.text = "CHƯƠNG II · NĂM 1285"
+			&"tran_1288":
+				gold_info_label.text = "CHƯƠNG III · NĂM 1288"
+			_:
+				gold_info_label.text = "CHƯƠNG I · NĂM 1258"
+	_apply_chapter_button_style(chapter_00_button, campaign_id == &"tutorial")
+	_apply_chapter_button_style(chapter_01_button, campaign_id == &"tran_1258")
+	_apply_chapter_button_style(chapter_02_button, campaign_id == &"tran_1285")
+	_apply_chapter_button_style(chapter_03_button, campaign_id == &"tran_1288")
+	if not is_tut:
+		_rebuild_campaign_stage_pins(stars_map)
+
+
+func refresh_progression() -> void:
+	var stars_map: Dictionary = _load_stars_map()
+	_rebuild_tutorial_chapter_cards(stars_map)
+	_refresh_chapter_sidebar(stars_map)
+	if active_campaign_id != &"tutorial":
+		_rebuild_campaign_stage_pins(stars_map)
+
+
+func _refresh_chapter_sidebar(stars_map: Dictionary) -> void:
+	if _registry == null:
+		return
+	var unlock_all: bool = _is_unlock_all_enabled()
+	var p1: Dictionary = CampaignProgression.get_chapter_progress(_registry, stars_map, &"tran_1258")
+	if chapter_01_button != null:
+		chapter_01_button.disabled = false
+		chapter_01_button.text = "CHƯƠNG I (1258)\nKháng Nguyên Lần I (%d/%d trận)" % [int(p1["completed"]), int(p1["total"])]
+		UiIcons.set_button_icon(chapter_01_button, &"sword", 20)
+
+	var ch2_open: bool = unlock_all or CampaignProgression.is_chapter_unlocked(_registry, stars_map, &"tran_1285")
+	if chapter_02_button != null:
+		var p2: Dictionary = CampaignProgression.get_chapter_progress(_registry, stars_map, &"tran_1285")
+		chapter_02_button.disabled = not ch2_open
+		if int(p2["total"]) > 0 and ch2_open:
+			chapter_02_button.text = "CHƯƠNG II (1285)\nKháng Nguyên Lần II (%d/%d trận)" % [int(p2["completed"]), int(p2["total"])]
+			UiIcons.set_button_icon(chapter_02_button, &"sword", 20)
+		else:
+			chapter_02_button.text = "Chương II · 1285 (Khóa)"
+			UiIcons.set_button_icon(chapter_02_button, &"lock", 16)
+
+	var ch3_open: bool = unlock_all or CampaignProgression.is_chapter_unlocked(_registry, stars_map, &"tran_1288")
+	if chapter_03_button != null:
+		var p3: Dictionary = CampaignProgression.get_chapter_progress(_registry, stars_map, &"tran_1288")
+		chapter_03_button.disabled = not ch3_open
+		if int(p3["total"]) > 0 and ch3_open:
+			chapter_03_button.text = "CHƯƠNG III (1288)\nBạch Đằng (%d/%d trận)" % [int(p3["completed"]), int(p3["total"])]
+			UiIcons.set_button_icon(chapter_03_button, &"sword", 20)
+		else:
+			chapter_03_button.text = "Chương III · Bạch Đằng 1288 (Khóa)"
+			UiIcons.set_button_icon(chapter_03_button, &"lock", 16)
+
+
+func _is_unlock_all_enabled() -> bool:
+	return debug_unlock_all or OS.get_cmdline_user_args().has("--unlock-all")
+
+
+func _load_stars_map() -> Dictionary:
+	var mgr := BattleSaveManager.new(profile_save_dir) if not profile_save_dir.is_empty() else BattleSaveManager.new()
+	var prof: Dictionary = mgr.load_player_profile()
+	return prof.get("stage_stars", {}) as Dictionary
 
 
 func _apply_chapter_button_style(btn: Button, is_active: bool) -> void:
@@ -119,7 +201,7 @@ func _apply_chapter_button_style(btn: Button, is_active: bool) -> void:
 	btn.theme_type_variation = &"ButtonPrimary" if is_active else &"ButtonSecondary"
 
 
-func _rebuild_tutorial_chapter_cards() -> void:
+func _rebuild_tutorial_chapter_cards(stars_override: Dictionary = {}) -> void:
 	tutorial_stage_buttons.clear()
 	if tutorial_cards_row == null:
 		return
@@ -127,8 +209,7 @@ func _rebuild_tutorial_chapter_cards() -> void:
 		ch.queue_free()
 	if _registry == null:
 		return
-	var prof: Dictionary = BattleSaveManager.new().load_player_profile()
-	var stars_map: Dictionary = prof.get("stage_stars", {}) as Dictionary
+	var stars_map: Dictionary = stars_override if not stars_override.is_empty() else _load_stars_map()
 	var tut_stages: Array[StageDef] = _registry.get_stages_by_campaign(&"tutorial")
 	var completed_count: int = 0
 
@@ -209,106 +290,26 @@ func _process(_delta: float) -> void:
 		_sync_stage_pin_positions()
 
 
-func _rebuild_campaign_stage_pins() -> void:
-	campaign_stage_buttons.clear()
-	if stage_pin_anchor == null or _registry == null:
-		return
-	var prof: Dictionary = BattleSaveManager.new().load_player_profile()
-	var stars_map: Dictionary = prof.get("stage_stars", {}) as Dictionary
-	var ch1_stages: Array[StageDef] = _registry.get_stages_by_campaign(&"tran_1258")
-	var completed: int = 0
-
-	for idx: int in range(ch1_stages.size()):
-		var st: StageDef = ch1_stages[idx]
-		if st == null:
-			continue
-		var earned: int = clampi(int(stars_map.get(str(st.stage_id), 0)), 0, 3)
-		if earned > 0:
-			completed += 1
-		var btn: Button = _get_or_create_stage_pin_button(idx)
-		btn.disabled = false
-		btn.visible = true
-		btn.theme_type_variation = &"ButtonStageOpen"
-		btn.text = "%02d · %s · %d/3 sao" % [st.stage_order, st.stage_name, earned]
-		btn.custom_minimum_size = Vector2(244, 54)
-		btn.size = Vector2(maxf(btn.size.x, 256.0), 54.0)
-		UiIcons.set_button_icon(btn, &"sword", 18)
-		_bind_stage_pin_press(btn, st.stage_id)
-		campaign_stage_buttons[st.stage_id] = btn
-
-	if chapter_01_button != null:
-		chapter_01_button.text = "CHƯƠNG I (1258)\nKháng Nguyên Lần I (%d/%d trận)" % [completed, ch1_stages.size()]
+func _rebuild_campaign_stage_pins(stars_override: Dictionary = {}) -> void:
+	var stars_map: Dictionary = stars_override if not stars_override.is_empty() else _load_stars_map()
+	var cid: StringName = active_campaign_id if active_campaign_id != &"tutorial" else &"tran_1258"
+	campaign_stage_buttons = CampaignStagePins.rebuild_pins(
+		self,
+		_registry,
+		cid,
+		stars_map,
+		_is_unlock_all_enabled(),
+		func(sid: int) -> void: _open_stage(sid)
+	)
 	_sync_stage_pin_positions()
 
 
-func _get_or_create_stage_pin_button(idx: int) -> Button:
-	if idx == 0 and stage_01_button != null:
-		return stage_01_button
-	if idx == 1 and stage_02_button != null:
-		return stage_02_button
-	var node_name: String = "Stage%02dButton" % (idx + 1)
-	var existing: Button = stage_pin_anchor.get_node_or_null(node_name) as Button
-	if existing != null:
-		return existing
-	var btn := Button.new()
-	btn.name = node_name
-	stage_pin_anchor.add_child(btn)
-	UiMotion.bind_button_feedback(btn)
-	return btn
-
-
-func _bind_stage_pin_press(btn: Button, sid: int) -> void:
-	if btn.has_meta(&"stage_callable"):
-		var prev_cb: Variant = btn.get_meta(&"stage_callable")
-		if prev_cb is Callable and btn.pressed.is_connected(prev_cb as Callable):
-			btn.pressed.disconnect(prev_cb as Callable)
-	var cb := func() -> void: _open_stage(sid)
-	btn.set_meta(&"stage_callable", cb)
-	btn.pressed.connect(cb)
-
-
 func _sync_stage_pin_positions() -> void:
-	if _registry == null or campaign_stage_buttons.is_empty():
-		return
-	var vp_rect: Rect2 = get_viewport_rect()
-	var vp_w: float = vp_rect.size.x if vp_rect.size.x > 0.0 else 1280.0
-	var vp_h: float = vp_rect.size.y if vp_rect.size.y > 0.0 else 720.0
-	var placed_rects: Array[Rect2] = []
-	var ch1_stages: Array[StageDef] = _registry.get_stages_by_campaign(&"tran_1258")
-
-	for idx: int in range(ch1_stages.size()):
-		var st: StageDef = ch1_stages[idx]
-		if st == null:
-			continue
-		var btn: Button = campaign_stage_buttons.get(st.stage_id, null) as Button
-		if btn == null:
-			continue
-		var bw: float = maxf(btn.size.x, 256.0)
-		var bh: float = maxf(btn.size.y, 54.0)
-		var target_pos: Vector2
-		if auto_load_world_map and map_view != null and camera != null:
-			var center_cell: Vector2i = st.crop_origin_odd_r + Vector2i(st.map_width / 2, st.map_height / 2)
-			var screen_pt: Vector2 = _world_to_screen(map_view.odd_r_to_pixel(center_cell))
-			target_pos = Vector2(screen_pt.x - bw * 0.5, screen_pt.y - bh * 0.5)
-		else:
-			target_pos = Vector2(180.0 + float(idx % 2) * 290.0, 96.0 + float(idx) * 76.0)
-		target_pos.x = clampf(target_pos.x, 48.0, vp_w - 360.0 - bw)
-		target_pos.y = clampf(target_pos.y, 24.0, vp_h - 140.0 - bh)
-		for _step: int in range(6):
-			var candidate := Rect2(target_pos, Vector2(bw + 12.0, bh + 10.0))
-			var overlapped: bool = false
-			for other: Rect2 in placed_rects:
-				if candidate.intersects(other):
-					overlapped = true
-					break
-			if not overlapped:
-				break
-			target_pos.y = clampf(target_pos.y + bh + 12.0, 24.0, vp_h - 140.0 - bh)
-		btn.position = target_pos
-		placed_rects.append(Rect2(target_pos, Vector2(bw + 12.0, bh + 10.0)))
+	var cid: StringName = active_campaign_id if active_campaign_id != &"tutorial" else &"tran_1258"
+	CampaignStagePins.sync_positions(self, _registry, cid, campaign_stage_buttons)
 
 
-func _world_to_screen(world_pos: Vector2) -> Vector2:
+func world_to_screen(world_pos: Vector2) -> Vector2:
 	var vp_size: Vector2 = get_viewport_rect().size
 	if vp_size == Vector2.ZERO:
 		vp_size = Vector2(1280.0, 720.0)
@@ -321,6 +322,11 @@ func _on_banner_clicked(_banner_id: StringName, stage_id: int, _world_pos: Vecto
 
 
 func _open_stage(stage_id: int) -> void:
+	if _registry != null and not _is_unlock_all_enabled():
+		var st: StageDef = _registry.get_stage(stage_id)
+		if st != null and not CampaignProgression.is_stage_unlocked(_registry, _load_stars_map(), st):
+			AudioService.play_ui_cancel()
+			return
 	AudioService.play_ui_click()
 	stage_selected.emit(stage_id)
 	if SceneRouter != null and is_inside_tree() and get_tree().current_scene == self:

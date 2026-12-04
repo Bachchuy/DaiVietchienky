@@ -8,6 +8,6 @@ script = ExtResource("2_codex")
 entry_id = &"phu_lo_1258"
 title = "Phòng Tuyến Phù Lỗ 1258"
 year_label = "1258"
-summary = "Sau trận Bình Lệ Nguyên, quân Đại Việt rút có trật tự qua sông Cà Lồ về Phù Lỗ, phá cầu chặn đường tiến của kỵ binh Mông Cổ để bảo toàn chủ lực."
+summary = "Sau trận Bình Lệ Nguyên, quân Đại Việt rút có trật tự qua sông Cà Lồ về Phù Lỗ để bảo toàn chủ lực; chi tiết phá cầu chặn kỵ binh địch trong màn chơi là trừu tượng hóa chiến thuật [CẦN THẨM ĐỊNH]."
 source_refs = PackedStringArray("[S12]")
 portrait = ExtResource("1_port")

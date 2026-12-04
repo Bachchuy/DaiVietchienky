@@ -1,9 +1,30 @@
 extends GdTestCase
-## Verification tests for P6-T1 Chapter 1 (tran_1258): stages 10102-10104, capture_facility victory, CampaignScreen pins & Codex.
+## Verification tests for P6-T1 Chapter 1 (tran_1258): stages 10101-10104, connectivity, progression, capture_facility & Codex.
+
+const TEST_SAVE_DIR := "user://saves_test_tran_campaign"
+
+
+func _clean_test_dir() -> void:
+	var dir: DirAccess = DirAccess.open(TEST_SAVE_DIR)
+	if dir == null:
+		return
+	dir.list_dir_begin()
+	var entry: String = dir.get_next()
+	while not entry.is_empty():
+		if not dir.current_is_dir():
+			dir.remove(entry)
+		entry = dir.get_next()
+	dir.list_dir_end()
+	DirAccess.remove_absolute(TEST_SAVE_DIR)
+
+
+func before_each() -> void:
+	_clean_test_dir()
 
 
 func after_each() -> void:
 	cleanup_tracked_nodes()
+	_clean_test_dir()
 
 
 func test_chapter1_stages_registered_and_valid() -> void:
@@ -49,6 +70,92 @@ func test_chapter1_stages_registered_and_valid() -> void:
 			var pt: int = map_state.get_terrain(p_ax)
 			assert_true(pt != BattleMapState.TerrainType.HIGH_MOUNTAIN and pt != BattleMapState.TerrainType.DEEP_WATER,
 				"Placement unit %d on %d must have passable terrain" % [pl.unit_id, sid])
+
+
+func test_campaign_stages_paths_connected() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	assert_not_null(reg, "DataRegistry must load")
+	if reg == null:
+		return
+
+	for st: StageDef in reg.stages:
+		if st == null or not str(st.campaign_id).begins_with("tran_"):
+			continue
+		var map_state := BattleMapState.new()
+		map_state.init_from_stage(st, reg)
+
+		var start_pl: UnitPlacementDef = _pick_commander_placement(st, reg, st.player_faction_id, true)
+		var enemy_pl: UnitPlacementDef = _pick_commander_placement(st, reg, st.player_faction_id, false)
+		assert_not_null(start_pl, "Stage %d must have a player unit placement" % st.stage_id)
+		assert_not_null(enemy_pl, "Stage %d must have an enemy unit placement" % st.stage_id)
+		if start_pl == null or enemy_pl == null:
+			continue
+
+		var probe := BattleMapState.MapUnitPresence.new()
+		probe.unit_id = 9999
+		probe.faction_id = st.player_faction_id
+		probe.hex = HexMath.odd_r_to_axial(start_pl.hex_odd_r)
+		probe.troop_def = reg.get_troop(40201 if st.theater == "naval" else 40101)
+		assert_not_null(probe.troop_def)
+
+		var nav := HexGridNavigator.new()
+		nav.sync_graph(map_state)
+
+		for fac: BattleMapState.FacilityInstance in map_state.get_all_facilities():
+			if fac.owner_faction_id == st.player_faction_id:
+				continue
+			if st.theater == "naval" and not fac.capturable_by_naval:
+				continue
+			var f_path: Array[Vector2i] = nav.find_strategic_path(map_state, probe, fac.hex)
+			assert_gt(f_path.size(), 0, "Stage %d must have a passable path from player HQ to facility %s" % [st.stage_id, fac.facility_instance_id])
+
+		var enemy_ax: Vector2i = HexMath.odd_r_to_axial(enemy_pl.hex_odd_r)
+		var e_path: Array[Vector2i] = nav.find_strategic_path(map_state, probe, enemy_ax)
+		assert_gt(e_path.size(), 0, "Stage %d must have a passable path from player HQ to enemy HQ" % st.stage_id)
+
+
+func _pick_commander_placement(st: StageDef, reg: DataRegistry, player_fid: int, want_player: bool) -> UnitPlacementDef:
+	var fallback: UnitPlacementDef = null
+	for pl: UnitPlacementDef in st.placements:
+		if pl == null:
+			continue
+		var matches: bool = (pl.faction_id == player_fid) if want_player else (pl.faction_id != player_fid)
+		if not matches:
+			continue
+		if fallback == null:
+			fallback = pl
+		if pl.general_id > 0:
+			var gen: GeneralDef = reg.get_general(pl.general_id)
+			if gen != null and gen.is_commander_in_chief:
+				return pl
+			fallback = pl
+	return fallback
+
+
+func test_campaign_progression_sequential_unlock() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	assert_not_null(reg)
+	if reg == null:
+		return
+
+	var empty_stars: Dictionary = {}
+	assert_true(CampaignProgression.is_chapter_unlocked(reg, empty_stars, &"tutorial"))
+	assert_true(CampaignProgression.is_chapter_unlocked(reg, empty_stars, &"tran_1258"))
+	assert_false(CampaignProgression.is_chapter_unlocked(reg, empty_stars, &"tran_1285"))
+	assert_true(CampaignProgression.is_stage_unlocked(reg, empty_stars, reg.get_stage(10101)))
+	assert_false(CampaignProgression.is_stage_unlocked(reg, empty_stars, reg.get_stage(10102)))
+	assert_false(CampaignProgression.is_stage_unlocked(reg, empty_stars, reg.get_stage(10103)))
+	assert_false(CampaignProgression.is_stage_unlocked(reg, empty_stars, reg.get_stage(10104)))
+
+	var s1_stars: Dictionary = {"10101": 1}
+	assert_true(CampaignProgression.is_stage_unlocked(reg, s1_stars, reg.get_stage(10102)))
+	assert_false(CampaignProgression.is_stage_unlocked(reg, s1_stars, reg.get_stage(10103)))
+
+	var s3_stars: Dictionary = {"10101": 2, "10102": 1, "10103": 3}
+	assert_true(CampaignProgression.is_stage_unlocked(reg, s3_stars, reg.get_stage(10104)))
+	var prog: Dictionary = CampaignProgression.get_chapter_progress(reg, s3_stars, &"tran_1258")
+	assert_eq(int(prog["completed"]), 3)
+	assert_eq(int(prog["total"]), 4)
 
 
 func test_chapter1_new_stages_sim_boot_and_events() -> void:
@@ -124,26 +231,55 @@ func test_capture_facility_victory_on_10103_and_10104() -> void:
 func test_campaign_screen_chapter1_pins_and_codex() -> void:
 	var camp: CampaignScreen = (ResourceLoader.load("res://ui/campaign/campaign_screen.tscn") as PackedScene).instantiate() as CampaignScreen
 	camp.auto_load_world_map = false
+	camp.profile_save_dir = TEST_SAVE_DIR
 	track_node(camp)
 	await pump_frames(2)
 
 	assert_eq(camp.campaign_stage_buttons.size(), 4, "CampaignScreen must build 4 Chapter 1 pins")
+	var btn_10101: Button = camp.campaign_stage_buttons.get(10101, null) as Button
+	var btn_10102: Button = camp.campaign_stage_buttons.get(10102, null) as Button
+	var btn_10103: Button = camp.campaign_stage_buttons.get(10103, null) as Button
+	var btn_10104: Button = camp.campaign_stage_buttons.get(10104, null) as Button
+	assert_false(btn_10101.disabled, "Fresh profile: stage 10101 must be unlocked")
+	assert_button_reachable(btn_10101, Vector2.ZERO, "Campaign.Stage.10101")
+	assert_true(btn_10102.disabled, "Fresh profile: stage 10102 must start locked")
+	assert_true(btn_10103.disabled, "Fresh profile: stage 10103 must start locked")
+	assert_true(btn_10104.disabled, "Fresh profile: stage 10104 must start locked")
+
+	var selected_ids: Array[int] = []
+	camp.stage_selected.connect(func(sid: int) -> void: selected_ids.append(sid))
+	camp._on_banner_clicked(&"b_10102", 10102)
+	assert_eq(selected_ids.size(), 0, "Clicking locked stage banner must not emit stage_selected")
+
+	# Clear stage 10101 -> unlocks stage 10102 while keeping 10103 locked
+	var mgr := BattleSaveManager.new(TEST_SAVE_DIR)
+	var prof: Dictionary = mgr.load_player_profile()
+	prof["stage_stars"] = {"10101": 1}
+	assert_true(mgr.save_player_profile(prof))
+	camp.refresh_progression()
+	await pump_frames(1)
+	assert_false(btn_10102.disabled, "Clearing 10101 must unlock stage 10102")
+	assert_true(btn_10103.disabled, "Stage 10103 must remain locked until 10102 is cleared")
+	assert_button_reachable(btn_10102, Vector2.ZERO, "Campaign.Stage.10102")
+	push_click_control(btn_10102)
+	await pump_frames(2)
+	assert_eq(selected_ids, [10102], "Clicking unlocked stage 10102 pin must emit stage_selected(10102)")
+
+	# Debug unlock_all -> unlocks all 4 Chapter 1 pins
+	camp.debug_unlock_all = true
+	camp.refresh_progression()
+	await pump_frames(1)
 	for sid: int in [10101, 10102, 10103, 10104]:
 		var btn: Button = camp.campaign_stage_buttons.get(sid, null) as Button
 		assert_not_null(btn, "Pin button for stage %d must exist" % sid)
 		if btn != null:
-			assert_false(btn.disabled, "Stage %d pin must be enabled" % sid)
+			assert_false(btn.disabled, "Debug unlock_all: stage %d pin must be enabled" % sid)
 			assert_button_reachable(btn, Vector2.ZERO, "Campaign.Stage.%d" % sid)
-
-	var selected_ids: Array[int] = []
-	camp.stage_selected.connect(func(sid: int) -> void: selected_ids.append(sid))
-	push_click_control(camp.campaign_stage_buttons[10102] as Button)
-	await pump_frames(2)
-	assert_eq(selected_ids, [10102], "Clicking stage 10102 pin must emit stage_selected(10102)")
 
 	assert_false(camp.archive_button.disabled, "Archive (Su Sach) button must be enabled")
 	assert_button_reachable(camp.archive_button, Vector2.ZERO, "Campaign.ArchiveButton")
 	push_click_control(camp.archive_button)
 	await pump_frames(2)
 	assert_true(camp.info_modal.visible, "Clicking ArchiveButton must open Codex info_modal")
-	assert_true(camp.info_modal.body_label.text.contains("Phòng Tuyến Phù Lỗ 1258"), "Codex modal must list new Chapter 1 entries")
+	assert_true(camp.info_modal.body_label.text.contains("Hà Bổng"), "Codex modal must reflect updated Quy Hoa history")
+	assert_true(camp.info_modal.body_label.text.contains("giặc Phật"), "Codex modal must include giac Phat detail")
