@@ -1,13 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://ui/campaign/stage_briefing_screen.gd" id="1_brief"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://game/battle/map/battle_map.tscn" id="3_bmap"]
 [ext_resource type="Script" path="res://ui/campaign/strategic_arrow_overlay.gd" id="4_arrows"]
 [ext_resource type="Script" path="res://game/battle/battle_camera_controller.gd" id="5_cam"]
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_01.webp" id="6_port"]
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/panel_unit_info.tres" id="7_parch"]
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_action.tres" id="8_btna"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/portraits/tran_thai_tong.png" id="6_port"]
 
 [node name="StageBriefingScreen" type="Control"]
 layout_mode = 3
@@ -33,63 +31,49 @@ script = ExtResource("5_cam")
 [node name="HudLayer" type="CanvasLayer" parent="."]
 layer = 10
 
-[node name="TopBanner" type="ColorRect" parent="HudLayer"]
+[node name="TopBanner" type="PanelContainer" parent="HudLayer"]
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 56.0
+offset_bottom = 58.0
 grow_horizontal = 2
-color = Color(0.45, 0.08, 0.08, 0.94)
-
-[node name="GoldLine" type="ColorRect" parent="HudLayer/TopBanner"]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -3.0
-grow_horizontal = 2
-grow_vertical = 0
-color = Color(0.84, 0.66, 0.25, 1)
+theme = ExtResource("2_theme")
+theme_type_variation = &"HeaderRibbon"
 
 [node name="HBox" type="HBoxContainer" parent="HudLayer/TopBanner"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 4.0
-offset_right = -14.0
-offset_bottom = -6.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="BackButton" type="Button" parent="HudLayer/TopBanner/HBox"]
-custom_minimum_size = Vector2(92, 40)
+custom_minimum_size = Vector2(120, 40)
 layout_mode = 2
-text = "◀ QUAY LẠI"
+theme_type_variation = &"ButtonSecondary"
+text = "QUAY LẠI"
 
 [node name="StageTitleLabel" type="Label" parent="HudLayer/TopBanner/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.98, 0.86, 0.44, 1)
+theme_type_variation = &"LabelHeading"
 theme_override_font_sizes/font_size = 24
 text = "Trận Bình Lệ Nguyên 1258"
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="HudLayer/TopBanner/HBox"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
 
 [node name="YearLabel" type="Label" parent="HudLayer"]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -220.0
-offset_top = 82.0
-offset_right = -32.0
-offset_bottom = 132.0
+offset_top = 80.0
+offset_right = -28.0
+offset_bottom = 130.0
 grow_horizontal = 0
-theme_override_colors/font_color = Color(0.98, 0.96, 0.88, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.04, 0.95)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 34
+theme = ExtResource("2_theme")
+theme_type_variation = &"LabelHeading"
+theme_override_font_sizes/font_size = 32
 text = "1258 AD"
 horizontal_alignment = 2
 
@@ -103,6 +87,7 @@ offset_top = -320.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
+theme = ExtResource("2_theme")
 
 [node name="DialogueBox" type="PanelContainer" parent="HudLayer/BottomBar"]
 layout_mode = 1
@@ -111,28 +96,33 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 230.0
-offset_top = -170.0
-offset_right = -270.0
+offset_top = -176.0
+offset_right = -278.0
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_styles/panel = ExtResource("7_parch")
+theme_type_variation = &"PanelParchment"
 
 [node name="Margin" type="MarginContainer" parent="HudLayer/BottomBar/DialogueBox"]
 layout_mode = 2
 theme_override_constants/margin_left = 44
-theme_override_constants/margin_top = 10
+theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_bottom = 8
 
 [node name="VBox" type="VBoxContainer" parent="HudLayer/BottomBar/DialogueBox/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
-[node name="SpeakerLabel" type="Label" parent="HudLayer/BottomBar/DialogueBox/Margin/VBox"]
+[node name="SpeakerRibbon" type="PanelContainer" parent="HudLayer/BottomBar/DialogueBox/Margin/VBox"]
+size_flags_horizontal = 0
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.82, 0.42, 1)
-theme_override_font_sizes/font_size = 18
+theme_type_variation = &"HeaderRibbon"
+
+[node name="SpeakerLabel" type="Label" parent="HudLayer/BottomBar/DialogueBox/Margin/VBox/SpeakerRibbon"]
+layout_mode = 2
+theme_type_variation = &"LabelHeading"
+theme_override_font_sizes/font_size = 17
 text = "Vua Trần Thái Tông"
 
 [node name="Scroll" type="ScrollContainer" parent="HudLayer/BottomBar/DialogueBox/Margin/VBox"]
@@ -142,6 +132,7 @@ size_flags_vertical = 3
 [node name="NarrativeLabel" type="Label" parent="HudLayer/BottomBar/DialogueBox/Margin/VBox/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"LabelInk"
 text = "Thiết kỵ giặc tuy mạnh, nhưng rừng đồi Bình Lệ chính là nơi chặn bước chúng!"
 autowrap_mode = 3
 
@@ -166,12 +157,14 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -258.0
-offset_top = -182.0
-offset_right = -16.0
+offset_left = -264.0
+offset_top = -188.0
+offset_right = -14.0
 offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
+theme = ExtResource("2_theme")
+theme_type_variation = &"PanelCardDark"
 
 [node name="VBox" type="VBoxContainer" parent="HudLayer/RewardBox"]
 layout_mode = 2
@@ -187,7 +180,6 @@ autowrap_mode = 3
 [node name="DeployButton" type="Button" parent="HudLayer/RewardBox/VBox"]
 custom_minimum_size = Vector2(210, 52)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.94, 0.72, 1)
+theme_type_variation = &"ButtonPrimary"
 theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = ExtResource("8_btna")
-text = "⚔  XUẤT TRẬN"
+text = "XUẤT TRẬN"

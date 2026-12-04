@@ -345,7 +345,7 @@ func _apply_button_highlight(btn_id: StringName) -> void:
 	var host: Node = get_parent()
 	if host != null and _btn_pointer == null:
 		_btn_pointer = Label.new()
-		_btn_pointer.text = "▼ BẤM ĐÂY"
+		_btn_pointer.text = "[ BẤM ĐÂY ]"
 		_btn_pointer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_btn_pointer.z_index = 50
 		_btn_pointer.add_theme_color_override("font_color", Color(1.0, 0.92, 0.30))

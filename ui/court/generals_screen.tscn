@@ -1,35 +1,10 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/court/generals_screen.gd" id="1_gens"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://ui/court/court_top_bar.tscn" id="3_topbar"]
 [ext_resource type="Texture2D" path="res://assets_clean/emblems/dai_viet_emblem.png" id="4_emblem"]
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_primary.tres" id="5_btnp"]
-[ext_resource type="PackedScene" path="res://ui/common/modal_frame.tscn" id="6_modal"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ribbon"]
-bg_color = Color(0.52, 0.12, 0.1, 0.96)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.84, 0.66, 0.28, 0.95)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gallery"]
-bg_color = Color(0.52, 0.48, 0.41, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.84, 0.78, 0.64, 0.85)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+[ext_resource type="PackedScene" path="res://ui/common/modal_frame.tscn" id="5_modal"]
 
 [node name="GeneralsScreen" type="Control"]
 layout_mode = 3
@@ -48,7 +23,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.72, 0.68, 0.6, 1)
+color = Color(0.11, 0.08, 0.07, 1)
 
 [node name="GalleryPanel" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -61,10 +36,10 @@ offset_right = -18.0
 offset_bottom = -82.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_gallery")
+theme_type_variation = &"PanelCardDark"
 
 [node name="Watermark" type="TextureRect" parent="GalleryPanel"]
-modulate = Color(1, 0.95, 0.85, 0.1)
+modulate = Color(1, 0.95, 0.85, 0.08)
 custom_minimum_size = Vector2(320, 320)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -95,12 +70,12 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -210.0
+offset_left = -220.0
 offset_top = 74.0
-offset_right = 210.0
+offset_right = 220.0
 offset_bottom = 122.0
 grow_horizontal = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_ribbon")
+theme_type_variation = &"HeaderRibbon"
 
 [node name="HBox" type="HBoxContainer" parent="CountBanner"]
 layout_mode = 2
@@ -109,13 +84,14 @@ alignment = 1
 
 [node name="Label" type="Label" parent="CountBanner/HBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.95, 0.86, 1)
+theme_type_variation = &"LabelHeading"
 theme_override_font_sizes/font_size = 18
 text = "Số lượng Danh tướng"
 
 [node name="CountPill" type="PanelContainer" parent="CountBanner/HBox"]
 custom_minimum_size = Vector2(84, 30)
 layout_mode = 2
+theme_type_variation = &"PanelPill"
 
 [node name="CountValueLabel" type="Label" parent="CountBanner/HBox/CountPill"]
 layout_mode = 2
@@ -125,64 +101,46 @@ text = "1 / 3"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BottomBar" type="Control" parent="."]
+[node name="BottomBar" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 18.0
 offset_top = -76.0
+offset_right = -18.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
-
-[node name="DividerLine" type="ColorRect" parent="BottomBar"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 18.0
-offset_top = 4.0
-offset_right = -18.0
-offset_bottom = 6.0
-grow_horizontal = 2
-color = Color(0.38, 0.34, 0.28, 0.8)
+theme_type_variation = &"PanelHudDark"
 
 [node name="HBox" type="HBoxContainer" parent="BottomBar"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 24.0
-offset_top = 12.0
-offset_right = -24.0
-offset_bottom = -12.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="SelectedSummaryLabel" type="Label" parent="BottomBar/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.18, 0.15, 0.11, 1)
-theme_override_colors/font_outline_color = Color(0.95, 0.92, 0.84, 0.55)
-theme_override_constants/outline_size = 1
+theme_override_colors/font_color = Color(0.95, 0.90, 0.78, 1)
 theme_override_font_sizes/font_size = 15
 text = "Đang chọn: Vua Trần Thái Tông · Bấm vào tướng xem chi tiết"
 vertical_alignment = 1
 text_overrun_behavior = 3
 
 [node name="RecruitButton" type="Button" parent="BottomBar/HBox"]
-custom_minimum_size = Vector2(188, 50)
+custom_minimum_size = Vector2(188, 48)
 layout_mode = 2
+theme_type_variation = &"ButtonPrimary"
 theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = ExtResource("5_btnp")
-text = "⚔  CHIÊU MỘ"
+text = "CHIÊU MỘ"
 
 [node name="CourtTopBar" parent="." instance=ExtResource("3_topbar")]
 layout_mode = 1
 title_text = "DANH TƯỚNG"
 
-[node name="DetailModal" parent="." instance=ExtResource("6_modal")]
+[node name="DetailModal" parent="." instance=ExtResource("5_modal")]
 layout_mode = 1
 
-[node name="RecruitModal" parent="." instance=ExtResource("6_modal")]
+[node name="RecruitModal" parent="." instance=ExtResource("5_modal")]
 layout_mode = 1

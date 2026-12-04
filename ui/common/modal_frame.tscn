@@ -1,8 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/common/modal_frame.gd" id="1_modal"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/panel_modal.tres" id="3_pmodal"]
 
 [node name="ModalFrame" type="Control"]
 layout_mode = 3
@@ -21,7 +20,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.04, 0.04, 0.06, 0.68)
+color = Color(0.05, 0.04, 0.03, 0.72)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -32,31 +31,38 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(480, 280)
+custom_minimum_size = Vector2(490, 290)
+custom_maximum_size = Vector2(820, 620)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("3_pmodal")
+theme_type_variation = &"PanelModal"
 
 [node name="Margin" type="MarginContainer" parent="Center/Panel"]
 layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
 
 [node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="TitleLabel" type="Label" parent="Center/Panel/Margin/VBox"]
+[node name="HeaderRibbon" type="PanelContainer" parent="Center/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"HeaderRibbon"
+
+[node name="TitleLabel" type="Label" parent="Center/Panel/Margin/VBox/HeaderRibbon"]
+layout_mode = 2
+theme_type_variation = &"LabelHeading"
+theme_override_font_sizes/font_size = 21
 text = "THÔNG BÁO"
 horizontal_alignment = 1
 
 [node name="BodyScroll" type="ScrollContainer" parent="Center/Panel/Margin/VBox"]
-custom_minimum_size = Vector2(440, 160)
+custom_minimum_size = Vector2(450, 160)
 layout_mode = 2
 size_flags_vertical = 3
+horizontal_scroll_mode = 0
 
 [node name="BodyVBox" type="VBoxContainer" parent="Center/Panel/Margin/VBox/BodyScroll"]
 layout_mode = 2
@@ -71,7 +77,7 @@ autowrap_mode = 3
 
 [node name="ExtraSlot" type="VBoxContainer" parent="Center/Panel/Margin/VBox/BodyScroll/BodyVBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
 [node name="ButtonRow" type="HBoxContainer" parent="Center/Panel/Margin/VBox"]
 layout_mode = 2
@@ -81,9 +87,11 @@ alignment = 1
 [node name="CancelButton" type="Button" parent="Center/Panel/Margin/VBox/ButtonRow"]
 custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
+theme_type_variation = &"ButtonSecondary"
 text = "HỦY"
 
 [node name="ConfirmButton" type="Button" parent="Center/Panel/Margin/VBox/ButtonRow"]
 custom_minimum_size = Vector2(150, 42)
 layout_mode = 2
+theme_type_variation = &"ButtonPrimary"
 text = "ĐỒNG Ý"

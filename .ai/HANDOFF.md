@@ -1,6 +1,8 @@
 # HANDOFF — Đại Việt Chiến Kỳ
 - **Status:** READY_FOR_CODEX_REVIEW
-- **Branch / Tag:** `feature/p5-economy-p3` (tách từ `develop` / `v0.2.0-slice01`, giữ nguyên thay đổi `p4-audit-stabilize` đang có trong working tree).
-- **Completed:** `P5-T2` (`feature/p5-economy-p3`) — `RobAreaIncomeCommand` (`round_half_up`, `raider 1.0`, `M_granary 0.5`), `TradeCommand` tại Chợ/Khu Thương Nghiệp (không mất lượt), `ApplyTacticCommand` (`Mana` toàn phe + cooldown), `UnlockBattleTechCommand` Bậc 1–3 (`-20%` khi giữ Giảng Võ Đường + tự gắn lính mới tuyển), `RepairFacilityCommand`, nâng cấp thành tối đa cấp 5, `VeteranCorps` (`player_profile.json` + Legion `level_cap`), cùng HUD (`TopBar.ManaLabel`, `CommandDock.Plunder/Tactic`, `CityMarketTechView`, `TacticModal`, `CampaignScreen`).
-- **Verification:** Fast suite `58/58` (`14 suites`, gồm `test_economy.gd` và `test_battle_smoke_e2e.gd`), `0` lỗi parse/runtime.
-- **Next:** Review/merge `feature/p5-economy-p3`, và **🛑 Cổng dừng Pha 5 (`P5-T1` `feature/p5-art-mau-b`, `DEC-022`)**: hỏi người dùng chốt phương án & công cụ mỹ thuật Đại Việt Mẫu B trước khi sinh asset mới.
+- **Branch:** `develop` (đã merge `--no-ff` từ `feature/p5-ui-overhaul-health`)
+- **Completed:**
+  - Chặng 1: Tách 4 file `> 400` dòng (`battle_map_fog.gd`, `battle_map_facility_layer.gd`, `unit_view_decorations.gd`, `test_battle_map_view.gd`), gỡ asset path khỏi `sim/economy/court_profile.gd` (`CourtBuildingVisuals`), thêm `--sim` vào `tests/run_tests.gd`.
+  - Chặng 3A & 2+3B: Cài 2 font OFL (`BeVietnamPro`, `EBGaramond`), tạo tranh nền `dv_main_menu_bg.png` + 21 9-slice `StyleBoxTexture` + atlas 36 icon (`UiIcons`) + `UiMotion`, tái thiết kế `theme.tres` (19 Theme Variations) và toàn bộ `Battle HUD` (kèm `UnitQuickCard`), `MainMenu`, `CampaignScreen`, `StageBriefingScreen`, `CourtScreen`, `GeneralsScreen`; viết `tests/test_ui_design_system.gd`.
+- **Verification:** `.\godot.cmd --headless --script res://tests/run_tests.gd -- --assets` → **87/87 passed (`20 suites`)**, `0` lỗi; `0` file `> 400` dòng; `0` `gc_rome`/emoji trong `ui/` & `scenes/`; `0` asset path trong `sim/`.
+- **Next:** Hoàn thiện phần sa bàn/lính của `P5-T1` (Cutout Unit Rig, công trình & địa hình Đại Việt) rồi sang Pha 6 (`P6-T1`, `P6-T2`).

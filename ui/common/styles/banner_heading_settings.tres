@@ -1,0 +1,14 @@
+[gd_resource type="LabelSettings" format=3]
+
+[ext_resource type="FontVariation" path="res://assets_clean/fonts/EBGaramond-Bold.tres" id="1_a2b04"]
+
+[resource]
+font = ExtResource("1_a2b04")
+font_size = 25
+font_color = Color(0.98, 0.88, 0.5, 1)
+outline_size = 3
+outline_color = Color(0.14, 0.06, 0.03, 0.96)
+stacked_shadow_count = 1
+stacked_shadow_0/offset = Vector2(0, 2)
+stacked_shadow_0/color = Color(0, 0, 0, 0.55)
+stacked_shadow_0/outline_size = 2

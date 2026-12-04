@@ -39,9 +39,7 @@ func get_first_trade_button() -> Button:
 
 
 func get_first_tech_button() -> Button:
-	if _track_rows.is_empty():
-		return null
-	return _track_rows[0]["btn"] as Button
+	return _track_rows[0]["btn"] as Button if not _track_rows.is_empty() else null
 
 
 func refresh() -> void:
@@ -55,10 +53,10 @@ func refresh() -> void:
 	if _trade_hint_lbl != null:
 		_trade_hint_lbl.text = "Giao thương không tốn lượt quân" if has_market_access else "Cần Chợ hoặc Khu Thương Nghiệp Lv1 để giao thương"
 	if _buy_food_btn != null:
-		_buy_food_btn.text = "MUA LƯƠNG (%d🪙 → +%d🌾)" % [BattleEconomy.TRADE_BUY_COIN_COST, BattleEconomy.TRADE_BUY_FOOD_GAIN]
+		_buy_food_btn.text = "MUA LƯƠNG (%d Vàng -> +%d Lương)" % [BattleEconomy.TRADE_BUY_COIN_COST, BattleEconomy.TRADE_BUY_FOOD_GAIN]
 		_buy_food_btn.disabled = not bool(can_buy.get("ok", false))
 	if _sell_food_btn != null:
-		_sell_food_btn.text = "BÁN LƯƠNG (%d🌾 → +%d🪙)" % [BattleEconomy.TRADE_SELL_FOOD_COST, BattleEconomy.TRADE_SELL_COIN_GAIN]
+		_sell_food_btn.text = "BÁN LƯƠNG (%d Lương -> +%d Vàng)" % [BattleEconomy.TRADE_SELL_FOOD_COST, BattleEconomy.TRADE_SELL_COIN_GAIN]
 		_sell_food_btn.disabled = not bool(can_sell.get("ok", false))
 
 	var has_acad: bool = BattleTechAndTactics.has_friendly_academy(_ctx, player_fid)
@@ -81,7 +79,7 @@ func refresh() -> void:
 		else:
 			var chk: Dictionary = BattleTechAndTactics.can_unlock_tech(_ctx, player_fid, track_id)
 			var cost_t: int = BattleTechAndTactics.calc_tech_unlock_cost(_ctx, player_fid, tier)
-			btn.text = "NGHIÊN CỨU (%d⚙)" % cost_t
+			btn.text = "NGHIÊN CỨU (%d Kỹ)" % cost_t
 			btn.disabled = not bool(chk.get("ok", false))
 
 
@@ -90,6 +88,7 @@ func _build_layout() -> void:
 	add_theme_constant_override("separation", 10)
 
 	var trade_panel := PanelContainer.new()
+	trade_panel.theme_type_variation = &"PanelCardDark"
 	add_child(trade_panel)
 	var trade_vb := VBoxContainer.new()
 	trade_vb.add_theme_constant_override("separation", 6)
@@ -107,12 +106,18 @@ func _build_layout() -> void:
 	_buy_food_btn = Button.new()
 	_buy_food_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_buy_food_btn.custom_minimum_size = Vector2(0, 40)
+	_buy_food_btn.theme_type_variation = &"ButtonSecondary"
+	UiIcons.set_button_icon(_buy_food_btn, &"food", 16)
+	UiMotion.bind_button_feedback(_buy_food_btn)
 	_buy_food_btn.pressed.connect(_on_trade_pressed.bind(&"buy_food"))
 	trade_row.add_child(_buy_food_btn)
 
 	_sell_food_btn = Button.new()
 	_sell_food_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_sell_food_btn.custom_minimum_size = Vector2(0, 40)
+	_sell_food_btn.theme_type_variation = &"ButtonSecondary"
+	UiIcons.set_button_icon(_sell_food_btn, &"coin", 16)
+	UiMotion.bind_button_feedback(_sell_food_btn)
 	_sell_food_btn.pressed.connect(_on_trade_pressed.bind(&"sell_food"))
 	trade_row.add_child(_sell_food_btn)
 
@@ -132,6 +137,7 @@ func _build_layout() -> void:
 
 	for tr: Dictionary in BattleTechAndTactics.TECH_TRACKS:
 		var card := PanelContainer.new()
+		card.theme_type_variation = &"PanelCardDark"
 		tech_vb.add_child(card)
 		var hb := HBoxContainer.new()
 		hb.add_theme_constant_override("separation", 10)
@@ -147,12 +153,15 @@ func _build_layout() -> void:
 		info_vb.add_child(t_lbl)
 
 		var d_lbl := Label.new()
-		d_lbl.add_theme_color_override("font_color", Color(0.90, 0.88, 0.82, 1.0))
-		d_lbl.add_theme_font_size_override("font_size", 13)
+		d_lbl.theme_type_variation = &"LabelMuted"
+		d_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		info_vb.add_child(d_lbl)
 
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(180, 42)
+		btn.custom_minimum_size = Vector2(188, 42)
+		btn.theme_type_variation = &"ButtonPrimary"
+		UiIcons.set_button_icon(btn, &"tech", 16)
+		UiMotion.bind_button_feedback(btn)
 		var track_id: StringName = tr["id"] as StringName
 		btn.pressed.connect(_on_unlock_tech_pressed.bind(track_id))
 		hb.add_child(btn)
@@ -161,22 +170,18 @@ func _build_layout() -> void:
 
 
 func _on_trade_pressed(mode: StringName) -> void:
-	if _session == null:
-		return
+	if _session == null: return
 	var player_fid: int = _session.get_player_faction_id()
-	var res: Dictionary = _session.submit_command(BattleEconomyCommands.TradeCommand.new(player_fid, _hex, mode, 1))
-	if bool(res.get("ok", false)):
+	if bool(_session.submit_command(BattleEconomyCommands.TradeCommand.new(player_fid, _hex, mode, 1)).get("ok", false)):
 		AudioService.play_ui_click()
 		refresh()
 		economy_action_done.emit()
 
 
 func _on_unlock_tech_pressed(track_id: StringName) -> void:
-	if _session == null:
-		return
+	if _session == null: return
 	var player_fid: int = _session.get_player_faction_id()
-	var res: Dictionary = _session.submit_command(BattleEconomyCommands.UnlockBattleTechCommand.new(player_fid, track_id))
-	if bool(res.get("ok", false)):
+	if bool(_session.submit_command(BattleEconomyCommands.UnlockBattleTechCommand.new(player_fid, track_id)).get("ok", false)):
 		AudioService.play_ui_click()
 		refresh()
 		economy_action_done.emit()

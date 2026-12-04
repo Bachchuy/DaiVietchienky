@@ -110,7 +110,7 @@
 
 ## PHA 5 — Thay Thế Mỹ Thuật Đại Việt Mẫu B (🛑 `DEC-022`) & Hoàn Thiện Kinh Tế P3
 
-- [ ] **P5-T1 (`feature/p5-art-mau-b` — 🛑 CỔNG DỪNG HỎI NGƯỜI DÙNG):** Dừng lại hỏi người dùng lên phương án & chọn công cụ trước khi sinh asset Đại Việt mới *(đã có 2 chân dung mẫu `tran_thai_tong.png` & `le_phu_tran.png` trong `assets_clean/daiviet/portraits/`)*; dựng Cutout Rig (`cutout-unit-rig`), Texture Atlas, Chiến thuyền, Bãi cọc, Công trình (`City/Fort/Camp/Dock`), Địa hình & UI Đại Việt trong `res://assets_clean/daiviet/`, cập nhật đường dẫn `.tres` thay dần `res://assets_placeholder/gc_rome/`.
+- [ ] **P5-T1 (`feature/p5-art-mau-b` — 🛑 CỔNG DỪNG HỎI NGƯỜI DÙNG):** *(Đã xong phần UI Kit Đại Việt Mẫu B, Design System `theme.tres`, font OFL, atlas 36 icon, tranh nền Main Menu & làm mới toàn bộ `ui/` + `scenes/` trên `feature/p5-ui-overhaul-health`)*. Phần còn lại: dựng Cutout Rig (`cutout-unit-rig`), Texture Atlas, Chiến thuyền, Bãi cọc, Công trình (`City/Fort/Camp/Dock`) & Địa hình Đại Việt trong `res://assets_clean/daiviet/`, cập nhật đường dẫn `.tres` thay dần `res://assets_placeholder/gc_rome/`.
   - `Nhánh:` `feature/p5-art-mau-b`
   - `Đọc:` `docs/gdd/10_art_style.md`, `docs/gdd/13_asset_pipeline_ip.md`, `.agents/skills/cutout-unit-rig/SKILL.md`
   - `Sửa:` `assets_clean/daiviet/**`, `game/battle/units/*`, `data/defs/**/*.tres`, `ASSETS.md`

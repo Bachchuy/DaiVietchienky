@@ -1,36 +1,13 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://ui/court/general_slot_card.gd" id="1_slot"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-bg_color = Color(0.28, 0.24, 0.19, 0.88)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.65, 0.54, 0.34, 0.85)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_footer"]
-bg_color = Color(0.12, 0.08, 0.06, 0.92)
-border_width_left = 1
-border_width_top = 2
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.84, 0.66, 0.25, 0.9)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_lock.tres" id="3_lock"]
 
 [node name="GeneralSlotCard" type="PanelContainer"]
 custom_minimum_size = Vector2(204, 344)
 theme = ExtResource("2_theme")
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+theme_type_variation = &"PanelCardDark"
 script = ExtResource("1_slot")
 
 [node name="SelectionGlow" type="ColorRect" parent="."]
@@ -42,10 +19,10 @@ color = Color(0.95, 0.78, 0.28, 0.16)
 [node name="ContentMargin" type="MarginContainer" parent="."]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 6
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
 
 [node name="ContentVBox" type="VBoxContainer" parent="ContentMargin"]
 layout_mode = 2
@@ -65,7 +42,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.16, 0.14, 0.12, 0.86)
+color = Color(0.14, 0.11, 0.09, 0.88)
 
 [node name="PortraitRect" type="TextureRect" parent="ContentMargin/ContentVBox/PortraitArea"]
 visible = false
@@ -76,6 +53,25 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LockIcon" type="TextureRect" parent="ContentMargin/ContentVBox/PortraitArea"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -24.0
+offset_top = -36.0
+offset_right = 24.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_lock")
 expand_mode = 1
 stretch_mode = 5
 
@@ -94,7 +90,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 44
-text = "🔒"
+text = "+"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -113,14 +109,14 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 theme_override_font_sizes/font_size = 15
-text = "🏛 Lv.3"
+text = "Triều Đình Lv.3"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="FooterPanel" type="PanelContainer" parent="ContentMargin/ContentVBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_footer")
+theme_type_variation = &"HeaderRibbon"
 
 [node name="FooterHBox" type="HBoxContainer" parent="ContentMargin/ContentVBox/FooterPanel"]
 layout_mode = 2
@@ -154,7 +150,7 @@ text_overrun_behavior = 3
 [node name="SubLabel" type="Label" parent="ContentMargin/ContentVBox/FooterPanel/FooterHBox/NameVBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.8, 0.76, 0.66, 1)
+theme_override_colors/font_color = Color(0.88, 0.84, 0.74, 1)
 theme_override_font_sizes/font_size = 11
 text = "Chỉ huy 25"
 text_overrun_behavior = 3

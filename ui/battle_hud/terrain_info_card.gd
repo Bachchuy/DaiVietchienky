@@ -10,18 +10,22 @@ signal dismissed()
 @onready var defense_label: Label = $Margin/VBox/TopRow/TitleBox/DefenseTagLabel
 @onready var detail_button: Button = $Margin/VBox/TopRow/DetailButton
 @onready var close_button: Button = $Margin/VBox/TopRow/CloseButton
-@onready var move_label: Label = $Margin/VBox/MoveCostLabel
+@onready var move_label: Label = $Margin/VBox/MoveRow/MoveCostLabel
 @onready var effect_label: Label = $Margin/VBox/EffectLabel
 
 
 func _ready() -> void:
 	visible = false
 	if detail_button != null:
+		UiIcons.set_button_icon(detail_button, &"info", 18)
+		UiMotion.bind_button_feedback(detail_button)
 		detail_button.pressed.connect(func() -> void:
 			AudioService.play_ui_click()
 			detail_requested.emit()
 		)
 	if close_button != null:
+		UiIcons.set_button_icon(close_button, &"close", 16)
+		UiMotion.bind_button_feedback(close_button)
 		close_button.pressed.connect(func() -> void:
 			AudioService.play_ui_cancel()
 			hide_card()
@@ -33,6 +37,7 @@ func show_hex_info(info: Dictionary, _ctx: BattleContext = null) -> void:
 	if not bool(info.get("valid", false)):
 		hide_card()
 		return
+	var was_hidden: bool = not visible
 	var explored: bool = bool(info.get("explored", true))
 	var terrain_id: int = int(info.get("terrain", -1))
 	var td: Dictionary = UnitInspectorPanel.get_terrain_details(terrain_id, str(info.get("landform_name", "")), explored)
@@ -59,13 +64,15 @@ func show_hex_info(info: Dictionary, _ctx: BattleContext = null) -> void:
 	if move_label != null:
 		var m_txt: String = str(td.get("move_text", ""))
 		if u != null and u.troop_def != null and explored:
-			m_txt = "⚔ %s (%d/%d HP) · %s" % [u.troop_def.display_name, u.cur_hp, u.total_max_hp, m_txt]
+			m_txt = "%s (%d/%d HP) · %s" % [u.troop_def.display_name, u.cur_hp, u.total_max_hp, m_txt]
 		move_label.text = m_txt
 
 	if effect_label != null:
 		effect_label.text = str(td.get("effect_text", ""))
 
 	visible = true
+	if was_hidden:
+		UiMotion.animate_card_pop(self)
 
 
 func hide_card() -> void:

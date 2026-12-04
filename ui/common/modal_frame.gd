@@ -5,7 +5,8 @@ extends Control
 signal confirmed()
 signal cancelled()
 
-@onready var title_label: Label = $Center/Panel/Margin/VBox/TitleLabel
+@onready var panel: PanelContainer = $Center/Panel
+@onready var title_label: Label = $Center/Panel/Margin/VBox/HeaderRibbon/TitleLabel
 @onready var body_scroll: ScrollContainer = $Center/Panel/Margin/VBox/BodyScroll
 @onready var body_label: Label = $Center/Panel/Margin/VBox/BodyScroll/BodyVBox/BodyLabel
 @onready var extra_slot: VBoxContainer = $Center/Panel/Margin/VBox/BodyScroll/BodyVBox/ExtraSlot
@@ -19,8 +20,10 @@ func _ready() -> void:
 	_wire_shortcuts()
 	if confirm_button != null:
 		confirm_button.pressed.connect(_on_confirm_pressed)
+		UiMotion.bind_button_feedback(confirm_button)
 	if cancel_button != null:
 		cancel_button.pressed.connect(_on_cancel_pressed)
+		UiMotion.bind_button_feedback(cancel_button)
 
 
 func _wire_shortcuts() -> void:
@@ -57,6 +60,7 @@ func open_modal(
 	if body_scroll != null:
 		body_scroll.scroll_vertical = 0
 	visible = true
+	UiMotion.animate_modal_open(self, panel)
 
 
 func close_modal() -> void:

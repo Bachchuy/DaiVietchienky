@@ -51,6 +51,17 @@ func _load_profile() -> void:
 
 
 func _wire_controls() -> void:
+	UiIcons.set_button_icon(rewards_button, &"gift", 22)
+	UiIcons.set_button_icon(chronicle_button, &"scroll", 22)
+	UiIcons.set_button_icon(honors_button, &"trophy", 22)
+	UiIcons.set_button_icon(expedition_button, &"sword", 20)
+	UiIcons.set_button_icon(suppression_button, &"sword", 18)
+	UiIcons.set_button_icon(inventory_button, &"bag", 26)
+	UiIcons.set_button_icon(shop_button, &"market", 26)
+	UiIcons.set_button_icon(drawer_toggle_button, &"next_unit", 18)
+	for b: Button in [rewards_button, chronicle_button, honors_button, expedition_button, generals_button, inventory_button, shop_button, drawer_toggle_button, suppression_button]:
+		UiMotion.bind_button_feedback(b)
+
 	if top_bar != null:
 		top_bar.back_pressed.connect(_on_back_pressed)
 		top_bar.add_currency_pressed.connect(_on_currency_info_pressed)
@@ -146,7 +157,7 @@ func _on_toggle_drawer() -> void:
 	if drawer_panel != null:
 		drawer_panel.visible = _drawer_expanded
 	if drawer_toggle_button != null:
-		drawer_toggle_button.text = "▶" if _drawer_expanded else "◀"
+		UiIcons.set_button_icon(drawer_toggle_button, &"next_unit" if _drawer_expanded else &"back", 18)
 
 
 func _on_generals_pressed() -> void:
@@ -214,7 +225,7 @@ func _on_honors_pressed() -> void:
 		total_stars += int(stars_map[k])
 	var owned_count: int = CourtProfile.get_owned_general_ids(_profile).size()
 	var slot_cap: int = CourtProfile.get_unlocked_slot_count(int(_profile["court_level"]))
-	var body: String = "Thành tích Triều Đình:\n• Cấp Triều Đình: Lv.%d\n• Danh tướng sở hữu: %d / %d\n• Tổng sao Chiến dịch: %d ★" % [
+	var body: String = "Thành tích Triều Đình:\n• Cấp Triều Đình: Lv.%d\n• Danh tướng sở hữu: %d / %d\n• Tổng sao Chiến dịch: %d sao" % [
 		int(_profile["court_level"]),
 		owned_count,
 		slot_cap,

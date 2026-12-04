@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/battle_hud/unit_inspector.gd" id="1_insp"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/panel_modal.tres" id="3_pmodal"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_sword.tres" id="3_sword"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_shield.tres" id="4_shield"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_boots.tres" id="5_boots"]
 
 [node name="UnitInspector" type="Control"]
 visible = false
@@ -22,7 +24,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.04, 0.04, 0.05, 0.58)
+color = Color(0.05, 0.04, 0.03, 0.68)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -33,57 +35,58 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(540, 320)
+custom_minimum_size = Vector2(580, 348)
 layout_mode = 2
-theme_override_styles/panel = ExtResource("3_pmodal")
+theme_type_variation = &"PanelModal"
 
 [node name="VBox" type="VBoxContainer" parent="Center/Panel"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="HeaderBar" type="ColorRect" parent="Center/Panel/VBox"]
-custom_minimum_size = Vector2(0, 44)
+[node name="HeaderBar" type="PanelContainer" parent="Center/Panel/VBox"]
 layout_mode = 2
-color = Color(0.55, 0.09, 0.09, 1)
+theme_type_variation = &"HeaderRibbon"
 
 [node name="HBox" type="HBoxContainer" parent="Center/Panel/VBox/HeaderBar"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="CloseButton" type="Button" parent="Center/Panel/VBox/HeaderBar/HBox"]
-custom_minimum_size = Vector2(54, 40)
+custom_minimum_size = Vector2(44, 36)
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "✕"
+theme_type_variation = &"ButtonIconSquare"
+tooltip_text = "Đóng (Esc)"
+text = ""
 
 [node name="HeaderTitle" type="Label" parent="Center/Panel/VBox/HeaderBar/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.98, 0.86, 0.44, 1)
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"LabelHeading"
+theme_override_font_sizes/font_size = 21
 text = "Thông tin Đơn vị"
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spacer" type="Control" parent="Center/Panel/VBox/HeaderBar/HBox"]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
 
 [node name="ContentMargin" type="MarginContainer" parent="Center/Panel/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
 
 [node name="BodyHBox" type="HBoxContainer" parent="Center/Panel/VBox/ContentMargin"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="LeftCard" type="PanelContainer" parent="Center/Panel/VBox/ContentMargin/BodyHBox"]
-custom_minimum_size = Vector2(196, 244)
+custom_minimum_size = Vector2(204, 248)
 layout_mode = 2
+theme_type_variation = &"PanelCardDark"
 
 [node name="VBox" type="VBoxContainer" parent="Center/Panel/VBox/ContentMargin/BodyHBox/LeftCard"]
 layout_mode = 2
@@ -92,13 +95,15 @@ alignment = 1
 
 [node name="TitleLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/LeftCard/VBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.87, 0.48, 1)
 theme_override_font_sizes/font_size = 16
 text = "Trần Thái Tông"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Portrait" type="TextureRect" parent="Center/Panel/VBox/ContentMargin/BodyHBox/LeftCard/VBox"]
 texture_filter = 2
-custom_minimum_size = Vector2(168, 176)
+custom_minimum_size = Vector2(168, 174)
 layout_mode = 2
 size_flags_vertical = 3
 expand_mode = 1
@@ -106,32 +111,75 @@ stretch_mode = 5
 
 [node name="SubtitleLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/LeftCard/VBox"]
 layout_mode = 2
+theme_type_variation = &"LabelMuted"
 theme_override_font_sizes/font_size = 13
 text = "Cấm vệ Bộ binh"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="RightStats" type="VBoxContainer" parent="Center/Panel/VBox/ContentMargin/BodyHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 8
+theme_override_constants/separation = 9
 alignment = 1
 
 [node name="LevelLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
 layout_mode = 2
 text = "Cấp 1 (EXP 0/45)"
 
+[node name="HpBar" type="ProgressBar" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
 [node name="HpLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.88, 0.45, 1)
 text = "HP: 528/528 (3x cờ)"
 
-[node name="CombatLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
+[node name="CombatRow" type="HBoxContainer" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
 layout_mode = 2
-text = "⚔ Công: 20–28 | 🛡 Thủ: 12"
+theme_override_constants/separation = 6
 
-[node name="MobilityLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
+[node name="SwordIcon" type="TextureRect" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats/CombatRow"]
+custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
-text = "🥾 Đi: 6 | Tầm: 1-1 | 👁 Nhìn: 2"
+size_flags_vertical = 4
+texture = ExtResource("3_sword")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ShieldIcon" type="TextureRect" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats/CombatRow"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_shield")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CombatLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats/CombatRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Công: 20–28 | Thủ: 12"
+
+[node name="MobilityRow" type="HBoxContainer" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BootsIcon" type="TextureRect" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats/MobilityRow"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_boots")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MobilityLabel" type="Label" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats/MobilityRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Đi: 6 | Tầm: 1-1 | Nhìn: 2"
 
 [node name="MoraleRow" type="HBoxContainer" parent="Center/Panel/VBox/ContentMargin/BodyHBox/RightStats"]
 layout_mode = 2

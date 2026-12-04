@@ -15,6 +15,8 @@ var general_def: GeneralDef = null
 
 func _ready() -> void:
 	if recruit_button != null:
+		UiIcons.set_button_icon(recruit_button, &"sword", 16)
+		UiMotion.bind_button_feedback(recruit_button)
 		recruit_button.pressed.connect(func() -> void:
 			if AudioService != null:
 				AudioService.play_ui_click()
@@ -46,7 +48,7 @@ func bind_candidate(g: GeneralDef, profile: Dictionary) -> void:
 	if cost_label != null:
 		var gold_c: int = int(cost.get("gold", 0))
 		var medal_c: int = int(cost.get("medals", 0))
-		cost_label.text = "Chi phí: 🪙 %d  |  🏅 %d" % [gold_c, medal_c]
+		cost_label.text = "Chi phí: %d Tiền Đồng  |  %d Huân Chương" % [gold_c, medal_c]
 		cost_label.add_theme_color_override("font_color", Color(0.95, 0.86, 0.45) if ok else Color(0.92, 0.48, 0.44))
 	if recruit_button != null:
 		recruit_button.disabled = not ok

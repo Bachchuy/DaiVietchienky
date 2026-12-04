@@ -1,19 +1,15 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://ui/court/court_screen.gd" id="1_court"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/dv_court_panorama.jpg" id="3_bg"]
 [ext_resource type="PackedScene" path="res://ui/court/court_top_bar.tscn" id="4_topbar"]
 [ext_resource type="PackedScene" path="res://ui/common/modal_frame.tscn" id="5_modal"]
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_primary.tres" id="6_btnp"]
-[ext_resource type="StyleBox" path="res://assets_placeholder/gc_rome/ui/button_action.tres" id="7_btna"]
-[ext_resource type="Texture2D" path="res://assets_clean/icons/token_infantry.svg" id="8_inf"]
-[ext_resource type="Texture2D" path="res://assets_clean/icons/token_cavalry.svg" id="9_cav"]
-[ext_resource type="Texture2D" path="res://assets_clean/icons/token_archer.svg" id="10_arc"]
-[ext_resource type="Texture2D" path="res://assets_clean/icons/token_naval.svg" id="11_nav"]
-[ext_resource type="Texture2D" path="res://assets_clean/emblems/dai_viet_emblem.png" id="12_emblem"]
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/ui/tactic_02.tres" id="13_inv"]
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/facilities/facility_market.tres" id="14_shop"]
+[ext_resource type="Texture2D" path="res://assets_clean/icons/token_infantry.svg" id="6_inf"]
+[ext_resource type="Texture2D" path="res://assets_clean/icons/token_cavalry.svg" id="7_cav"]
+[ext_resource type="Texture2D" path="res://assets_clean/icons/token_archer.svg" id="8_arc"]
+[ext_resource type="Texture2D" path="res://assets_clean/icons/token_naval.svg" id="9_nav"]
+[ext_resource type="Texture2D" path="res://assets_clean/emblems/dai_viet_emblem.png" id="10_emblem"]
 
 [node name="CourtScreen" type="Control"]
 layout_mode = 3
@@ -32,7 +28,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.16, 0.13, 0.1, 1)
+color = Color(0.11, 0.08, 0.07, 1)
 
 [node name="CitadelPanorama" type="TextureRect" parent="."]
 texture_filter = 2
@@ -54,26 +50,19 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.14, 0.1, 0.07, 0.12)
+color = Color(0.11, 0.08, 0.06, 0.16)
 
-[node name="LowerWallBand" type="ColorRect" parent="."]
+[node name="LowerWallBand" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -84.0
+offset_top = -94.0
 grow_horizontal = 2
 grow_vertical = 0
-color = Color(0.14, 0.11, 0.09, 0.92)
-
-[node name="WallGoldTrim" type="ColorRect" parent="LowerWallBand"]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 3.0
-grow_horizontal = 2
-color = Color(0.76, 0.6, 0.24, 0.88)
+mouse_filter = 2
+theme_type_variation = &"PanelHudDark"
 
 [node name="BuildingsLayer" type="Control" parent="."]
 layout_mode = 1
@@ -81,9 +70,9 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 104.0
-offset_top = 68.0
-offset_right = -264.0
-offset_bottom = -120.0
+offset_top = 70.0
+offset_right = -268.0
+offset_bottom = -124.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -94,32 +83,38 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 14.0
-offset_top = -310.0
-offset_right = 92.0
-offset_bottom = -96.0
+offset_top = -316.0
+offset_right = 98.0
+offset_bottom = -104.0
 grow_vertical = 0
 theme_override_constants/separation = 10
 
 [node name="RewardsButton" type="Button" parent="LeftRail"]
-custom_minimum_size = Vector2(76, 60)
+custom_minimum_size = Vector2(82, 62)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "🎁
-Bổng Lộc"
+theme_type_variation = &"ButtonSecondary"
+theme_override_font_sizes/font_size = 11
+text = "Bổng Lộc"
+icon_alignment = 1
+vertical_icon_alignment = 0
 
 [node name="ChronicleButton" type="Button" parent="LeftRail"]
-custom_minimum_size = Vector2(76, 60)
+custom_minimum_size = Vector2(82, 62)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "📜
-Sử Ký"
+theme_type_variation = &"ButtonSecondary"
+theme_override_font_sizes/font_size = 11
+text = "Sử Ký"
+icon_alignment = 1
+vertical_icon_alignment = 0
 
 [node name="HonorsButton" type="Button" parent="LeftRail"]
-custom_minimum_size = Vector2(76, 60)
+custom_minimum_size = Vector2(82, 62)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "🏆
-Vinh Danh"
+theme_type_variation = &"ButtonSecondary"
+theme_override_font_sizes/font_size = 11
+text = "Vinh Danh"
+icon_alignment = 1
+vertical_icon_alignment = 0
 
 [node name="ExpeditionButton" type="Button" parent="."]
 layout_mode = 1
@@ -127,13 +122,13 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 14.0
-offset_top = -72.0
-offset_right = 194.0
+offset_top = -74.0
+offset_right = 200.0
 offset_bottom = -16.0
 grow_vertical = 0
+theme_type_variation = &"ButtonPrimary"
 theme_override_font_sizes/font_size = 17
-theme_override_styles/normal = ExtResource("6_btnp")
-text = "⚔  VIỄN CHINH"
+text = "VIỄN CHINH"
 
 [node name="TacticsDrawer" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -151,18 +146,18 @@ grow_vertical = 2
 theme_override_constants/separation = 4
 
 [node name="DrawerToggleButton" type="Button" parent="TacticsDrawer"]
-custom_minimum_size = Vector2(30, 84)
+custom_minimum_size = Vector2(34, 84)
 layout_mode = 2
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = ExtResource("7_btna")
+theme_type_variation = &"ButtonIconSquare"
 tooltip_text = "Thu gọn / mở rộng bảng Chiến thuật"
-text = "▶"
+text = ""
 
 [node name="DrawerPanel" type="PanelContainer" parent="TacticsDrawer"]
-custom_minimum_size = Vector2(214, 0)
+custom_minimum_size = Vector2(216, 0)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"PanelHudDark"
 
 [node name="Margin" type="MarginContainer" parent="TacticsDrawer/DrawerPanel"]
 layout_mode = 2
@@ -176,51 +171,51 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="InfantryTacticButton" type="Button" parent="TacticsDrawer/DrawerPanel/Margin/VBox"]
-custom_minimum_size = Vector2(198, 62)
+custom_minimum_size = Vector2(198, 60)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Chiến Thuật Bộ Binh
 Luyện tập 0/1"
-icon = ExtResource("8_inf")
+icon = ExtResource("6_inf")
 alignment = 0
 expand_icon = true
 
 [node name="CavalryTacticButton" type="Button" parent="TacticsDrawer/DrawerPanel/Margin/VBox"]
-custom_minimum_size = Vector2(198, 62)
+custom_minimum_size = Vector2(198, 60)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Chiến Thuật Kỵ Binh
 Luyện tập 0/1"
-icon = ExtResource("9_cav")
+icon = ExtResource("7_cav")
 alignment = 0
 expand_icon = true
 
 [node name="ArcherTacticButton" type="Button" parent="TacticsDrawer/DrawerPanel/Margin/VBox"]
-custom_minimum_size = Vector2(198, 62)
+custom_minimum_size = Vector2(198, 60)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Chiến Thuật Cung Thủ
 Luyện tập 0/1"
-icon = ExtResource("10_arc")
+icon = ExtResource("8_arc")
 alignment = 0
 expand_icon = true
 
 [node name="NavalTacticButton" type="Button" parent="TacticsDrawer/DrawerPanel/Margin/VBox"]
-custom_minimum_size = Vector2(198, 62)
+custom_minimum_size = Vector2(198, 60)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "Chiến Thuật Thủy Quân
 Luyện tập 0/1"
-icon = ExtResource("11_nav")
+icon = ExtResource("9_nav")
 alignment = 0
 expand_icon = true
 
 [node name="SuppressionButton" type="Button" parent="TacticsDrawer/DrawerPanel/Margin/VBox"]
-custom_minimum_size = Vector2(198, 62)
+custom_minimum_size = Vector2(198, 56)
 layout_mode = 2
+theme_type_variation = &"ButtonPrimary"
 theme_override_font_sizes/font_size = 13
-theme_override_styles/normal = ExtResource("7_btna")
-text = "⚔  Bình Định  ·  ×3"
+text = "Bình Định  ·  x3"
 
 [node name="BottomDock" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -230,43 +225,41 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -256.0
-offset_top = -104.0
+offset_top = -98.0
 offset_right = 256.0
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="GeneralsButton" type="Button" parent="BottomDock"]
-custom_minimum_size = Vector2(166, 86)
+custom_minimum_size = Vector2(166, 78)
 layout_mode = 2
+theme_type_variation = &"ButtonPrimary"
 theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = ExtResource("6_btnp")
 text = "DANH TƯỚNG"
-icon = ExtResource("12_emblem")
+icon = ExtResource("10_emblem")
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
 [node name="InventoryButton" type="Button" parent="BottomDock"]
-custom_minimum_size = Vector2(154, 86)
+custom_minimum_size = Vector2(154, 78)
 layout_mode = 2
+theme_type_variation = &"ButtonSecondary"
 theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = ExtResource("7_btna")
 text = "HÀNH TRANG"
-icon = ExtResource("13_inv")
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
 [node name="ShopButton" type="Button" parent="BottomDock"]
-custom_minimum_size = Vector2(154, 86)
+custom_minimum_size = Vector2(154, 78)
 layout_mode = 2
+theme_type_variation = &"ButtonSecondary"
 theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = ExtResource("7_btna")
 text = "THƯƠNG KHỐ"
-icon = ExtResource("14_shop")
 icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true

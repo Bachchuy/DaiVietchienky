@@ -1,0 +1,158 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Theme" path="res://ui/common/theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://ui/battle_hud/unit_quick_card.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_sword.tres" id="3_sword"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_shield.tres" id="4_shield"]
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/ui/icons/ic_boots.tres" id="5_boots"]
+
+[node name="UnitQuickCard" type="PanelContainer"]
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = -238.0
+offset_right = 358.0
+offset_bottom = -94.0
+grow_vertical = 0
+custom_minimum_size = Vector2(332, 134)
+theme = ExtResource("1_theme")
+theme_type_variation = &"PanelCardDark"
+script = ExtResource("2_script")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="HBox" type="HBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PortraitFrame" type="PanelContainer" parent="Margin/HBox"]
+custom_minimum_size = Vector2(76, 96)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"PanelPill"
+
+[node name="Portrait" type="TextureRect" parent="Margin/HBox/PortraitFrame"]
+texture_filter = 2
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RightVBox" type="VBoxContainer" parent="Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="HeaderRow" type="HBoxContainer" parent="Margin/HBox/RightVBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TitleBox" type="VBoxContainer" parent="Margin/HBox/RightVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="NameLabel" type="Label" parent="Margin/HBox/RightVBox/HeaderRow/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.48, 1)
+theme_override_font_sizes/font_size = 15
+text = "Trần Thái Tông"
+clip_text = true
+
+[node name="SubLabel" type="Label" parent="Margin/HBox/RightVBox/HeaderRow/TitleBox"]
+layout_mode = 2
+theme_type_variation = &"LabelMuted"
+theme_override_font_sizes/font_size = 12
+text = "Cấm vệ · Cấp 1 (3x)"
+clip_text = true
+
+[node name="DetailButton" type="Button" parent="Margin/HBox/RightVBox/HeaderRow"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"ButtonIconSquare"
+tooltip_text = "Xem chi tiết đơn vị"
+text = ""
+
+[node name="CloseButton" type="Button" parent="Margin/HBox/RightVBox/HeaderRow"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"ButtonIconSquare"
+tooltip_text = "Đóng thẻ"
+text = ""
+
+[node name="HpRow" type="HBoxContainer" parent="Margin/HBox/RightVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HpBar" type="ProgressBar" parent="Margin/HBox/RightVBox/HpRow"]
+custom_minimum_size = Vector2(110, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="HpLabel" type="Label" parent="Margin/HBox/RightVBox/HpRow"]
+layout_mode = 2
+theme_type_variation = &"LabelStat"
+theme_override_font_sizes/font_size = 12
+text = "528/528"
+
+[node name="StatsRow" type="HBoxContainer" parent="Margin/HBox/RightVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AtkIcon" type="TextureRect" parent="Margin/HBox/RightVBox/StatsRow"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_sword")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AtkLabel" type="Label" parent="Margin/HBox/RightVBox/StatsRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "20-28"
+
+[node name="DefIcon" type="TextureRect" parent="Margin/HBox/RightVBox/StatsRow"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_shield")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DefLabel" type="Label" parent="Margin/HBox/RightVBox/StatsRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "12"
+
+[node name="MpIcon" type="TextureRect" parent="Margin/HBox/RightVBox/StatsRow"]
+custom_minimum_size = Vector2(15, 15)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_boots")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MpLabel" type="Label" parent="Margin/HBox/RightVBox/StatsRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "6"
+
+[node name="MoraleIcon" type="TextureRect" parent="Margin/HBox/RightVBox/StatsRow"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5

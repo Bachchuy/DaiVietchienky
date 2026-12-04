@@ -220,15 +220,14 @@ func _add_clash_marker(pos: Vector2) -> void:
 	disc.add_theme_stylebox_override("panel", sb)
 	badge.add_child(disc)
 
-	var lbl := Label.new()
-	lbl.size = Vector2(36.0, 36.0)
-	lbl.text = "⚔"
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 20)
-	lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.82, 1.0))
-	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	badge.add_child(lbl)
+	var icon_rect := TextureRect.new()
+	icon_rect.position = Vector2(7.0, 7.0)
+	icon_rect.size = Vector2(22.0, 22.0)
+	icon_rect.texture = UiIcons.get_icon(&"sword")
+	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.add_child(icon_rect)
 
 
 func _add_commander_pin(world_pos: Vector2, gen: GeneralDef, is_player: bool) -> void:
