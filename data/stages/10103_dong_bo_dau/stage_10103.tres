@@ -1,0 +1,544 @@
+[gd_resource type="Resource" script_class="StageDef" format=3]
+
+[ext_resource type="Script" path="res://data/defs/stage_condition_def.gd" id="1_cond"]
+[ext_resource type="Script" path="res://data/defs/dialogue_line_def.gd" id="2_dlg"]
+[ext_resource type="Script" path="res://data/defs/stage_facility_def.gd" id="3_fac"]
+[ext_resource type="Script" path="res://data/defs/stage_faction_def.gd" id="4_faction"]
+[ext_resource type="Script" path="res://data/defs/named_area_def.gd" id="5_area"]
+[ext_resource type="Script" path="res://data/defs/unit_placement_def.gd" id="6_unit"]
+[ext_resource type="Script" path="res://data/defs/stage_def.gd" id="7_stage"]
+[ext_resource type="Script" path="res://data/defs/scenario_event_def.gd" id="8_evt"]
+[ext_resource type="Script" path="res://data/defs/terrain_override_def.gd" id="9_terr"]
+
+[sub_resource type="Resource" id="Resource_f1"]
+script = ExtResource("4_faction")
+faction_id = 1
+display_name = "Đại Việt"
+is_player = true
+start_coin = 500
+start_food = 2600
+start_tech = 60
+
+[sub_resource type="Resource" id="Resource_f2"]
+script = ExtResource("4_faction")
+faction_id = 2
+display_name = "Quân Mông Cổ"
+ai_archetype_id = &"DefensiveGarrison"
+start_coin = 350
+start_food = 2800
+start_tech = 40
+
+[sub_resource type="Resource" id="Resource_fac1"]
+script = ExtResource("3_fac")
+facility_instance_id = &"dock_nhi_ha"
+facility_type = &"Dock"
+display_name = "Bến Sông Nhị Hà"
+owner_faction_id = 1
+hex_odd_r = Vector2i(11, 9)
+initial_hp = 160
+
+[sub_resource type="Resource" id="Resource_fac2"]
+script = ExtResource("3_fac")
+facility_instance_id = &"camp_nam_thang_long"
+facility_type = &"Camp"
+display_name = "Trại Nam Thăng Long"
+owner_faction_id = 1
+hex_odd_r = Vector2i(5, 10)
+initial_hp = 150
+
+[sub_resource type="Resource" id="Resource_fac3"]
+script = ExtResource("3_fac")
+facility_instance_id = &"camp_dong_bo_dau"
+facility_type = &"Fort"
+display_name = "Doanh Trại Đông Bộ Đầu"
+owner_faction_id = 2
+hex_odd_r = Vector2i(7, 2)
+initial_hp = 220
+is_objective = true
+
+[sub_resource type="Resource" id="Resource_fac4"]
+script = ExtResource("3_fac")
+facility_instance_id = &"city_thang_long"
+facility_type = &"City"
+display_name = "Hoàng Thành Thăng Long"
+owner_faction_id = 2
+hex_odd_r = Vector2i(3, 3)
+initial_hp = 260
+
+[sub_resource type="Resource" id="Resource_area1"]
+script = ExtResource("5_area")
+area_id = &"area_dong_bo_dau"
+display_name = "Doanh Trại Đông Bộ Đầu"
+cells_odd_r = Array[Vector2i]([Vector2i(6, 2), Vector2i(7, 2), Vector2i(8, 2), Vector2i(6, 3), Vector2i(7, 3), Vector2i(8, 3)])
+
+[sub_resource type="Resource" id="Resource_u101"]
+script = ExtResource("6_unit")
+unit_id = 101
+faction_id = 1
+troop_id = 40101
+general_id = 1008
+hex_odd_r = Vector2i(5, 9)
+num_stacks = 4
+
+[sub_resource type="Resource" id="Resource_u102"]
+script = ExtResource("6_unit")
+unit_id = 102
+faction_id = 1
+troop_id = 40502
+general_id = 1009
+hex_odd_r = Vector2i(8, 9)
+num_stacks = 3
+
+[sub_resource type="Resource" id="Resource_u103"]
+script = ExtResource("6_unit")
+unit_id = 103
+faction_id = 1
+troop_id = 40101
+hex_odd_r = Vector2i(4, 8)
+num_stacks = 2
+
+[sub_resource type="Resource" id="Resource_u104"]
+script = ExtResource("6_unit")
+unit_id = 104
+faction_id = 1
+troop_id = 40102
+hex_odd_r = Vector2i(6, 8)
+num_stacks = 2
+
+[sub_resource type="Resource" id="Resource_u105"]
+script = ExtResource("6_unit")
+unit_id = 105
+faction_id = 1
+troop_id = 40104
+hex_odd_r = Vector2i(7, 8)
+num_stacks = 3
+
+[sub_resource type="Resource" id="Resource_u106"]
+script = ExtResource("6_unit")
+unit_id = 106
+faction_id = 1
+troop_id = 40103
+hex_odd_r = Vector2i(3, 9)
+num_stacks = 2
+
+[sub_resource type="Resource" id="Resource_u107"]
+script = ExtResource("6_unit")
+unit_id = 107
+faction_id = 1
+troop_id = 40201
+hex_odd_r = Vector2i(11, 8)
+num_stacks = 2
+
+[sub_resource type="Resource" id="Resource_u108"]
+script = ExtResource("6_unit")
+unit_id = 108
+faction_id = 1
+troop_id = 40102
+hex_odd_r = Vector2i(9, 8)
+num_stacks = 2
+
+[sub_resource type="Resource" id="Resource_u201"]
+script = ExtResource("6_unit")
+unit_id = 201
+faction_id = 2
+troop_id = 40903
+general_id = 9004
+hex_odd_r = Vector2i(7, 2)
+num_stacks = 4
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_u202"]
+script = ExtResource("6_unit")
+unit_id = 202
+faction_id = 2
+troop_id = 40904
+general_id = 9005
+hex_odd_r = Vector2i(4, 3)
+num_stacks = 3
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_u203"]
+script = ExtResource("6_unit")
+unit_id = 203
+faction_id = 2
+troop_id = 40903
+hex_odd_r = Vector2i(6, 4)
+num_stacks = 2
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_u204"]
+script = ExtResource("6_unit")
+unit_id = 204
+faction_id = 2
+troop_id = 40904
+hex_odd_r = Vector2i(8, 4)
+num_stacks = 2
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_u205"]
+script = ExtResource("6_unit")
+unit_id = 205
+faction_id = 2
+troop_id = 40903
+hex_odd_r = Vector2i(3, 4)
+num_stacks = 2
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_u206"]
+script = ExtResource("6_unit")
+unit_id = 206
+faction_id = 2
+troop_id = 40904
+hex_odd_r = Vector2i(9, 3)
+num_stacks = 2
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_u207"]
+script = ExtResource("6_unit")
+unit_id = 207
+faction_id = 2
+troop_id = 40601
+hex_odd_r = Vector2i(5, 2)
+num_stacks = 2
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_u208"]
+script = ExtResource("6_unit")
+unit_id = 208
+faction_id = 2
+troop_id = 40903
+hex_odd_r = Vector2i(10, 4)
+num_stacks = 2
+facing_dir = -1
+
+[sub_resource type="Resource" id="Resource_dlg1"]
+script = ExtResource("2_dlg")
+dialogue_id = &"talk_10103_khai_tran"
+speaker_general_id = 1008
+speaker_name = "Vua Trần Thái Tông"
+text = "Quân Mông Cổ ở Thăng Long đã hết lương, đóng trại tại Đông Bộ Đầu! Đêm nay thủy bộ cùng tiến công, thu phục kinh thành!"
+
+[sub_resource type="Resource" id="Resource_dlg2"]
+script = ExtResource("2_dlg")
+dialogue_id = &"talk_10103_tap_kich"
+speaker_general_id = 1009
+speaker_name = "Lê Phụ Trần"
+text = "Đánh úp Đông Bộ Đầu trong đêm thành công! Giặc rối loạn bỏ trại, toàn quân thừa thắng xông lên!"
+
+[sub_resource type="Resource" id="Resource_evt1"]
+script = ExtResource("8_evt")
+event_id = &"evt_10103_night_raid"
+trigger_round = 2
+actions = Array[Dictionary]([{
+"duration": 1.0,
+"hex": Vector2i(7, 2),
+"type": "CameraFocus"
+}, {
+"area_id": "area_dong_bo_dau",
+"faction": 2,
+"morale_delta": -1,
+"type": "ApplyAreaEffect"
+}, {
+"dialogue_id": "talk_10103_tap_kich",
+"type": "PlayDialogue"
+}])
+
+[sub_resource type="Resource" id="Resource_vc1"]
+script = ExtResource("1_cond")
+condition_type = &"capture_facility"
+target_id = &"camp_dong_bo_dau"
+description = "Chiếm lại Doanh Trại Đông Bộ Đầu (7,2)"
+
+[sub_resource type="Resource" id="Resource_vc2"]
+script = ExtResource("1_cond")
+condition_type = &"defeat_general_and_hold"
+target_id = &"9004"
+description = "Hạ Ngột Lương Hợp Thai và chiếm Đông Bộ Đầu"
+
+[sub_resource type="Resource" id="Resource_dc1"]
+script = ExtResource("1_cond")
+condition_type = &"general_defeated"
+target_id = &"1008"
+description = "Vua Trần Thái Tông trọng thương"
+
+[sub_resource type="Resource" id="Resource_sc1"]
+script = ExtResource("1_cond")
+condition_type = &"star_1"
+threshold = 1
+description = "Thắng trận"
+
+[sub_resource type="Resource" id="Resource_sc2"]
+script = ExtResource("1_cond")
+condition_type = &"star_2"
+threshold = 8
+description = "Thắng <= 8 vòng"
+
+[sub_resource type="Resource" id="Resource_sc3"]
+script = ExtResource("1_cond")
+condition_type = &"star_3"
+threshold = 20
+description = "Tổn thất HP <= 20%"
+
+[sub_resource type="Resource" id="Resource_t_rv11_1"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(11, 1)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv11_2"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(11, 2)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv11_3"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(11, 3)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv11_4"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(11, 4)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv11_5"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(11, 5)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv11_6"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(11, 6)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv11_7"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(11, 7)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv11_8"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(11, 8)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv11_9"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(11, 9)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv11_a"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(11, 10)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv12_1"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(12, 1)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv12_2"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(12, 2)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv12_3"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(12, 3)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv12_4"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(12, 4)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv12_5"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(12, 5)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv12_6"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(12, 6)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv12_7"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(12, 7)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv12_8"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(12, 8)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv12_9"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(12, 9)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rv12_a"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(12, 10)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_t_rd_57"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(5, 7)
+terrain_type = 7
+
+[sub_resource type="Resource" id="Resource_t_rd_66"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(6, 6)
+terrain_type = 7
+
+[sub_resource type="Resource" id="Resource_t_rd_65"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(6, 5)
+terrain_type = 7
+
+[sub_resource type="Resource" id="Resource_t_rd_75"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(7, 5)
+terrain_type = 7
+
+[sub_resource type="Resource" id="Resource_t_rd_76"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(7, 6)
+terrain_type = 7
+
+[sub_resource type="Resource" id="Resource_t_fr1"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(0, 6)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_t_fr2"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(1, 6)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_t_fr3"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(0, 7)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_t_fr4"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(1, 7)
+terrain_type = 1
+
+[sub_resource type="Resource" id="Resource_t_hl1"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(0, 1)
+terrain_type = 2
+
+[sub_resource type="Resource" id="Resource_t_hl2"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(1, 1)
+terrain_type = 2
+
+[sub_resource type="Resource" id="Resource_t_hl3"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(0, 2)
+terrain_type = 2
+
+[sub_resource type="Resource" id="Resource_t_hl4"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(1, 2)
+terrain_type = 2
+
+[sub_resource type="Resource" id="Resource_t_pl_5a"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(5, 10)
+
+[sub_resource type="Resource" id="Resource_t_pl_72"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(7, 2)
+
+[sub_resource type="Resource" id="Resource_t_pl_33"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="Resource_t_pl_59"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(5, 9)
+
+[sub_resource type="Resource" id="Resource_t_pl_89"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(8, 9)
+
+[sub_resource type="Resource" id="Resource_t_pl_48"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(4, 8)
+
+[sub_resource type="Resource" id="Resource_t_pl_68"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(6, 8)
+
+[sub_resource type="Resource" id="Resource_t_pl_78"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(7, 8)
+
+[sub_resource type="Resource" id="Resource_t_pl_39"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(3, 9)
+
+[sub_resource type="Resource" id="Resource_t_pl_98"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(9, 8)
+
+[sub_resource type="Resource" id="Resource_t_pl_43"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(4, 3)
+
+[sub_resource type="Resource" id="Resource_t_pl_64"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(6, 4)
+
+[sub_resource type="Resource" id="Resource_t_pl_84"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(8, 4)
+
+[sub_resource type="Resource" id="Resource_t_pl_34"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(3, 4)
+
+[sub_resource type="Resource" id="Resource_t_pl_93"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(9, 3)
+
+[sub_resource type="Resource" id="Resource_t_pl_52"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(5, 2)
+
+[sub_resource type="Resource" id="Resource_t_pl_a4"]
+script = ExtResource("9_terr")
+hex_odd_r = Vector2i(10, 4)
+
+[resource]
+script = ExtResource("7_stage")
+stage_id = 10103
+campaign_id = &"tran_1258"
+campaign_name = "Kháng Nguyên Lần I (1258)"
+stage_order = 3
+theater = "hybrid"
+code = &"dong_bo_dau_1258"
+stage_name = "Phản Kích Đông Bộ Đầu 1258"
+historical_era = "Tran_Nguyen"
+modeling_type = "fixture"
+briefing_summary = "Tập kích tổng lực vào Doanh Trại Đông Bộ Đầu (7,2) dọc sông Nhị Hà, kết hợp bộ binh, tượng binh và thuyền chiến đánh bật quân Mông Cổ khỏi Thăng Long."
+map_width = 14
+map_height = 12
+max_rounds = 10
+enable_economy = true
+enable_fog = true
+use_master_map_base = true
+master_map_path = "res://data/maps/vietnam_master_map.res"
+crop_origin_odd_r = Vector2i(46, 38)
+factions = Array[ExtResource("4_faction")]([SubResource("Resource_f1"), SubResource("Resource_f2")])
+terrain_overrides = Array[ExtResource("9_terr")]([SubResource("Resource_t_rv11_1"), SubResource("Resource_t_rv11_2"), SubResource("Resource_t_rv11_3"), SubResource("Resource_t_rv11_4"), SubResource("Resource_t_rv11_5"), SubResource("Resource_t_rv11_6"), SubResource("Resource_t_rv11_7"), SubResource("Resource_t_rv11_8"), SubResource("Resource_t_rv11_9"), SubResource("Resource_t_rv11_a"), SubResource("Resource_t_rv12_1"), SubResource("Resource_t_rv12_2"), SubResource("Resource_t_rv12_3"), SubResource("Resource_t_rv12_4"), SubResource("Resource_t_rv12_5"), SubResource("Resource_t_rv12_6"), SubResource("Resource_t_rv12_7"), SubResource("Resource_t_rv12_8"), SubResource("Resource_t_rv12_9"), SubResource("Resource_t_rv12_a"), SubResource("Resource_t_rd_57"), SubResource("Resource_t_rd_66"), SubResource("Resource_t_rd_65"), SubResource("Resource_t_rd_75"), SubResource("Resource_t_rd_76"), SubResource("Resource_t_fr1"), SubResource("Resource_t_fr2"), SubResource("Resource_t_fr3"), SubResource("Resource_t_fr4"), SubResource("Resource_t_hl1"), SubResource("Resource_t_hl2"), SubResource("Resource_t_hl3"), SubResource("Resource_t_hl4"), SubResource("Resource_t_pl_5a"), SubResource("Resource_t_pl_72"), SubResource("Resource_t_pl_33"), SubResource("Resource_t_pl_59"), SubResource("Resource_t_pl_89"), SubResource("Resource_t_pl_48"), SubResource("Resource_t_pl_68"), SubResource("Resource_t_pl_78"), SubResource("Resource_t_pl_39"), SubResource("Resource_t_pl_98"), SubResource("Resource_t_pl_43"), SubResource("Resource_t_pl_64"), SubResource("Resource_t_pl_84"), SubResource("Resource_t_pl_34"), SubResource("Resource_t_pl_93"), SubResource("Resource_t_pl_52"), SubResource("Resource_t_pl_a4")])
+facilities = Array[ExtResource("3_fac")]([SubResource("Resource_fac1"), SubResource("Resource_fac2"), SubResource("Resource_fac3"), SubResource("Resource_fac4")])
+placements = Array[ExtResource("6_unit")]([SubResource("Resource_u101"), SubResource("Resource_u102"), SubResource("Resource_u103"), SubResource("Resource_u104"), SubResource("Resource_u105"), SubResource("Resource_u106"), SubResource("Resource_u107"), SubResource("Resource_u108"), SubResource("Resource_u201"), SubResource("Resource_u202"), SubResource("Resource_u203"), SubResource("Resource_u204"), SubResource("Resource_u205"), SubResource("Resource_u206"), SubResource("Resource_u207"), SubResource("Resource_u208")])
+named_areas = Array[ExtResource("5_area")]([SubResource("Resource_area1")])
+victory_conditions = Array[ExtResource("1_cond")]([SubResource("Resource_vc1"), SubResource("Resource_vc2")])
+defeat_conditions = Array[ExtResource("1_cond")]([SubResource("Resource_dc1")])
+star_conditions = Array[ExtResource("1_cond")]([SubResource("Resource_sc1"), SubResource("Resource_sc2"), SubResource("Resource_sc3")])
+scripted_events = Array[ExtResource("8_evt")]([SubResource("Resource_evt1")])
+dialogues = Array[ExtResource("2_dlg")]([SubResource("Resource_dlg1"), SubResource("Resource_dlg2")])

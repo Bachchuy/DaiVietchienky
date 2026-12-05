@@ -11,6 +11,9 @@
 [ext_resource type="Resource" path="res://data/defs/codex/bach_dang_938.tres" id="8_cy60x"]
 [ext_resource type="Resource" path="res://data/defs/codex/bach_dang_981.tres" id="9_8n3ad"]
 [ext_resource type="Resource" path="res://data/defs/codex/bach_dang_1288.tres" id="10_7vl38"]
+[ext_resource type="Resource" path="res://data/defs/codex/phu_lo_1258.tres" id="53_cx_pl"]
+[ext_resource type="Resource" path="res://data/defs/codex/dong_bo_dau_1258.tres" id="54_cx_dbd"]
+[ext_resource type="Resource" path="res://data/defs/codex/quy_hoa_1258.tres" id="55_cx_qh"]
 [ext_resource type="Resource" path="res://data/defs/facilities/city.tres" id="12_iuxoh"]
 [ext_resource type="Resource" path="res://data/defs/facilities/capital.tres" id="12_cap7h"]
 [ext_resource type="Resource" path="res://data/defs/facilities/fort.tres" id="13_jg717"]
@@ -34,6 +37,9 @@
 [ext_resource type="Resource" path="res://data/defs/generals/9001_o_ma_nhi.tres" id="28_2hh2s"]
 [ext_resource type="Resource" path="res://data/defs/tables/morale_table.tres" id="29_o51o8"]
 [ext_resource type="Resource" path="res://data/stages/10101_binh_le_nguyen/stage_10101.tres" id="32_a6it7"]
+[ext_resource type="Resource" path="res://data/stages/10102_phu_lo/stage_10102.tres" id="56_st_pl"]
+[ext_resource type="Resource" path="res://data/stages/10103_dong_bo_dau/stage_10103.tres" id="57_st_dbd"]
+[ext_resource type="Resource" path="res://data/stages/10104_quy_hoa/stage_10104.tres" id="58_st_qh"]
 [ext_resource type="Resource" path="res://data/stages/tutorial_01_co_ban/stage_90101.tres" id="50_tut01"]
 [ext_resource type="Resource" path="res://data/stages/tutorial_02_chien_thuat/stage_90102.tres" id="51_tut02"]
 [ext_resource type="Resource" path="res://data/stages/tutorial_03_kinh_te_suong_mu/stage_90103.tres" id="52_tut03"]
@@ -61,9 +67,9 @@ troops = Array[ExtResource("36_whejx")]([ExtResource("37_tls68"), ExtResource("3
 generals = Array[ExtResource("13_su7vl")]([ExtResource("23_m2h0q"), ExtResource("24_ieywj"), ExtResource("25_yi4i1"), ExtResource("25_tqk02"), ExtResource("26_su7vl"), ExtResource("27_tfkra"), ExtResource("28_2hh2s")])
 facilities = Array[ExtResource("4_m5v3q")]([ExtResource("12_iuxoh"), ExtResource("12_cap7h"), ExtResource("13_jg717"), ExtResource("14_5q3dy"), ExtResource("15_xq74r"), ExtResource("16_m5v3q"), ExtResource("17_voja2"), ExtResource("18_wo67d"), ExtResource("19_3khi8"), ExtResource("20_e0117"), ExtResource("21_nk80d")])
 tactics = Array[ExtResource("33_y2q5k")]([ExtResource("35_rvpjq")])
-codex_entries = Array[ExtResource("2_5q3dy")]([ExtResource("7_hwjn3"), ExtResource("8_cy60x"), ExtResource("9_8n3ad"), ExtResource("10_7vl38")])
+codex_entries = Array[ExtResource("2_5q3dy")]([ExtResource("7_hwjn3"), ExtResource("8_cy60x"), ExtResource("9_8n3ad"), ExtResource("10_7vl38"), ExtResource("53_cx_pl"), ExtResource("54_cx_dbd"), ExtResource("55_cx_qh")])
 ai_archetypes = Array[ExtResource("1_jg717")]([ExtResource("2_62euc"), ExtResource("3_vcksc"), ExtResource("4_18bwp"), ExtResource("5_rkd3y")])
-stages = Array[ExtResource("22_f87rs")]([ExtResource("32_a6it7"), ExtResource("50_tut01"), ExtResource("51_tut02"), ExtResource("52_tut03")])
+stages = Array[ExtResource("22_f87rs")]([ExtResource("32_a6it7"), ExtResource("56_st_pl"), ExtResource("57_st_dbd"), ExtResource("58_st_qh"), ExtResource("50_tut01"), ExtResource("51_tut02"), ExtResource("52_tut03")])
 strength_table = ExtResource("33_waafd")
 morale_table = ExtResource("29_o51o8")
 unit_level_table = ExtResource("49_7cqgm")
