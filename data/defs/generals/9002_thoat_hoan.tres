@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="GeneralDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_03.webp" id="1_th01"]
+[ext_resource type="Script" path="res://data/defs/general_def.gd" id="2_th02"]
+
+[resource]
+script = ExtResource("2_th02")
+general_id = 9002
+code = &"thoat_hoan"
+display_name = "Trấn Nam Vương Thoát Hoan"
+faction_id = 2
+rarity = "red"
+is_commander_in_chief = true
+source_ref = "[S12][S13]"
+command_stat = 27
+luck = 68
+general_hp_pct = 12
+fond_terrain = 0
+infantry_mult = 1.12
+archer_mult = 1.08
+cavalry_mult = 1.22
+siege_mult = 1.10
+naval_mult = 0.96
+aura_radius_hex = 2
+aura_deepen_pct = 10
+aura_resist_pct = 6
+aura_prevents_ally_death_shock = true
+unique_skill_id = &"bac_quan_ap_thanh"
+unique_skill_name = "Bắc Quân Áp Thành"
+skill_cooldown = 3
+portrait = ExtResource("1_th01")

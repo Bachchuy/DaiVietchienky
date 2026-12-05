@@ -30,6 +30,16 @@ static func get_deployed_general_ids(ctx: BattleContext, faction_id: int) -> Arr
 	return out
 
 
+static func is_general_present_on_other_faction(ctx: BattleContext, actor_fid: int, gid: int) -> bool:
+	if ctx == null or gid <= 0:
+		return false
+	for uid: int in ctx.units_order:
+		var u: BattleUnit = ctx.units_by_id.get(uid, null) as BattleUnit
+		if u != null and u.faction_id != actor_fid and u.general_def != null and u.general_def.general_id == gid:
+			return true
+	return false
+
+
 func validate(ctx: BattleContext) -> Dictionary:
 	if ctx == null:
 		return {"ok": false, "reason": "Thiếu ngữ cảnh trận đấu."}
@@ -47,9 +57,14 @@ func validate(ctx: BattleContext) -> Dictionary:
 	if ctx.registry == null:
 		return {"ok": false, "reason": "Thiếu kho dữ liệu Danh tướng."}
 	var gen: GeneralDef = ctx.registry.get_general(general_id)
-	if gen == null or gen.faction_id != actor_faction_id:
+	if gen == null:
 		return {"ok": false, "reason": "Danh tướng không hợp lệ cho phe hiện tại."}
-	if not allowed_general_ids.is_empty() and not allowed_general_ids.has(general_id):
+	if is_general_present_on_other_faction(ctx, actor_faction_id, general_id):
+		return {"ok": false, "reason": "Danh tướng này đang ở phe địch trong trận."}
+	if gen.faction_id != actor_faction_id:
+		if not allowed_general_ids.has(general_id):
+			return {"ok": false, "reason": "Hàng tướng này chưa được chiêu mộ."}
+	elif not allowed_general_ids.is_empty() and not allowed_general_ids.has(general_id):
 		return {"ok": false, "reason": "Danh tướng này chưa được chiêu mộ."}
 	if get_deployed_general_ids(ctx, actor_faction_id).has(general_id):
 		return {"ok": false, "reason": "Danh tướng này đã xuất chinh trên chiến trường."}

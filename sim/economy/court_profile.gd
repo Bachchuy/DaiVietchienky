@@ -154,6 +154,7 @@ static func ensure_defaults(profile: Dictionary) -> Dictionary:
 		if not k.is_empty() and not bld_out.has(k):
 			bld_out[k] = int(entry.get("default_level", 1))
 	out["court_buildings"] = bld_out
+	out[CapturedGenerals.PROFILE_KEY] = CapturedGenerals.get_defeated_ids(out)
 	return out
 
 
@@ -242,12 +243,14 @@ static func get_recruitable_generals(profile: Dictionary, reg: DataRegistry) -> 
 		return out
 	var owned: Array[int] = get_owned_general_ids(profile)
 	for g: GeneralDef in reg.generals:
-		if g != null and g.faction_id == 1 and not owned.has(g.general_id):
+		if g != null and not owned.has(g.general_id) and (g.faction_id == 1 or CapturedGenerals.is_enemy_general_recruitable(profile, g)):
 			out.append(g)
 	return out
 
 
 static func get_recruit_cost(g: GeneralDef) -> Dictionary:
+	if CapturedGenerals.is_enemy_general(g):
+		return CapturedGenerals.get_recruit_cost(g)
 	var rarity: String = g.rarity if g != null else "green"
 	match rarity:
 		"red":
@@ -267,8 +270,8 @@ static func can_recruit_general(profile: Dictionary, g: GeneralDef) -> Dictionar
 	var cost: Dictionary = get_recruit_cost(g)
 	if g == null or g.general_id <= 0:
 		return {"ok": false, "reason": "Danh tướng không hợp lệ.", "cost": cost}
-	if g.faction_id != 1:
-		return {"ok": false, "reason": "Chỉ có thể chiêu mộ Danh tướng Đại Việt.", "cost": cost}
+	if g.faction_id != 1 and not CapturedGenerals.is_enemy_general_recruitable(norm, g):
+		return {"ok": false, "reason": "Cần đánh bại tướng này trong trận trước khi chiêu hàng.", "cost": cost}
 	var owned: Array[int] = get_owned_general_ids(norm)
 	if owned.has(g.general_id):
 		return {"ok": false, "reason": "Danh tướng này đã gia nhập Triều Đình.", "cost": cost}
@@ -347,6 +350,10 @@ static func format_general_detail_text(g: GeneralDef, vet_entry: Dictionary = {}
 		return ""
 	var lines: PackedStringArray = [
 		"Phẩm chất: %s%s" % [get_rarity_label(g.rarity), " · Chủ Soái" if g.is_commander_in_chief else ""],
+	]
+	if CapturedGenerals.is_enemy_general(g):
+		lines.append("Trạng thái: Hàng tướng · Giả định (what_if)")
+	lines.append_array([
 		"Chỉ huy: +%d   |   Khí vận: %d   |   HP thưởng: +%d%%" % [g.command_stat, g.luck, g.general_hp_pct],
 		"",
 		"Thông thạo Binh chủng:",
@@ -361,7 +368,7 @@ static func format_general_detail_text(g: GeneralDef, vet_entry: Dictionary = {}
 			g.aura_resist_pct,
 			" | Chống sốc mất đồng minh" if g.aura_prevents_ally_death_shock else "",
 		],
-	]
+	])
 	if not vet_entry.is_empty():
 		lines.append("")
 		lines.append("Quân đoàn Cựu binh: Cấp %d (%d EXP · %d trận sống sót)" % [

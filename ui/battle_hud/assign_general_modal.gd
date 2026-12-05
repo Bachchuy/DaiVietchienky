@@ -71,7 +71,7 @@ func _refresh() -> void:
 	var added_rows: int = 0
 	for gid: int in _owned_ids:
 		var gen: GeneralDef = _ctx.registry.get_general(gid)
-		if gen == null or gen.faction_id != player_fid:
+		if gen == null or AssignGeneralCommand.is_general_present_on_other_faction(_ctx, player_fid, gid):
 			continue
 		added_rows += 1
 		_add_general_row(gen, deployed_ids.has(gid))
@@ -106,7 +106,8 @@ func _add_general_row(gen: GeneralDef, is_deployed: bool) -> void:
 	hb.add_child(vb)
 
 	var name_lbl := Label.new()
-	name_lbl.text = "%s  (%s)" % [gen.display_name, CourtProfile.get_rarity_label(gen.rarity)]
+	var suffix: String = " · Hàng tướng" if CapturedGenerals.is_enemy_general(gen, _session.get_player_faction_id()) else ""
+	name_lbl.text = "%s  (%s%s)" % [gen.display_name, CourtProfile.get_rarity_label(gen.rarity), suffix]
 	name_lbl.add_theme_color_override("font_color", Color(1.0, 0.90, 0.56, 1.0))
 	name_lbl.add_theme_font_size_override("font_size", 16)
 	vb.add_child(name_lbl)
