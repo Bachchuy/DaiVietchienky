@@ -2,6 +2,8 @@
 
 Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự án **bắt buộc** phải ghi nhận tại đây trước khi nạp vào mã nguồn. Tuyệt đối không nạp bất kỳ tệp nào trong thư mục `Assets/` cũ (đã chặn bằng `.gitignore` và `Assets/.gdignore`).
 
+> **⚠️ Rà soát 2026-12-10 (`DEC-034`, OPEN):** (1) `res://assets_placeholder/gc_rome/` hiện **local-only** (gitignore/untrack, 253 file trên máy dev) nhưng vẫn được `data/` + `game/` tham chiếu → clone sạch/CI sẽ thiếu tài nguyên; cổng phát hành `AssetIpAuditor --strict-release` phải fail cho tới khi thay sạch ở `P5-T1`/`P6-T2`. (2) Shader `faction_tint.gdshader` dùng thật nằm ở `res://assets_clean/shaders/faction_tint.gdshader`; bản sao trong `res://assets_clean/hexcrown/shaders/` (kế thừa HexCrown, ghi GPLv3 ở mục 2) hiện không được scene nào tham chiếu — cần xoá/thay trước release. Do đó `assets_clean/hexcrown/` (111 file tracked) **không** mặc nhiên là "sạch" về IP dù nằm dưới thư mục `assets_clean/`.
+
 ---
 
 ## 1. Thư viện ngoài (External Libraries / Addons)
@@ -27,7 +29,6 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 | `res://assets_clean/icons/morale_chaos.svg` | Vector SVG | Tự biên soạn mã SVG hình học sạch 100% | Độc quyền dự án (100% sạch) | Biểu tượng sĩ khí Hoảng loạn (`CHAOS`) cho `UnitView` & `UnitInspector`. |
 | `res://assets_clean/emblems/dai_viet_emblem.png` | Raster PNG `128×128` | Sinh mới bằng AI (`image-generator`) — họa tiết trống đồng Đông Sơn & rồng mây thời Trần trên nền sơn son | Độc quyền dự án (100% sạch) | Huy hiệu phe Đại Việt trên HUD & cờ chỉ huy. |
 | `res://assets_clean/emblems/dai_nguyen_emblem.png` | Raster PNG `128×128` | Sinh mới bằng AI (`image-generator`) — khiên sắt & mũ trụ sừng thảo nguyên kết hợp sóng nước | Độc quyền dự án (100% sạch) | Huy hiệu phe Đại Nguyên trên HUD & cờ chỉ huy. |
-| `res://data/battles/battle_10101.json` | JSON tĩnh | Biên soạn mới 100% từ thông số GDD v3.4.1 | Độc quyền dự án (100% sạch) | Dữ liệu tham chiếu bản đồ, quân số & sự kiện kịch bản Slice-01 Đại Chiến Bạch Đằng 1288 (thay thế hẳn ở R3). |
 | `res://assets_clean/shaders/hit_flash.gdshader` | Godot Shader (`canvas_item`) | Tự biên soạn mới 100% (`gl_compatibility` safe) | Độc quyền dự án (100% sạch) | Hiệu ứng chớp trắng 50ms khi trúng đòn (tự gỡ material về `null` bảo toàn 2D batching). |
 | `res://assets_clean/shaders/water_flow.gdshader` | Godot Shader (`canvas_item`) | Tự biên soạn mới 100% (`gl_compatibility` safe) | Độc quyền dự án (100% sạch) | Hiệu ứng gợn sóng dòng chảy trên lớp `WaterAndTideLayer` (`z=4`). |
 | `res://assets_clean/audio/sfx_sword_hit.wav` | Audio PCM 16-bit WAV (22050 Hz) | Tổng hợp toán học sóng âm sạch 100% (Python `wave`/`math`) | Độc quyền dự án (100% sạch) | Âm thanh va chạm binh khí cận chiến (`sword_hit`). |
@@ -37,11 +38,6 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 | `res://assets_clean/audio/sfx_fire_ignite.wav` | Audio PCM 16-bit WAV (22050 Hz) | Tổng hợp toán học sóng âm sạch 100% (Python `wave`/`math`) | Độc quyền dự án (100% sạch) | Âm thanh hỏa công bùng cháy trên sông (`fire_ignite`). |
 | `res://assets_clean/audio/sfx_ui_click.wav` | Audio PCM 16-bit WAV (22050 Hz) | Tổng hợp toán học sóng âm sạch 100% (Python `wave`/`math`) | Độc quyền dự án (100% sạch) | Âm thanh chạm nút giao diện (`ui_click`). |
 | `res://assets_clean/audio/bgm_bach_dang_ambient.wav` | Audio PCM 16-bit WAV (22050 Hz) | Tổng hợp âm giai ngũ cung sạch 100% (Python `wave`/`math`) | Độc quyền dự án (100% sạch) | Nhạc nền hào khí sông Bạch Đằng (`bgm_bach_dang`). |
-| `res://data/battles/battle_10102.json` | JSON tĩnh | Biên soạn mới 100% từ thông số GDD v3.4.1 | Độc quyền dự án (100% sạch) | Kịch bản màn 2 Chiến dịch thời Trần: Hội Thề Bình Than & Phòng Tuyến Vạn Kiếp 1282. |
-| `res://data/battles/battle_10103.json` | JSON tĩnh | Biên soạn mới 100% từ thông số GDD v3.4.1 | Độc quyền dự án (100% sạch) | Kịch bản màn 3 Chiến dịch thời Trần: Phá Trận Bến Hàm Tử 1285. |
-| `res://data/battles/battle_10104.json` | JSON tĩnh | Biên soạn mới 100% từ thông số GDD v3.4.1 | Độc quyền dự án (100% sạch) | Kịch bản màn 4 Chiến dịch thời Trần: Đoạt Giáo Chương Dương Độ 1285. |
-| `res://data/battles/battle_10105.json` | JSON tĩnh | Biên soạn mới 100% từ thông số GDD v3.4.1 | Độc quyền dự án (100% sạch) | Kịch bản màn 5 Chiến dịch thời Trần (`enable_economy: true`): Phục Kích Đoàn Lương Vân Đồn 1288. |
-| `res://data/battles/battle_10106.json` | JSON tĩnh | Biên soạn mới 100% từ thông số GDD v3.4.1 | Độc quyền dự án (100% sạch) | Kịch bản màn 6 Chiến dịch thời Trần: Truy Kích Nội Bàng – Vạn Kiếp 1288. |
 | `res://data/defs/troop_def.gd` | GDScript `Resource` | Tự biên soạn mới 100% theo GDD v3.5 (`R2-T1`) | Độc quyền dự án (100% sạch) | Định nghĩa Custom `Resource` binh chủng (`TroopDef`) chỉnh trong Godot Inspector. |
 | `res://data/defs/general_def.gd` | GDScript `Resource` | Tự biên soạn mới 100% theo GDD v3.5 (`R2-T1`) | Độc quyền dự án (100% sạch) | Định nghĩa Custom `Resource` danh tướng (`GeneralDef`) chỉnh trong Godot Inspector. |
 | `res://data/defs/tactic_def.gd` | GDScript `Resource` | Tự biên soạn mới 100% theo GDD v3.5 (`R2-T1`) | Độc quyền dự án (100% sạch) | Định nghĩa Custom `Resource` mưu lược / kỹ năng (`TacticDef`) chỉnh trong Godot Inspector. |

@@ -23,44 +23,6 @@ const MORALE_COLORS: Dictionary = {
 	UnitCombatState.MoraleLevel.LOW: Color(0.98, 0.68, 0.28, 1.0),
 	UnitCombatState.MoraleLevel.CHAOS: Color(0.98, 0.36, 0.42, 1.0),
 }
-const TERRAIN_ATLAS_PATH := "res://assets_clean/daiviet/map/terrain_hex_atlas.png"
-const TERRAIN_NAMES: Dictionary = {
-	BattleMapState.TerrainType.PLAINS: "Đồng bằng",
-	BattleMapState.TerrainType.FOREST: "Rừng rậm",
-	BattleMapState.TerrainType.HILLS: "Đồi núi",
-	BattleMapState.TerrainType.SWAMP: "Đầm lầy",
-	BattleMapState.TerrainType.SHALLOW_RIVER: "Sông nông",
-	BattleMapState.TerrainType.DEEP_WATER: "Sông sâu",
-	BattleMapState.TerrainType.FORT: "Thành lũy",
-	BattleMapState.TerrainType.ROAD_PORT: "Đường / Bến",
-	BattleMapState.TerrainType.STAKED_WATER: "Bãi cọc",
-	BattleMapState.TerrainType.HIGH_MOUNTAIN: "Núi cao",
-}
-const TERRAIN_ATLAS_ROWS: Dictionary = {
-	BattleMapState.TerrainType.PLAINS: 0,
-	BattleMapState.TerrainType.FOREST: 1,
-	BattleMapState.TerrainType.HILLS: 2,
-	BattleMapState.TerrainType.SWAMP: 3,
-	BattleMapState.TerrainType.SHALLOW_RIVER: 4,
-	BattleMapState.TerrainType.DEEP_WATER: 5,
-	BattleMapState.TerrainType.FORT: 6,
-	BattleMapState.TerrainType.ROAD_PORT: 7,
-	BattleMapState.TerrainType.STAKED_WATER: 8,
-	BattleMapState.TerrainType.HIGH_MOUNTAIN: 13,
-}
-const TERRAIN_EFFECTS: Dictionary = {
-	BattleMapState.TerrainType.PLAINS: "Địa hình quang đãng, thuận lợi cho kỵ binh xung kích.",
-	BattleMapState.TerrainType.FOREST: "Giảm 20% sát thương nhận; quân Phục kích đánh không bị phản kích.",
-	BattleMapState.TerrainType.HILLS: "Giảm 15% sát thương nhận; Cung/Nỏ trên đồi tăng +10% Công.",
-	BattleMapState.TerrainType.SWAMP: "Nhận thêm +10% sát thương; Kỵ binh & Công thành giảm -15% Công.",
-	BattleMapState.TerrainType.SHALLOW_RIVER: "Xuống nước hoặc lên bờ đều phải đứng sẵn sát mép và dừng di chuyển (-50% Công, -10% thủ khi trên sông).",
-	BattleMapState.TerrainType.DEEP_WATER: "Vùng nước sâu cho Thủy quân; Bộ/Kỵ không đi thẳng vào từ bờ.",
-	BattleMapState.TerrainType.FORT: "Giảm 25% sát thương nhận; cứ điểm phòng ngự vững chắc.",
-	BattleMapState.TerrainType.ROAD_PORT: "Đường giao thông / bến bãi, hành quân cực nhanh (1 MP).",
-	BattleMapState.TerrainType.STAKED_WATER: "Bãi cọc cản thuyền địch (tốn 4 MP, nhận thêm +15% sát thương).",
-	BattleMapState.TerrainType.HIGH_MOUNTAIN: "Núi cao hiểm trở, chặn hoàn toàn mọi binh chủng.",
-}
-static var _terrain_tile_cache: Dictionary = {}
 
 @onready var panel: PanelContainer = $Center/Panel
 @onready var close_button: Button = $Center/Panel/VBox/HeaderBar/HBox/CloseButton
@@ -103,74 +65,11 @@ func _ready() -> void:
 
 
 static func get_terrain_tile_texture(terrain_id: int) -> Texture2D:
-	if terrain_id < 0:
-		return null
-	if _terrain_tile_cache.has(terrain_id):
-		return _terrain_tile_cache[terrain_id] as Texture2D
-	if not ResourceLoader.exists(TERRAIN_ATLAS_PATH):
-		return null
-	var atlas_tex: Texture2D = ResourceLoader.load(TERRAIN_ATLAS_PATH) as Texture2D
-	if atlas_tex == null:
-		return null
-	var row: int = int(TERRAIN_ATLAS_ROWS.get(terrain_id, 0))
-	var region := AtlasTexture.new()
-	region.atlas = atlas_tex
-	region.region = Rect2(0.0, float(row) * 148.0, 128.0, 148.0)
-	_terrain_tile_cache[terrain_id] = region
-	return region
+	return TerrainCatalog.get_terrain_tile_texture(terrain_id)
 
 
 static func get_terrain_details(terrain_id: int, landform_name: String = "", explored: bool = true) -> Dictionary:
-	if not explored or terrain_id < 0:
-		return {
-			"explored": false, "title": "Vùng sương mù", "subtitle": "Chưa thám hiểm",
-			"defense_text": "Chưa rõ địa hình", "defense_tone": "neutral",
-			"move_text": "Cử quân trinh sát tới gần để mở tầm nhìn.",
-			"effect_text": "Sương mù che phủ thông tin địa hình, công trình và quân địch.",
-			"tile_icon": null,
-		}
-	var base_name: String = str(TERRAIN_NAMES.get(terrain_id, "Địa hình"))
-	var title_txt: String = landform_name if not landform_name.is_empty() else base_name
-	var land_red: int = BattleMapState.get_terrain_reduction_pct(terrain_id, TroopDef.Domain.LAND)
-	var def_txt: String = "Trung tính (0%)"
-	var def_tone: String = "neutral"
-	if terrain_id == BattleMapState.TerrainType.HIGH_MOUNTAIN:
-		def_txt = "Không thể vượt qua"
-		def_tone = "hazard"
-	elif land_red > 0:
-		def_txt = "Giảm %d%% ST nhận" % land_red
-		def_tone = "good"
-	elif land_red < 0:
-		def_txt = "Nhận thêm %d%% ST" % absi(land_red)
-		def_tone = "hazard"
-
-	var inf_cost: int = int(BattleMapState.INF_MOVE_COSTS.get(terrain_id, BattleMapState.IMPASSABLE))
-	var cav_cost: int = int(BattleMapState.CAV_MOVE_COSTS.get(terrain_id, BattleMapState.IMPASSABLE))
-	var move_parts: PackedStringArray = []
-	if terrain_id == BattleMapState.TerrainType.HIGH_MOUNTAIN:
-		move_parts.append("Không thể đi qua")
-	elif terrain_id == BattleMapState.TerrainType.DEEP_WATER or terrain_id == BattleMapState.TerrainType.STAKED_WATER:
-		move_parts.append("Thủy quân: 2 MP%s" % (" (địch 4)" if terrain_id == BattleMapState.TerrainType.STAKED_WATER else ""))
-		move_parts.append("Thuyền chở: %d MP" % (3 if terrain_id == BattleMapState.TerrainType.DEEP_WATER else 4))
-	else:
-		if inf_cost != BattleMapState.IMPASSABLE:
-			move_parts.append("Bộ/Cung: %d MP" % inf_cost)
-		if cav_cost != BattleMapState.IMPASSABLE:
-			move_parts.append("Kỵ/Pháo: %d MP" % cav_cost)
-		if terrain_id == BattleMapState.TerrainType.SWAMP:
-			move_parts.append("Thủy: 4 MP")
-		elif terrain_id == BattleMapState.TerrainType.SHALLOW_RIVER:
-			move_parts.append("Thủy: 2-3 MP")
-		elif terrain_id == BattleMapState.TerrainType.ROAD_PORT:
-			move_parts.append("Thủy: 2 MP")
-	var move_txt: String = " · ".join(move_parts) if not move_parts.is_empty() else "Hạn chế di chuyển"
-	return {
-		"explored": true, "title": title_txt,
-		"subtitle": base_name if title_txt != base_name else "Địa hình chiến thuật",
-		"defense_text": def_txt, "defense_tone": def_tone,
-		"move_text": move_txt, "effect_text": str(TERRAIN_EFFECTS.get(terrain_id, "")),
-		"tile_icon": get_terrain_tile_texture(terrain_id),
-	}
+	return TerrainCatalog.get_terrain_details(terrain_id, landform_name, explored)
 
 
 func clear_inspection() -> void:
@@ -231,7 +130,7 @@ func _populate_fields(info: Dictionary, ctx: BattleContext) -> void:
 	var u: BattleUnit = info.get("unit", null) as BattleUnit
 	var fac: BattleMapState.FacilityInstance = info.get("facility", null) as BattleMapState.FacilityInstance
 	var terrain: int = int(info.get("terrain", BattleMapState.TerrainType.PLAINS))
-	var terrain_name: String = str(TERRAIN_NAMES.get(terrain, "Địa hình"))
+	var terrain_name: String = str(TerrainCatalog.TERRAIN_NAMES.get(terrain, "Địa hình"))
 	var t_pct: int = int(BattleMapState.TERRAIN_REDUCTION_PCT.get(terrain, 0))
 	var t_mod_str: String = " (%+d%% giáp)" % t_pct if t_pct != 0 else ""
 

@@ -242,3 +242,16 @@ Ghi lại toàn bộ các lựa chọn tự chủ khi gặp điểm mơ hồ ho�
   5. **Tinh gọn Bộ Kiểm thử:** Giữ 13 suite cốt lõi mặc định (fast suite `46/46`) + 2 suite opt-in (`--assets`, `--stress` tổng `55/55`), xóa 9 file test trùng lặp/hardcode.
 - **Lý do:** Cân bằng nhịp giao tranh `10101` gọn, phản hồi chiến trường rõ ràng, bám sát GDD v4.0 và giữ tốc độ chạy kiểm thử `< 2s`.
 - **Cách đổi:** Tinh chỉnh bảng `STACK_HP_CUMULATIVE_PCT` trong `sim/combat/battle_unit.gd`, hệ số `calc_situational_damage_mult` trong `sim/combat/combat_resolver.gd` hoặc `data/defs/tables/strength_table.tres`.
+
+## DEC-033 — Chương 0 Tutorial & Meta-progression Triều Đình / Hàng tướng (`P6-T1` thực tế)
+- **Bối cảnh:** GDD v4.0/`TASKS.md` gốc chỉ đặt Chương 1–3 trong `P6-T1`. Thực tế triển khai (đồng bộ lại 2026-12-10) đã phát sinh thêm Chương 0 Tutorial và lớp meta ngoài trận, cần ghi nhận để các vòng review sau không coi đây là code lạc scope.
+- **Lựa chọn:**
+  1. **Chương 0 Tutorial** gồm 3 màn ngắn (`90101` Cơ bản, `90102` Chiến thuật, `90103` Kinh tế & Sương mù) trong `data/stages/tutorial_*`, có hệ thống guide panel/beacon/pickers và test riêng `tests/test_tutorial.gd`; thắng tutorial lưu sao nhưng không làm bẩn `Veteran Corps`.
+  2. **Triều Đình / Danh Tướng** (`ui/court/*`, `sim/economy/court_profile.gd`, `CourtProfile`) là meta-progression ngoài trận: quản lý slot tướng, chiêu mộ và persist profile (`user://`).
+  3. **Hàng tướng** (`sim/economy/captured_generals.gd`): chỉ ghi nhận tướng địch bị hạ khi ta thắng trận; chiêu hàng ở Triều Đình với giá +1 bậc, gắn nhãn `Hàng tướng · Giả định`; nới `AssignGeneralCommand`/`AssignGeneralModal` để dùng Hàng tướng đã chiêu mộ nhưng **chặn khi chính tướng đó đang ở phe địch trong trận hiện tại**.
+- **Trạng thái:** Chương 0 + Chương 1 đã merge `develop` (`71f6c3d`); Hàng tướng nằm trên `feature/p6-hang-tuong` (`4ac617a` + `e0b94fc`), chờ `F5` rồi mới merge.
+
+## DEC-034 — Nợ kỹ thuật: placeholder local-only chưa tái lập được từ Git (`OPEN`)
+- **Vấn đề (phát hiện khi rà soát toàn bộ repo 2026-12-10):** Thư mục `res://assets_placeholder/gc_rome/` (253 file local) đã bị `.gitignore` và untrack khỏi GitHub, nhưng `data/defs/**/*.tres` (55 lượt tham chiếu) và `game/battle/*` (`unit_view.gd`, `battle_audio_manager.gd` 16 hằng số path, `map_prop_layer.gd`, `battle_map_view.gd`, `unit_view.tscn`) vẫn tham chiếu cứng tới nó. Hậu quả: (1) clone sạch/CI trên máy khác sẽ thiếu `SpriteFrames`/audio/ảnh công trình/thiếu portrait; (2) `export_presets.cfg` hiện không loại trừ `assets_placeholder` trong `exclude_filter`, nên export từ máy dev sẽ đóng gói asset Rome vào bản build — vi phạm tinh thần cổng IP ở `DEC-030`/`P6-T2`.
+- **Quyết định ghi nhận:** Đây là **nợ mở**, chưa chốt phương án. `AssetIpAuditor --strict-release` **phải tiếp tục fail** cho tới khi thay sạch (test `test_release_export.gd` hiện xác nhận hành vi chặn đúng này); không được nới auditor để "xanh cho đẹp".
+- **Hướng xử lý (chờ người dùng chốt ở `P5-T1`/`P6-T2` 🛑 DEC-022):** hoặc track tối thiểu tập tài nguyên đã chuyển đổi kèm nhãn `DEV_PLACEHOLDER`, hoặc thay toàn bộ tham chiếu bằng `assets_clean` + fallback null-safe để clone sạch tự chạy; đồng thời bổ sung `assets_placeholder` vào `exclude_filter`. Cho tới khi xử lý xong: không chia sẻ repo rộng rãi, không chạy CI mặc định kỳ vọng xanh, không export release.

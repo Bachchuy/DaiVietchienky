@@ -127,13 +127,16 @@
 
 ## PHA 6 — Chiến Dịch Thời Trần 3 Chương (`tran_1258/1285/1288`) & Xuất Bản Sạch Bản Quyền (`v1.0.0-mvp`)
 
-- [ ] **P6-T1 (`feature/p6-tran-campaign`):** Biên tập các trận đánh ngắn còn lại theo 3 Chương kiểu EasyTech: Chương 1 Lục chiến (`10102` Phù Lỗ, `10103` Đông Bộ Đầu, `10104` Quy Hóa), Chương 2 Công thành & Kinh tế (`10201–10205`), và Chương 3 Thủy chiến – Thủy triều (`10301` Khả Ly, `10302` Vân Đồn, `10303` Đại Chiến Bạch Đằng 1288, `10304` Truy kích Nội Bàng) bằng `TileMapLayer` + `StageDef`, dựng `CampaignMenu` phân Chương, Tutorial ngữ cảnh & `Codex`.
+- [ ] **P6-T1 (`feature/p6-tran-campaign`) — ĐANG LÀM DỞ (đồng bộ 2026-12-10):** Biên tập các trận đánh ngắn theo 3 Chương kiểu EasyTech bằng `TileMapLayer` + `StageDef`, dựng `CampaignMenu` phân Chương, Tutorial ngữ cảnh & `Codex`.
+  - `Đã xong:` **Chương 0 Tutorial** (`90101` Cơ bản, `90102` Chiến thuật, `90103` Kinh tế & Sương mù) với `test_tutorial.gd`; **Chương 1 `tran_1258`** (`10101` Bình Lệ Nguyên, `10102` Phù Lỗ, `10103` Đông Bộ Đầu, `10104` Quy Hóa) + `Codex` UI, đã merge vào `develop` (`71f6c3d`, nhánh `feature/p6-tran-campaign`); **Triều Đình / Danh Tướng / Hàng tướng** trên `feature/p6-hang-tuong` (`4ac617a`, chờ F5 + merge).
+  - `Còn lại:` Chương 2 Công thành & Kinh tế (`10201–10205`, nhánh planned `feature/p6-tran-1285`) và Chương 3 Thủy chiến – Thủy triều (`10301` Khả Ly, `10302` Vân Đồn, `10303` Đại Chiến Bạch Đằng 1288, `10304` Truy kích Nội Bàng).
   - `Nhánh:` `feature/p6-tran-campaign`
   - `Đọc:` `docs/gdd/08_scenarios_history_narrative.md`, `data/stages/10101_binh_le_nguyen/`
   - `Sửa:` `data/stages/**`, `data/registry.tres`, `ui/campaign/*`, `tests/test_tran_campaign.gd`
   - `Test:` `--suite=tran_campaign,economy,scenario` $\to$ fast suite
 
 - [ ] **P6-T2 (`feature/p6-ip-audit-export`):** Xóa bỏ hoàn toàn `res://assets_placeholder/gc_rome/`, chạy `AssetIpAuditor --strict-release` (`0%` placeholder/asset thương mại), tối ưu `export_presets.cfg` cho Web (HTML5/Wasm) & Android **60 FPS**.
+  - `Nợ tiền đề (DEC-034, mở):` `assets_placeholder/` đang local-only (gitignore/untrack) nhưng vẫn được `data/` + `game/` tham chiếu cứng → clone sạch/CI thiếu tài nguyên; `export_presets.cfg` hiện chưa loại trừ thư mục này. Phải chốt phương án xử lý trước khi chia sẻ repo, chạy CI hoặc export.
   - `Nhánh:` `feature/p6-ip-audit-export`
   - `Đọc:` `docs/gdd/13_asset_pipeline_ip.md`, `export_presets.cfg`, `ASSETS.md`
   - `Sửa:` xóa `assets_placeholder/gc_rome/`, `sim/rules/asset_ip_auditor.gd`, `export_presets.cfg`, `tests/test_release_export_and_perf.gd`
