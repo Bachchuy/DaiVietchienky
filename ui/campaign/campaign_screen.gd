@@ -81,6 +81,7 @@ func _ready() -> void:
 	if info_modal != null:
 		info_modal.confirmed.connect(func() -> void: info_modal.close_modal())
 		info_modal.cancelled.connect(func() -> void: info_modal.close_modal())
+		info_modal.visibility_changed.connect(_sync_camera_lock)
 
 	_load_master_map_and_bind()
 	var initial_cid: StringName = &"tran_1258"
@@ -104,8 +105,13 @@ func _load_master_map_and_bind() -> void:
 		if _world_map != null:
 			map_view.load_world_map(_world_map)
 			if map_view.banner_layer != null:
+				map_view.banner_layer.set_interactive(true, true)
 				map_view.banner_layer.banner_clicked.connect(_on_banner_clicked)
 			if camera != null:
+				camera.lod_changed.connect(func(_tier: StringName, z: float) -> void:
+					if map_view != null:
+						map_view.update_lod(z)
+				)
 				var rect: Rect2 = map_view.get_map_world_rect()
 				camera.set_world_bounds(rect)
 				var stage: StageDef = _registry.get_stage(10101) if _registry != null else null
@@ -142,6 +148,15 @@ func select_chapter(campaign_id: StringName) -> void:
 	_apply_chapter_button_style(chapter_03_button, campaign_id == &"tran_1288")
 	if not is_tut:
 		_rebuild_campaign_stage_pins(stars_map)
+	_sync_camera_lock()
+
+
+func _sync_camera_lock() -> void:
+	if camera == null:
+		return
+	var modal_open: bool = info_modal != null and info_modal.visible
+	var tut_open: bool = tutorial_panel != null and tutorial_panel.visible
+	camera.set_camera_locked(modal_open or tut_open)
 
 
 func refresh_progression() -> void:

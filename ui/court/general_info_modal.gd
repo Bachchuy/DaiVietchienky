@@ -68,8 +68,10 @@ func open_general(g: GeneralDef, profile: Dictionary, is_owned: bool, vet_entry:
 		title_label.text = "THÔNG TIN · %s" % g.display_name.to_upper()
 	if portrait_rect != null:
 		portrait_rect.texture = g.portrait
+	var is_captured: bool = CapturedGenerals.is_enemy_general(g)
 	if rarity_label != null:
-		rarity_label.text = "%s%s" % [CourtProfile.get_rarity_label(g.rarity), " · Chủ Soái" if g.is_commander_in_chief else ""]
+		var cap_tag: String = " · Hàng tướng · Giả định" if is_captured else ""
+		rarity_label.text = "%s%s%s" % [CourtProfile.get_rarity_label(g.rarity), " · Chủ Soái" if g.is_commander_in_chief else "", cap_tag]
 	if gear_slots_vbox != null:
 		gear_slots_vbox.visible = is_owned
 	if talent_desc_label != null:
@@ -99,8 +101,9 @@ func open_general(g: GeneralDef, profile: Dictionary, is_owned: bool, vet_entry:
 	if bio_hint_label != null:
 		bio_hint_label.visible = false
 		var src_str: String = g.source_ref if not g.source_ref.is_empty() else "Danh tướng Đại Việt thời Trần"
-		bio_hint_label.text = "Tư liệu: %s · Hào quang %d ô (+%d%% Công, +%d%% Kháng%s)." % [
-			src_str, g.aura_radius_hex, g.aura_deepen_pct, g.aura_resist_pct,
+		var cap_note: String = "Hàng tướng (Giả định — không phải sử thật). " if is_captured else ""
+		bio_hint_label.text = "%sTư liệu: %s · Hào quang %d ô (+%d%% Công, +%d%% Kháng%s)." % [
+			cap_note, src_str, g.aura_radius_hex, g.aura_deepen_pct, g.aura_resist_pct,
 			", chống sốc mất đồng minh" if g.aura_prevents_ally_death_shock else ""
 		]
 
@@ -127,7 +130,8 @@ func _sync_recruit_button(g: GeneralDef, profile: Dictionary, is_owned: bool) ->
 	var cost: Dictionary = chk.get("cost", {}) as Dictionary
 	var ok: bool = bool(chk.get("ok", false))
 	var cost_txt: String = "%d Đồng · %d HC" % [int(cost.get("gold", 0)), int(cost.get("medals", 0))]
-	recruit_button.text = ("%s — CHIÊU MỘ" % cost_txt) if ok else ("%s (CHƯA ĐỦ)" % cost_txt)
+	var verb: String = "CHIÊU HÀNG" if CapturedGenerals.is_enemy_general(g) else "CHIÊU MỘ"
+	recruit_button.text = ("%s — %s" % [cost_txt, verb]) if ok else ("%s (CHƯA ĐỦ)" % cost_txt)
 	recruit_button.disabled = not ok
 	recruit_button.tooltip_text = "" if ok else str(chk.get("reason", ""))
 

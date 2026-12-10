@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="GeneralDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_clean/daiviet/portraits/tran_khanh_du.png" id="1_tkd01"]
+[ext_resource type="Script" path="res://data/defs/general_def.gd" id="2_tkd02"]
+
+[resource]
+script = ExtResource("2_tkd02")
+general_id = 1004
+code = &"tran_khanh_du"
+display_name = "Nhân Huệ Vương Trần Khánh Dư"
+faction_id = 1
+rarity = "orange"
+is_commander_in_chief = false
+source_ref = "[S12][S13]"
+command_stat = 23
+luck = 74
+general_hp_pct = 8
+fond_terrain = 5
+infantry_mult = 1.04
+archer_mult = 1.08
+cavalry_mult = 1.04
+siege_mult = 1.0
+naval_mult = 1.22
+aura_radius_hex = 2
+aura_deepen_pct = 8
+aura_resist_pct = 4
+aura_prevents_ally_death_shock = false
+unique_skill_id = &"van_don_doat_luong"
+unique_skill_name = "Vân Đồn Đoạt Lương"
+skill_cooldown = 3
+portrait = ExtResource("1_tkd01")

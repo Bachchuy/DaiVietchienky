@@ -283,3 +283,77 @@ func test_generals_screen_slots_detail_and_recruit_persistence() -> void:
 	await pump_frames(2)
 	assert_gt(gens2.slots_scroll.scroll_horizontal, 100, "Horizontal swipe drag must scroll Generals carousel")
 	assert_false(gens2.detail_modal.visible, "Swiping must not accidentally open DetailModal")
+
+
+func test_captured_enemy_generals_unlock_pricing_and_assign_guard() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	assert_not_null(reg)
+	for gid: int in [1003, 1004, 9002, 9003]:
+		assert_not_null(reg.get_general(gid), "New general %d must load from registry" % gid)
+
+	var prof: Dictionary = CourtProfile.ensure_defaults({})
+	var g9004: GeneralDef = reg.get_general(9004)
+	var g9003: GeneralDef = reg.get_general(9003)
+	var g9002: GeneralDef = reg.get_general(9002)
+	var g9001: GeneralDef = reg.get_general(9001)
+
+	# 1. Undefeated enemy generals must NOT appear in recruitable candidates
+	var cands_before: Array[GeneralDef] = CourtProfile.get_recruitable_generals(prof, reg)
+	for cand: GeneralDef in cands_before:
+		assert_ne(cand.general_id, 9004, "Undefeated 9004 must not be recruitable")
+		assert_ne(cand.general_id, 9002, "Undefeated 9002 must not be recruitable")
+	assert_false(bool(CourtProfile.can_recruit_general(prof, g9004)["ok"]))
+
+	# 2. Defeat 9004 in Stage 10101 -> record_battle_defeats unlocks 9004 with +1 tier pricing
+	var stage: StageDef = reg.get_stage(10101)
+	var ctrl := BattleGameController.new()
+	ctrl.start_battle(stage, reg, 1258)
+	var u201: BattleUnit = ctrl.ctx.get_unit(201)
+	assert_true(u201 != null and u201.general_def != null and u201.general_def.general_id == 9004)
+	u201.cur_hp = 0
+	ctrl.ctx.sync_unit_presence(u201)
+
+	prof = CapturedGenerals.record_battle_defeats(prof, ctrl.ctx)
+	assert_true(CapturedGenerals.get_defeated_ids(prof).has(9004), "Defeating 9004 must record capture eligibility")
+	var found_9004: bool = false
+	for cand: GeneralDef in CourtProfile.get_recruitable_generals(prof, reg):
+		if cand.general_id == 9004:
+			found_9004 = true
+			break
+	assert_true(found_9004, "Captured 9004 must appear in recruitable candidates")
+	assert_eq(CourtProfile.get_recruit_cost(g9004), {"gold": 1800, "medals": 160})
+	assert_eq(CourtProfile.get_recruit_cost(g9002), {"gold": 1800, "medals": 160})
+	assert_eq(CourtProfile.get_recruit_cost(g9003), {"gold": 1500, "medals": 120})
+
+	var rec_res: Dictionary = CourtProfile.recruit_general(prof, g9004)
+	assert_true(bool(rec_res["ok"]), "Must recruit defeated enemy general 9004 with starting funds (2100g/245m >= 1800g/160m)")
+	prof = rec_res["profile"] as Dictionary
+	assert_true(CourtProfile.is_general_owned(prof, 9004))
+
+	# 3. AssignGeneralCommand guard: blocked when enemy general is active on enemy faction; allowed otherwise
+	var assign_blocked := AssignGeneralCommand.new(1, 103, 9004, [1008, 9004, 9001])
+	var res_blocked: Dictionary = ctrl.submit_command(assign_blocked)
+	assert_false(bool(res_blocked["ok"]), "Cannot assign 9004 to player when 9004 is on enemy side in this battle")
+	assert_true(str(res_blocked.get("reason", "")).contains("phe địch"))
+
+	var assign_unowned := AssignGeneralCommand.new(1, 103, 9001, [1008, 9004])
+	assert_false(bool(ctrl.submit_command(assign_unowned)["ok"]), "Cannot assign unowned enemy general 9001")
+
+	var assign_ok := AssignGeneralCommand.new(1, 103, 9001, [1008, 9004, 9001])
+	var res_ok: Dictionary = ctrl.submit_command(assign_ok)
+	assert_true(bool(res_ok["ok"]), "Owned captured general 9001 not present on enemy side can lead player unit")
+	assert_eq(ctrl.ctx.get_unit(103).general_def.general_id, g9001.general_id)
+
+	# 4. UI labels for Hang tuong
+	var row: RecruitGeneralRow = (ResourceLoader.load("res://ui/court/recruit_general_row.tscn") as PackedScene).instantiate() as RecruitGeneralRow
+	track_node(row)
+	await pump_frames(1)
+	row.bind_candidate(g9004, prof)
+	assert_true(row.name_label.text.contains("Hàng tướng"), "RecruitGeneralRow must label captured enemy general")
+
+	var modal: GeneralInfoModal = (ResourceLoader.load("res://ui/court/general_info_modal.tscn") as PackedScene).instantiate() as GeneralInfoModal
+	track_node(modal)
+	await pump_frames(1)
+	modal.open_general(g9004, prof, true, {})
+	assert_true(modal.rarity_label.text.contains("Hàng tướng"), "GeneralInfoModal must show Hang tuong status")
+	assert_true(modal.bio_hint_label.text.contains("Giả định"), "GeneralInfoModal bio hint must note what_if")

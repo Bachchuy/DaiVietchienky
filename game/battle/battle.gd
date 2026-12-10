@@ -188,6 +188,8 @@ func _is_any_ui_modal_open() -> bool:
 
 func _sync_ui_input_lock() -> void:
 	var blocked: bool = _is_any_ui_modal_open()
+	if blocked:
+		_is_left_tracking = false
 	if fsm != null:
 		fsm.set_process_unhandled_input(not blocked)
 	if camera != null:
@@ -236,7 +238,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				_is_left_tracking = true
 			elif _is_left_tracking:
 				_is_left_tracking = false
-				if mb.position.distance_to(_press_pos) <= DRAG_THRESHOLD_PX and map_view != null and fsm != null:
+				var dragged: bool = camera != null and camera.was_left_drag_just_finished()
+				if not dragged and mb.position.distance_to(_press_pos) <= DRAG_THRESHOLD_PX and map_view != null and fsm != null:
 					var world_pos: Vector2 = map_view.get_global_mouse_position()
 					fsm.handle_hex_tap(map_view.pixel_to_axial(world_pos), false)
 
@@ -244,6 +247,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_battle_started(stage_def: StageDef, ctx: BattleContext) -> void:
 	if map_view != null and ctx != null:
 		map_view.bind_battle_map(ctx.map_state, stage_def)
+		if map_view.banner_layer != null:
+			map_view.banner_layer.set_interactive(false)
 		if unit_layer != null:
 			unit_layer.sync_all_units(ctx, map_view, session.get_player_faction_id())
 		if camera != null:

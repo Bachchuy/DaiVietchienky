@@ -96,8 +96,8 @@ offset_bottom = -68.0
 theme_override_constants/separation = 3
 
 [node name="MoraleIcon" type="TextureRect" parent="WorldHud/StatusRow" unique_id=1572550296]
-texture_filter = 2
 visible = false
+texture_filter = 2
 custom_minimum_size = Vector2(18, 18)
 layout_mode = 2
 expand_mode = 1

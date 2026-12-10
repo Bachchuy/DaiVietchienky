@@ -44,14 +44,16 @@ func bind_candidate(g: GeneralDef, profile: Dictionary) -> void:
 	var cost: Dictionary = check.get("cost", {}) as Dictionary
 	var ok: bool = bool(check.get("ok", false))
 
+	var is_captured: bool = CapturedGenerals.is_enemy_general(g)
 	if portrait_rect != null:
 		portrait_rect.texture = g.portrait
 	if name_label != null:
-		name_label.text = g.display_name
+		name_label.text = "%s (Hàng tướng)" % g.display_name if is_captured else g.display_name
 	if inspect_button != null:
 		var sk_name: String = g.unique_skill_name if not g.unique_skill_name.is_empty() else str(g.unique_skill_id)
-		inspect_button.tooltip_text = "%s (%s) · Chỉ huy +%d · %s" % [
-			g.display_name, CourtProfile.get_rarity_label(g.rarity), g.command_stat, sk_name
+		var tag_prefix: String = "[Hàng tướng · Giả định] " if is_captured else ""
+		inspect_button.tooltip_text = "%s%s (%s) · Chỉ huy +%d · %s" % [
+			tag_prefix, g.display_name, CourtProfile.get_rarity_label(g.rarity), g.command_stat, sk_name
 		]
 	if cost_label != null:
 		var gold_c: int = int(cost.get("gold", 0))
@@ -60,5 +62,6 @@ func bind_candidate(g: GeneralDef, profile: Dictionary) -> void:
 		cost_label.add_theme_color_override("font_color", Color(0.14, 0.42, 0.14) if ok else Color(0.58, 0.14, 0.12))
 	if recruit_button != null:
 		recruit_button.disabled = not ok
-		recruit_button.text = "CHIÊU MỘ" if ok else "CHƯA ĐỦ"
+		var action_txt: String = "CHIÊU HÀNG" if is_captured else "CHIÊU MỘ"
+		recruit_button.text = action_txt if ok else "CHƯA ĐỦ"
 		recruit_button.tooltip_text = "" if ok else str(check.get("reason", ""))

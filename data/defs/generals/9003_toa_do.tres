@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="GeneralDef" format=3]
+
+[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/portraits/portrait_06.webp" id="1_td01"]
+[ext_resource type="Script" path="res://data/defs/general_def.gd" id="2_td02"]
+
+[resource]
+script = ExtResource("2_td02")
+general_id = 9003
+code = &"toa_do"
+display_name = "Bình Chương Toa Đô"
+faction_id = 2
+rarity = "orange"
+is_commander_in_chief = false
+source_ref = "[S12][S13]"
+command_stat = 24
+luck = 70
+general_hp_pct = 10
+fond_terrain = 0
+infantry_mult = 1.08
+archer_mult = 1.06
+cavalry_mult = 1.16
+siege_mult = 1.05
+naval_mult = 1.12
+aura_radius_hex = 2
+aura_deepen_pct = 8
+aura_resist_pct = 5
+aura_prevents_ally_death_shock = false
+unique_skill_id = &"nam_chinh_dot_kich"
+unique_skill_name = "Nam Chinh Đột Kích"
+skill_cooldown = 3
+portrait = ExtResource("1_td01")

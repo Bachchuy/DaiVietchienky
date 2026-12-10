@@ -47,6 +47,7 @@ func _ready() -> void:
 func _bind_btn(btn: Button, icon_key: StringName, icon_w: int, cb: Callable, start_disabled: bool = false, start_visible: bool = true) -> void:
 	if btn == null:
 		return
+	btn.focus_mode = Control.FOCUS_NONE
 	UiIcons.set_button_icon(btn, icon_key, icon_w)
 	UiMotion.bind_button_feedback(btn)
 	btn.disabled = start_disabled

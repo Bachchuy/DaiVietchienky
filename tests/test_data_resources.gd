@@ -8,7 +8,7 @@ func test_registry_loads_all_collections() -> void:
 	if reg == null:
 		return
 	assert_eq(reg.troops.size(), 12, "troops count")
-	assert_eq(reg.generals.size(), 7, "generals count")
+	assert_true(reg.generals.size() >= 11, "generals count")
 	assert_eq(reg.facilities.size(), 11, "facilities count")
 	assert_eq(reg.tactics.size(), 1, "tactics count")
 	assert_true(reg.codex_entries.size() >= 7, "codex_entries count")

@@ -143,6 +143,6 @@ func _refresh_status(odd_r: Vector2i) -> void:
 			str(info.get("terrain_name", "")), fac_txt,
 		]
 	else:
-		lbl_status.text = "%s | LOD: %s (zoom %.2f) | Kéo chuột phải/giữa hoặc WASD để di chuyển, cuộn chuột để zoom" % [
+		lbl_status.text = "%s | LOD: %s (zoom %.2f) | Kéo chuột trái/phải/giữa hoặc WASD để di chuyển, cuộn chuột để zoom" % [
 			mode_txt, lod_txt, camera.zoom.x,
 		]

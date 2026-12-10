@@ -42,14 +42,7 @@ func is_enemy_zoc_neutralized(
 		moving_faction_id: int,
 		allied_factions: Array[int] = []
 ) -> bool:
-	for nb: Vector2i in HexMath.get_neighbors(enemy.hex):
-		var ally: BattleMapState.MapUnitPresence = map.get_unit_at(nb)
-		if ally == null or not ally.is_alive or ally.troop_def == null:
-			continue
-		if ally.faction_id == moving_faction_id or allied_factions.has(ally.faction_id):
-			if ally.troop_def.devoid_zoc:
-				return true
-	return false
+	return HexZocRules.is_enemy_zoc_neutralized(map, enemy, moving_faction_id, allied_factions)
 
 
 func is_in_enemy_zoc(
@@ -59,19 +52,7 @@ func is_in_enemy_zoc(
 		allied_factions: Array[int] = [],
 		only_visible_enemies: bool = true
 ) -> bool:
-	if map == null or unit == null:
-		return false
-	for nb: Vector2i in HexMath.get_neighbors(hex):
-		var occ: BattleMapState.MapUnitPresence = map.get_unit_at(nb)
-		if occ == null or not occ.is_alive or occ.is_chaos:
-			continue
-		if occ.faction_id == unit.faction_id or allied_factions.has(occ.faction_id):
-			continue
-		if only_visible_enemies and not map.is_unit_visible_to(occ, unit.faction_id, allied_factions):
-			continue
-		if not is_enemy_zoc_neutralized(map, occ, unit.faction_id, allied_factions):
-			return true
-	return false
+	return HexZocRules.is_in_enemy_zoc(map, hex, unit, allied_factions, only_visible_enemies)
 
 
 func is_in_enemy_coc(
@@ -80,21 +61,7 @@ func is_in_enemy_coc(
 		unit: BattleMapState.MapUnitPresence,
 		allied_factions: Array[int] = []
 ) -> bool:
-	if map == null or unit == null:
-		return false
-	for nb: Vector2i in HexMath.get_neighbors(hex):
-		var fac: BattleMapState.FacilityInstance = map.get_facility_at(nb)
-		if fac != null and fac.owner_faction_id != 0 and fac.owner_faction_id != unit.faction_id and not allied_factions.has(fac.owner_faction_id):
-			if fac.facility_type == &"City" or fac.facility_type == &"Capital" or fac.facility_type == &"Fort":
-				var garrison: BattleMapState.MapUnitPresence = map.get_unit_at(nb)
-				var has_enemy_garrison: bool = garrison != null and garrison.is_alive and not garrison.is_chaos and garrison.faction_id == fac.owner_faction_id and map.is_unit_visible_to(garrison, unit.faction_id, allied_factions)
-				if fac.has_active_wall() or has_enemy_garrison:
-					return true
-		if map.get_terrain(nb) == BattleMapState.TerrainType.FORT:
-			var occ: BattleMapState.MapUnitPresence = map.get_unit_at(nb)
-			if occ != null and occ.is_alive and not occ.is_chaos and occ.faction_id != unit.faction_id and not allied_factions.has(occ.faction_id) and map.is_unit_visible_to(occ, unit.faction_id, allied_factions):
-				return true
-	return false
+	return HexZocRules.is_in_enemy_coc(map, hex, unit, allied_factions)
 
 
 func _compute_step_cost(
@@ -115,10 +82,12 @@ func _compute_step_cost(
 	if unit.troop_def.domain != TroopDef.Domain.NAVAL:
 		var cur_water: bool = BattleMapState.is_water_terrain(map.get_terrain(cur_hex))
 		var next_water: bool = BattleMapState.is_water_terrain(map.get_terrain(next_hex))
-		if not cur_water and next_water:
+		if cur_water != next_water:
+			if not from_start:
+				return {"valid": false}
 			river_stop = true
-		elif cur_water and not next_water:
-			base += 2
+			if cur_water and not next_water:
+				base += 2
 	var coc_mult: int = 2 if (is_in_enemy_coc(map, next_hex, unit, allied_factions) and not unit.troop_def.ignore_coc) else 1
 	var cost: int = base * coc_mult
 	if cost > remaining_mp:
@@ -292,10 +261,21 @@ func resolve_march_path(
 		if unit.troop_def.domain != TroopDef.Domain.NAVAL:
 			var from_water: bool = BattleMapState.is_water_terrain(map.get_terrain(prev_hex))
 			var to_water: bool = BattleMapState.is_water_terrain(map.get_terrain(step_hex))
-			if not from_water and to_water:
+			if from_water != to_water:
+				if i > 1:
+					var edge_idx: int = _last_unoccupied_idx(map, planned_path, i - 1)
+					return {
+						"final_hex": planned_path[edge_idx],
+						"actual_path": planned_path.slice(0, edge_idx + 1),
+						"ambushed": false,
+						"ambusher_unit_id": 0,
+						"remaining_mp": 0,
+						"entered_zoc": entered_zoc,
+						"undo_locked": entered_zoc,
+					}
 				river_stop = true
-			elif from_water and not to_water:
-				base += 2
+				if from_water and not to_water:
+					base += 2
 		var coc_mult: int = 2 if (is_in_enemy_coc(map, step_hex, unit, allied_factions) and not unit.troop_def.ignore_coc) else 1
 		var step_cost: int = base * coc_mult
 		var in_zoc: bool = (not unit.troop_def.ignore_zoc) and is_in_enemy_zoc(map, step_hex, unit, allied_factions, true)

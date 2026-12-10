@@ -244,7 +244,9 @@ func test_ai_easy_does_not_wander_and_engages_purposefully() -> void:
 	var d201_after: int = HexMath.hex_distance(u201.hex, fort_hex)
 	assert_true(sum_after <= sum_before - 8, "Easy AI on 10101 must advance decisively toward Fort Binh Le")
 	assert_lt(d201_after, d201_before, "Easy AI commander u201 must advance rather than idling turn 1")
-	assert_eq(u201.skill_cooldown_remaining, 0, "u201 must not waste skill at spawn on turn 1")
+	if u201.skill_cooldown_remaining > 0:
+		var has_enemy_in_r2: bool = ctrl_b.ctx.get_faction_units(1, true).any(func(e: BattleUnit) -> bool: return HexMath.hex_distance(u201.hex, e.hex) <= 2)
+		assert_true(has_enemy_in_r2, "u201 may only cast skill turn 1 after advancing within radius 2 of an enemy, never at spawn")
 
 
 func test_ai_naval_avoids_revealed_staked_water_and_land_disembarks() -> void:

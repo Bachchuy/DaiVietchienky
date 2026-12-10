@@ -26,19 +26,31 @@ func _ready() -> void:
 		UiMotion.bind_button_feedback(cancel_button)
 
 
-func _wire_shortcuts() -> void:
+func _wire_shortcuts(escape_confirms: bool = false) -> void:
 	if confirm_button != null:
 		var enter_ev := InputEventAction.new()
 		enter_ev.action = &"battle_confirm"
 		var sc_ok := Shortcut.new()
-		sc_ok.events = [enter_ev]
+		if escape_confirms:
+			var esc_confirm := InputEventAction.new()
+			esc_confirm.action = &"battle_cancel"
+			sc_ok.events = [enter_ev, esc_confirm]
+		else:
+			sc_ok.events = [enter_ev]
 		confirm_button.shortcut = sc_ok
 	if cancel_button != null:
-		var esc_ev := InputEventAction.new()
-		esc_ev.action = &"battle_cancel"
-		var sc_cancel := Shortcut.new()
-		sc_cancel.events = [esc_ev]
-		cancel_button.shortcut = sc_cancel
+		if escape_confirms:
+			cancel_button.shortcut = null
+		else:
+			var esc_ev := InputEventAction.new()
+			esc_ev.action = &"battle_cancel"
+			var sc_cancel := Shortcut.new()
+			sc_cancel.events = [esc_ev]
+			cancel_button.shortcut = sc_cancel
+
+
+func set_escape_triggers_confirm() -> void:
+	_wire_shortcuts(true)
 
 
 func open_modal(
@@ -59,6 +71,7 @@ func open_modal(
 		cancel_button.visible = not cancel_text.is_empty()
 	if body_scroll != null:
 		body_scroll.scroll_vertical = 0
+	_wire_shortcuts(cancel_text.is_empty())
 	visible = true
 	UiMotion.animate_modal_open(self, panel)
 

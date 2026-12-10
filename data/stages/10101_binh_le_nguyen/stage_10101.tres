@@ -14,7 +14,7 @@
 script = ExtResource("1_gfo5x")
 condition_type = &"lose_facility"
 target_id = &"fort_binh_le"
-description = "Mất Đồn Bình Lệ (7,10)"
+description = "Mất Đồn Bình Lệ"
 
 [sub_resource type="Resource" id="Resource_2inyf"]
 script = ExtResource("1_gfo5x")
@@ -406,12 +406,12 @@ terrain_type = 1
 [sub_resource type="Resource" id="Resource_fr_04"]
 script = ExtResource("9_hsmqk")
 hex_odd_r = Vector2i(0, 4)
-terrain_type = 1
+terrain_type = 4
 
 [sub_resource type="Resource" id="Resource_fr_f4"]
 script = ExtResource("9_hsmqk")
 hex_odd_r = Vector2i(15, 4)
-terrain_type = 1
+terrain_type = 4
 
 [sub_resource type="Resource" id="Resource_fr_06"]
 script = ExtResource("9_hsmqk")
@@ -583,6 +583,41 @@ script = ExtResource("9_hsmqk")
 hex_odd_r = Vector2i(15, 5)
 terrain_type = 4
 
+[sub_resource type="Resource" id="Resource_rv_14"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(1, 4)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_rv_24"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(2, 4)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_rv_64"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(6, 4)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_rv_84"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(8, 4)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_rv_94"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(9, 4)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_rv_a4"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(10, 4)
+terrain_type = 4
+
+[sub_resource type="Resource" id="Resource_rv_c4"]
+script = ExtResource("9_hsmqk")
+hex_odd_r = Vector2i(12, 4)
+terrain_type = 4
+
 [sub_resource type="Resource" id="Resource_pl_70"]
 script = ExtResource("9_hsmqk")
 hex_odd_r = Vector2i(7, 0)
@@ -634,14 +669,17 @@ hex_odd_r = Vector2i(11, 3)
 [sub_resource type="Resource" id="Resource_pl_34"]
 script = ExtResource("9_hsmqk")
 hex_odd_r = Vector2i(3, 4)
+terrain_type = 4
 
 [sub_resource type="Resource" id="Resource_pl_74"]
 script = ExtResource("9_hsmqk")
 hex_odd_r = Vector2i(7, 4)
+terrain_type = 4
 
 [sub_resource type="Resource" id="Resource_pl_b4"]
 script = ExtResource("9_hsmqk")
 hex_odd_r = Vector2i(11, 4)
+terrain_type = 4
 
 [sub_resource type="Resource" id="Resource_pl_36"]
 script = ExtResource("9_hsmqk")
@@ -716,7 +754,7 @@ description = "Giữ Đồn Bình Lệ hết Vòng 10 và diệt >= 75% địch"
 script = ExtResource("7_2fc04")
 stage_name = "Trận Bình Lệ Nguyên 1258"
 theater = "hybrid"
-briefing_summary = "Giữ phòng tuyến bờ Nam Sông Cà Lồ và Đồn Bình Lệ (7,10), chặn 3 mũi thiết kỵ Mông Cổ vượt sông từ Bạch Hạc trước khi Tướng Lê Phụ Trần xuất kích ở Vòng 4."
+briefing_summary = "Giữ phòng tuyến bờ Nam Sông Cà Lồ và Đồn Bình Lệ, chặn 3 mũi thiết kỵ Mông Cổ vượt sông từ Bạch Hạc trước khi Tướng Lê Phụ Trần xuất kích ở Vòng 4."
 map_width = 16
 map_height = 12
 enable_economy = true
@@ -724,7 +762,7 @@ use_master_map_base = true
 master_map_path = "res://data/maps/vietnam_master_map.res"
 crop_origin_odd_r = Vector2i(39, 30)
 factions = Array[ExtResource("4_ny5ab")]([SubResource("Resource_kerag"), SubResource("Resource_lwq82")])
-terrain_overrides = Array[ExtResource("9_hsmqk")]([SubResource("Resource_mt_00"), SubResource("Resource_mt_10"), SubResource("Resource_mt_01"), SubResource("Resource_mt_e0"), SubResource("Resource_mt_f0"), SubResource("Resource_mt_f1"), SubResource("Resource_hl_20"), SubResource("Resource_hl_30"), SubResource("Resource_hl_11"), SubResource("Resource_hl_c0"), SubResource("Resource_hl_d0"), SubResource("Resource_hl_e1"), SubResource("Resource_hl_03"), SubResource("Resource_hl_1a"), SubResource("Resource_hl_ea"), SubResource("Resource_hl_2b"), SubResource("Resource_hl_cb"), SubResource("Resource_fr_40"), SubResource("Resource_fr_b0"), SubResource("Resource_fr_f3"), SubResource("Resource_fr_04"), SubResource("Resource_fr_f4"), SubResource("Resource_fr_06"), SubResource("Resource_fr_f6"), SubResource("Resource_fr_17"), SubResource("Resource_fr_08"), SubResource("Resource_fr_19"), SubResource("Resource_fr_c7"), SubResource("Resource_fr_d7"), SubResource("Resource_fr_e7"), SubResource("Resource_fr_c8"), SubResource("Resource_fr_d8"), SubResource("Resource_fr_e8"), SubResource("Resource_fr_f8"), SubResource("Resource_rv_05"), SubResource("Resource_rv_15"), SubResource("Resource_dw_25"), SubResource("Resource_fd_35"), SubResource("Resource_rv_44"), SubResource("Resource_rv_54"), SubResource("Resource_dw_45"), SubResource("Resource_dw_55"), SubResource("Resource_dw_65"), SubResource("Resource_fd_75"), SubResource("Resource_dw_85"), SubResource("Resource_dw_95"), SubResource("Resource_dw_a5"), SubResource("Resource_rv_96"), SubResource("Resource_rv_a6"), SubResource("Resource_fd_b5"), SubResource("Resource_rv_c5"), SubResource("Resource_rv_d5"), SubResource("Resource_fd_e5"), SubResource("Resource_rv_d4"), SubResource("Resource_rv_e4"), SubResource("Resource_rv_f5"), SubResource("Resource_pl_70"), SubResource("Resource_pl_31"), SubResource("Resource_pl_71"), SubResource("Resource_pl_81"), SubResource("Resource_pl_b1"), SubResource("Resource_pl_32"), SubResource("Resource_pl_62"), SubResource("Resource_pl_82"), SubResource("Resource_pl_b2"), SubResource("Resource_pl_33"), SubResource("Resource_pl_73"), SubResource("Resource_pl_b3"), SubResource("Resource_pl_34"), SubResource("Resource_pl_74"), SubResource("Resource_pl_b4"), SubResource("Resource_pl_36"), SubResource("Resource_pl_56"), SubResource("Resource_pl_76"), SubResource("Resource_pl_b6"), SubResource("Resource_pl_97"), SubResource("Resource_pl_48"), SubResource("Resource_pl_78"), SubResource("Resource_pl_a8"), SubResource("Resource_pl_69"), SubResource("Resource_pl_3a"), SubResource("Resource_pl_6a"), SubResource("Resource_pl_7a"), SubResource("Resource_pl_aa"), SubResource("Resource_pl_ab")])
+terrain_overrides = Array[ExtResource("9_hsmqk")]([SubResource("Resource_mt_00"), SubResource("Resource_mt_10"), SubResource("Resource_mt_01"), SubResource("Resource_mt_e0"), SubResource("Resource_mt_f0"), SubResource("Resource_mt_f1"), SubResource("Resource_hl_20"), SubResource("Resource_hl_30"), SubResource("Resource_hl_11"), SubResource("Resource_hl_c0"), SubResource("Resource_hl_d0"), SubResource("Resource_hl_e1"), SubResource("Resource_hl_03"), SubResource("Resource_hl_1a"), SubResource("Resource_hl_ea"), SubResource("Resource_hl_2b"), SubResource("Resource_hl_cb"), SubResource("Resource_fr_40"), SubResource("Resource_fr_b0"), SubResource("Resource_fr_f3"), SubResource("Resource_fr_04"), SubResource("Resource_fr_f4"), SubResource("Resource_fr_06"), SubResource("Resource_fr_f6"), SubResource("Resource_fr_17"), SubResource("Resource_fr_08"), SubResource("Resource_fr_19"), SubResource("Resource_fr_c7"), SubResource("Resource_fr_d7"), SubResource("Resource_fr_e7"), SubResource("Resource_fr_c8"), SubResource("Resource_fr_d8"), SubResource("Resource_fr_e8"), SubResource("Resource_fr_f8"), SubResource("Resource_rv_05"), SubResource("Resource_rv_15"), SubResource("Resource_dw_25"), SubResource("Resource_fd_35"), SubResource("Resource_rv_44"), SubResource("Resource_rv_54"), SubResource("Resource_dw_45"), SubResource("Resource_dw_55"), SubResource("Resource_dw_65"), SubResource("Resource_fd_75"), SubResource("Resource_dw_85"), SubResource("Resource_dw_95"), SubResource("Resource_dw_a5"), SubResource("Resource_rv_96"), SubResource("Resource_rv_a6"), SubResource("Resource_fd_b5"), SubResource("Resource_rv_c5"), SubResource("Resource_rv_d5"), SubResource("Resource_fd_e5"), SubResource("Resource_rv_d4"), SubResource("Resource_rv_e4"), SubResource("Resource_rv_f5"), SubResource("Resource_rv_14"), SubResource("Resource_rv_24"), SubResource("Resource_rv_64"), SubResource("Resource_rv_84"), SubResource("Resource_rv_94"), SubResource("Resource_rv_a4"), SubResource("Resource_rv_c4"), SubResource("Resource_pl_70"), SubResource("Resource_pl_31"), SubResource("Resource_pl_71"), SubResource("Resource_pl_81"), SubResource("Resource_pl_b1"), SubResource("Resource_pl_32"), SubResource("Resource_pl_62"), SubResource("Resource_pl_82"), SubResource("Resource_pl_b2"), SubResource("Resource_pl_33"), SubResource("Resource_pl_73"), SubResource("Resource_pl_b3"), SubResource("Resource_pl_34"), SubResource("Resource_pl_74"), SubResource("Resource_pl_b4"), SubResource("Resource_pl_36"), SubResource("Resource_pl_56"), SubResource("Resource_pl_76"), SubResource("Resource_pl_b6"), SubResource("Resource_pl_97"), SubResource("Resource_pl_48"), SubResource("Resource_pl_78"), SubResource("Resource_pl_a8"), SubResource("Resource_pl_69"), SubResource("Resource_pl_3a"), SubResource("Resource_pl_6a"), SubResource("Resource_pl_7a"), SubResource("Resource_pl_aa"), SubResource("Resource_pl_ab")])
 facilities = Array[ExtResource("3_7bumx")]([SubResource("Resource_g8hov"), SubResource("Resource_vkaus"), SubResource("Resource_dckcl"), SubResource("Resource_6or5a")])
 placements = Array[ExtResource("6_3eef5")]([SubResource("Resource_kuwme"), SubResource("Resource_nm828"), SubResource("Resource_y37la"), SubResource("Resource_vhe4l"), SubResource("Resource_5uae8"), SubResource("Resource_u107x"), SubResource("Resource_u108x"), SubResource("Resource_u109x"), SubResource("Resource_u110x"), SubResource("Resource_u111x"), SubResource("Resource_u112x"), SubResource("Resource_h3sr3"), SubResource("Resource_orfbe"), SubResource("Resource_0rfqq"), SubResource("Resource_lvlef"), SubResource("Resource_cegtr"), SubResource("Resource_7cynw"), SubResource("Resource_7n5mq"), SubResource("Resource_u208x")])
 named_areas = Array[ExtResource("5_e42u3")]([SubResource("Resource_hnnrn"), SubResource("Resource_w6utk")])

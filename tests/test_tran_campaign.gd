@@ -71,6 +71,14 @@ func test_chapter1_stages_registered_and_valid() -> void:
 			assert_true(pt != BattleMapState.TerrainType.HIGH_MOUNTAIN and pt != BattleMapState.TerrainType.DEEP_WATER,
 				"Placement unit %d on %d must have passable terrain" % [pl.unit_id, sid])
 
+		if sid == 10101 or sid == 10102:
+			var r_start: int = 4 if sid == 10101 else 5
+			for cx: int in range(st.map_width):
+				for ry: int in [r_start, r_start + 1]:
+					var rt: int = map_state.get_terrain(HexMath.odd_r_to_axial(Vector2i(cx, ry)))
+					assert_true(BattleMapState.is_water_terrain(rt) or rt == BattleMapState.TerrainType.ROAD_PORT,
+						"Stage %d river cell (%d,%d) must be >= 2 hexes wide" % [sid, cx, ry])
+
 
 func test_campaign_stages_paths_connected() -> void:
 	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry

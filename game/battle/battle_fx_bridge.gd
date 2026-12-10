@@ -39,15 +39,8 @@ func bind_all(
 		session.faction_turn_started.connect(_on_faction_turn_started)
 	if not session.ai_turn_finished.is_connected(_on_ai_turn_finished):
 		session.ai_turn_finished.connect(_on_ai_turn_finished)
-	if not session.camera_lock_changed.is_connected(_on_camera_lock_changed):
-		session.camera_lock_changed.connect(_on_camera_lock_changed)
 	if not session.battle_ended.is_connected(_on_battle_ended):
 		session.battle_ended.connect(_on_battle_ended)
-
-
-func _on_camera_lock_changed(locked: bool) -> void:
-	if camera != null:
-		camera.set_camera_locked(locked)
 
 
 func _on_faction_turn_started(_round: int, _fid: int, is_player: bool) -> void:
