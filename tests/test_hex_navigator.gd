@@ -215,3 +215,78 @@ func test_ambush_backtrack_skips_ally_strategic_impassable_and_double_march_bloc
 	if bool(r1.get("ok", false)) and u105.current_mp > 0:
 		var r2: Dictionary = ctrl.submit_command(BattleCommands.MarchCommand.new(1, 105, u105.hex + Vector2i(1, 0)))
 		assert_false(bool(r2.get("ok", false)), "Second MarchCommand in same turn must be rejected when has_moved")
+
+
+func test_land_unit_must_stage_at_shore_before_embarking() -> void:
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var cav: TroopDef = reg.get_troop(40903)   # mp=9, LAND
+	var naval: TroopDef = reg.get_troop(40201) # mp=8, NAVAL
+
+	var map := BattleMapState.new()
+	map.init_empty(6, 4, BattleMapState.TerrainType.PLAINS, false)
+	var river_near: Vector2i = HexMath.odd_r_to_axial(Vector2i(3, 1))
+	var river_mid: Vector2i = HexMath.odd_r_to_axial(Vector2i(3, 2))
+	var river_far: Vector2i = HexMath.odd_r_to_axial(Vector2i(3, 3))
+	map.set_terrain(river_near, BattleMapState.TerrainType.SHALLOW_RIVER)
+	map.set_terrain(river_mid, BattleMapState.TerrainType.SHALLOW_RIVER)
+	map.set_terrain(river_far, BattleMapState.TerrainType.SHALLOW_RIVER)
+
+	var inland_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(1, 1))
+	var shore_hex: Vector2i = HexMath.odd_r_to_axial(Vector2i(2, 1))
+	assert_eq(HexMath.hex_distance(shore_hex, river_near), 1)
+	assert_true(HexMath.hex_distance(shore_hex, river_far) >= 2)
+
+	var cav_u := _make_unit(1, 1, Vector2i(1, 1), cav)
+	map.register_unit(cav_u)
+	var nav := HexGridNavigator.new()
+	nav.sync_graph(map)
+
+	# 1. Starting inland: can reach shore (2,1), CANNOT enter water (3,1) in same turn
+	var reach_inland: Dictionary = nav.compute_reachable_hexes(map, cav_u, 9)
+	var costs_inland: Dictionary = reach_inland["costs"] as Dictionary
+	assert_true(costs_inland.has(shore_hex), "Inland unit must reach shore hex")
+	assert_false(costs_inland.has(river_near), "Inland unit must NOT embark into water without staging at shore")
+
+	var march_res: Dictionary = nav.resolve_march_path(map, cav_u, [inland_hex, shore_hex, river_near], 9)
+	assert_eq(march_res["final_hex"] as Vector2i, shore_hex, "Defensive march resolution must stop at shore before water")
+
+	# 2. Starting on shore (2,1): CAN embark into adjacent river_near, CANNOT walk shore first to river_far
+	map.move_unit(1, shore_hex)
+	var reach_shore: Dictionary = nav.compute_reachable_hexes(map, cav_u, 9)
+	var costs_shore: Dictionary = reach_shore["costs"] as Dictionary
+	var stopped_shore: Dictionary = reach_shore["stopped_by_zoc"] as Dictionary
+	assert_true(costs_shore.has(river_near), "Unit staged on shore must be able to embark into adjacent water")
+	assert_true(bool(stopped_shore.get(river_near, false)), "Embarking must still stop movement on water hex")
+	assert_false(costs_shore.has(river_far), "Cannot walk along shore and embark into non-adjacent water in same turn")
+
+	# 3. Embarked unit disembarkation: must stage on water hex adjacent to shore, and stops on landed shore
+	var west_river: Vector2i = river_near # (3,1)
+	var east_river: Vector2i = HexMath.odd_r_to_axial(Vector2i(4, 1))
+	var east_shore: Vector2i = HexMath.odd_r_to_axial(Vector2i(5, 1))
+	map.set_terrain(east_river, BattleMapState.TerrainType.SHALLOW_RIVER)
+	map.set_terrain(east_shore, BattleMapState.TerrainType.PLAINS)
+
+	cav_u.is_embarked = true
+	map.move_unit(1, west_river)
+	var reach_emb: Dictionary = nav.compute_reachable_hexes(map, cav_u, 9)
+	var costs_emb: Dictionary = reach_emb["costs"] as Dictionary
+	var stopped_emb: Dictionary = reach_emb["stopped_by_zoc"] as Dictionary
+	assert_true(costs_emb.has(shore_hex), "Embarked unit staged next to west shore can disembark onto (2,1)")
+	assert_true(bool(stopped_emb.get(shore_hex, false)), "Disembarking must stop immediately on landed shore hex")
+	assert_false(costs_emb.has(inland_hex), "Cannot disembark and continue inland in the same turn")
+	assert_true(costs_emb.has(east_river), "Embarked unit can sail across 2-hex-wide river to (4,1)")
+	assert_false(costs_emb.has(east_shore), "Embarked unit must NOT sail across river and land on far shore (5,1) in same turn")
+
+	var sail_land_res: Dictionary = nav.resolve_march_path(map, cav_u, [west_river, east_river, east_shore], 9)
+	assert_eq(sail_land_res["final_hex"] as Vector2i, east_river, "Defensive march must stop on water before non-adjacent shore")
+
+	map.move_unit(1, east_river)
+	var reach_far: Dictionary = nav.compute_reachable_hexes(map, cav_u, 9)
+	assert_true((reach_far["costs"] as Dictionary).has(east_shore), "Embarked unit staged next to far shore (4,1) can land on (5,1)")
+	assert_true(bool((reach_far["stopped_by_zoc"] as Dictionary).get(east_shore, false)), "Landing on far shore stops movement")
+
+	# 4. NAVAL unit moves freely across water hexes
+	var nav_u := _make_unit(2, 1, Vector2i(3, 1), naval)
+	map.register_unit(nav_u)
+	var reach_naval: Dictionary = nav.compute_reachable_hexes(map, nav_u, 8)
+	assert_true((reach_naval["costs"] as Dictionary).has(river_far), "NAVAL unit movement across water must remain unaffected")

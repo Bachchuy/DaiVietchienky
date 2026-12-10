@@ -53,7 +53,7 @@ const TERRAIN_EFFECTS: Dictionary = {
 	BattleMapState.TerrainType.FOREST: "Giảm 20% sát thương nhận; quân Phục kích đánh không bị phản kích.",
 	BattleMapState.TerrainType.HILLS: "Giảm 15% sát thương nhận; Cung/Nỏ trên đồi tăng +10% Công.",
 	BattleMapState.TerrainType.SWAMP: "Nhận thêm +10% sát thương; Kỵ binh & Công thành giảm -15% Công.",
-	BattleMapState.TerrainType.SHALLOW_RIVER: "Bộ/Kỵ lội sông lên thuyền (-50% Công, -10% thủ, dừng hết lượt).",
+	BattleMapState.TerrainType.SHALLOW_RIVER: "Xuống nước hoặc lên bờ đều phải đứng sẵn sát mép và dừng di chuyển (-50% Công, -10% thủ khi trên sông).",
 	BattleMapState.TerrainType.DEEP_WATER: "Vùng nước sâu cho Thủy quân; Bộ/Kỵ không đi thẳng vào từ bờ.",
 	BattleMapState.TerrainType.FORT: "Giảm 25% sát thương nhận; cứ điểm phòng ngự vững chắc.",
 	BattleMapState.TerrainType.ROAD_PORT: "Đường giao thông / bến bãi, hành quân cực nhanh (1 MP).",

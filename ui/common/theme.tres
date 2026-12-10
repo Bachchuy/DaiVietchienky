@@ -1,6 +1,6 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://ds2nvfolqss82"]
 
-[ext_resource type="FontFile" path="res://assets_clean/fonts/BeVietnamPro-Bold.ttf" id="1_d03th"]
+[ext_resource type="FontFile" uid="uid://hpkwqjg2ms47" path="res://assets_clean/fonts/BeVietnamPro-Bold.ttf" id="1_d03th"]
 [ext_resource type="StyleBox" path="res://assets_clean/daiviet/ui/styles/btn_disabled.tres" id="2_yicly"]
 [ext_resource type="StyleBox" path="res://assets_clean/daiviet/ui/styles/btn_secondary_hover.tres" id="3_56j2n"]
 [ext_resource type="StyleBox" path="res://assets_clean/daiviet/ui/styles/btn_secondary_normal.tres" id="4_vm4l0"]
@@ -16,7 +16,7 @@
 [ext_resource type="StyleBox" path="res://assets_clean/daiviet/ui/styles/btn_primary_pressed.tres" id="14_psjl8"]
 [ext_resource type="StyleBox" path="res://assets_clean/daiviet/ui/styles/btn_stage_locked.tres" id="15_iarwj"]
 [ext_resource type="StyleBox" path="res://assets_clean/daiviet/ui/styles/btn_stage_open.tres" id="16_qkrtg"]
-[ext_resource type="FontFile" path="res://assets_clean/fonts/BeVietnamPro-Medium.ttf" id="17_yeoy3"]
+[ext_resource type="FontFile" uid="uid://c8a504us1m8vq" path="res://assets_clean/fonts/BeVietnamPro-Medium.ttf" id="17_yeoy3"]
 [ext_resource type="StyleBox" path="res://assets_clean/daiviet/ui/styles/header_ribbon.tres" id="18_rujqx"]
 [ext_resource type="FontVariation" path="res://assets_clean/fonts/EBGaramond-Bold.tres" id="19_23rvu"]
 [ext_resource type="StyleBox" path="res://assets_clean/daiviet/ui/styles/panel_card_dark.tres" id="20_gltlm"]

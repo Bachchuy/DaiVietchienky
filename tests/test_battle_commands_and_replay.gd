@@ -55,19 +55,28 @@ func test_undo_locked_by_new_fog_zoc_capture_and_attack() -> void:
 	assert_true(bool(ctrl.undo_last_march()["ok"]), "Undoing safe river entry must succeed and disembark back to land")
 	assert_false(u103.is_embarked)
 
-	var north_bank: Vector2i = HexMath.odd_r_to_axial(Vector2i(7, 4))
+	var north_bank: Vector2i = HexMath.odd_r_to_axial(Vector2i(7, 3))
 	var r_cross_1turn: Dictionary = ctrl.submit_command(BattleCommands.MarchCommand.new(1, 105, north_bank))
-	assert_false(bool(r_cross_1turn["ok"]), "Cannot leap straight across river in a single turn without stopping in water")
+	assert_false(bool(r_cross_1turn["ok"]), "Cannot leap straight across 2-hex river in a single turn")
 	assert_true(bool(ctrl.submit_command(BattleCommands.MarchCommand.new(1, 105, HexMath.odd_r_to_axial(Vector2i(7, 5))))["ok"]))
 	var u105: BattleUnit = ctrl.ctx.get_unit(105)
 	assert_true(u105.is_embarked and u105.current_mp == 0)
 
-	# Next turn: u105 disembarks from river (7,5) onto North bank (7,4) -> spots Mongol -> locks undo!
+	# Turn 2: u105 sails across 2-hex-wide river (7,5) -> (7,4), still embarked, cannot land on (7,3) yet
+	ctrl.submit_command(BattleCommands.EndTurnCommand.new(1))
+	ctrl.submit_command(BattleCommands.EndTurnCommand.new(2))
+	var r_premature_land: Dictionary = ctrl.submit_command(BattleCommands.MarchCommand.new(1, 105, north_bank))
+	assert_false(bool(r_premature_land["ok"]), "Cannot sail to far water hex and disembark onto North bank in same turn")
+	assert_true(bool(ctrl.submit_command(BattleCommands.MarchCommand.new(1, 105, HexMath.odd_r_to_axial(Vector2i(7, 4))))["ok"]))
+	assert_true(u105.is_embarked)
+
+	# Turn 3: u105 staged at (7,4) disembarks onto North bank (7,3) -> spots Mongol -> locks undo!
 	ctrl.submit_command(BattleCommands.EndTurnCommand.new(1))
 	ctrl.submit_command(BattleCommands.EndTurnCommand.new(2))
 	var r_fog: Dictionary = ctrl.submit_command(BattleCommands.MarchCommand.new(1, 105, north_bank))
-	assert_true(bool(r_fog["ok"]), "On next turn embarked unit can land onto opposite shore")
+	assert_true(bool(r_fog["ok"]), "Staged next to opposite shore, embarked unit can land onto North bank")
 	assert_false(u105.is_embarked, "Landing onto North bank must disembark back to infantry")
+	assert_eq(u105.current_mp, 0, "Disembarking must stop movement at landed shore hex")
 	assert_gt(int(r_fog["newly_visible_count"]), 0, "Moving north across river reveals new fog")
 	assert_true(bool(r_fog["revealed_new_enemy"]), "Moving north spots previously hidden Mongol units")
 	assert_false(ctrl.can_undo_last_march(), "Spotting new enemies in fog must lock undo")

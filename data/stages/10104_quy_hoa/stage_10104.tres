@@ -222,7 +222,7 @@ actions = Array[Dictionary]([{
 script = ExtResource("1_cond")
 condition_type = &"capture_facility"
 target_id = &"fort_quy_hoa"
-description = "Chiếm Cửa Ải Quy Hóa (6,1)"
+description = "Chiếm Cửa Ải Quy Hóa"
 
 [sub_resource type="Resource" id="Resource_vc2"]
 script = ExtResource("1_cond")

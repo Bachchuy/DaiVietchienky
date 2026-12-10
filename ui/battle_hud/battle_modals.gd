@@ -185,6 +185,7 @@ func show_pause() -> void:
 	visible = true
 	active_modal = ActiveModal.PAUSE
 	pause_modal.open_modal("TẠM DỪNG TRẬN ĐẤU", "Chọn Lưu trận, Chơi lại, điều chỉnh trợ năng hoặc trở về Menu chính.", "TIẾP TỤC", "VỀ MENU")
+	pause_modal.set_escape_triggers_confirm()
 	modal_state_changed.emit(true)
 
 

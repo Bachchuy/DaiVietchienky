@@ -23,6 +23,7 @@ signal fast_ai_toggled(enabled: bool)
 
 func _ready() -> void:
 	if pause_button != null:
+		pause_button.focus_mode = Control.FOCUS_NONE
 		UiIcons.set_button_icon(pause_button, &"pause", 22)
 		UiMotion.bind_button_feedback(pause_button)
 		pause_button.pressed.connect(func() -> void:
@@ -30,6 +31,7 @@ func _ready() -> void:
 			pause_pressed.emit()
 		)
 	if fast_ai_button != null:
+		fast_ai_button.focus_mode = Control.FOCUS_NONE
 		UiIcons.set_button_icon(fast_ai_button, &"fast_ai", 18)
 		UiMotion.bind_button_feedback(fast_ai_button)
 		fast_ai_button.toggled.connect(func(pressed: bool) -> void:

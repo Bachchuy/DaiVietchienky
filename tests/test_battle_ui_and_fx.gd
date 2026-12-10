@@ -256,3 +256,104 @@ func test_city_tap_hides_terrain_card_unit_pin_zoom_and_hung_dao_guide() -> void
 	assert_true(cavalry_uv.general_portrait_pin.visible, "General-led unit must show circular portrait pin")
 	assert_gt(cavalry_uv.general_portrait_rect.size.x, 70.0, "Portrait inside circle must zoom in on head/face")
 	assert_true(cavalry_uv.general_portrait_rect.position.y < 0.0, "Portrait must shift slightly upward to frame head/face")
+
+
+func test_left_drag_camera_pan_campaign_and_pause_escape() -> void:
+	# 1. BattleCameraController left-drag pan + tap separation + HUD release safety + emulation guard
+	var cam := BattleCameraController.new()
+	track_node(cam)
+	await pump_frames(1)
+	cam.fit_to_rect(Rect2(0, 0, 2400, 1800), 48.0, true)
+	cam.set_zoom_immediate(1.0)
+	var pos_before: Vector2 = cam._base_position
+
+	var l_press := InputEventMouseButton.new()
+	l_press.button_index = MOUSE_BUTTON_LEFT
+	l_press.pressed = true
+	l_press.position = Vector2(400, 300)
+	cam._unhandled_input(l_press)
+	assert_true(cam.is_dragging())
+
+	var l_motion := InputEventMouseMotion.new()
+	l_motion.position = Vector2(440, 320)
+	l_motion.relative = Vector2(40, 20)
+	cam._unhandled_input(l_motion)
+	assert_lt(cam._base_position.x, pos_before.x, "Left-drag right must pan camera base_position left")
+	assert_lt(cam._base_position.y, pos_before.y, "Left-drag down must pan camera base_position up")
+
+	var l_release := InputEventMouseButton.new()
+	l_release.button_index = MOUSE_BUTTON_LEFT
+	l_release.pressed = false
+	l_release.position = Vector2(440, 320)
+	cam._input(l_release)
+	assert_false(cam.is_dragging(), "Release over HUD (_input) must clear dragging state")
+	assert_true(cam.was_left_drag_just_finished(), "Completed left-drag must flag current frame")
+
+	# Short left-click (< DRAG_THRESHOLD_PX) must NOT pan or flag left-drag
+	await pump_frames(1)
+	var pos_after_drag: Vector2 = cam._base_position
+	var tap_press := InputEventMouseButton.new()
+	tap_press.button_index = MOUSE_BUTTON_LEFT
+	tap_press.pressed = true
+	tap_press.position = Vector2(400, 300)
+	cam._unhandled_input(tap_press)
+	var tap_motion := InputEventMouseMotion.new()
+	tap_motion.position = Vector2(402, 301)
+	tap_motion.relative = Vector2(2, 1)
+	cam._unhandled_input(tap_motion)
+	var tap_release := InputEventMouseButton.new()
+	tap_release.button_index = MOUSE_BUTTON_LEFT
+	tap_release.pressed = false
+	tap_release.position = Vector2(402, 301)
+	cam._unhandled_input(tap_release)
+	assert_eq(cam._base_position, pos_after_drag, "Short left tap must not pan camera")
+	assert_false(cam.was_left_drag_just_finished(), "Short left tap must not flag left-drag")
+
+	# Emulated mouse event must NOT start mouse drag
+	var emu_press := InputEventMouseButton.new()
+	emu_press.button_index = MOUSE_BUTTON_LEFT
+	emu_press.pressed = true
+	emu_press.device = InputEvent.DEVICE_ID_EMULATION
+	cam._unhandled_input(emu_press)
+	assert_false(cam.is_dragging(), "Emulated touch mouse event must not start mouse drag")
+
+	# 2. BattleScreen: non-blocking banners, FOCUS_NONE HUD buttons, and Esc resumes PauseModal
+	var reg: DataRegistry = ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var battle: BattleScreen = (ResourceLoader.load("res://game/battle/battle.tscn") as PackedScene).instantiate() as BattleScreen
+	battle.auto_start_on_ready = false
+	battle.show_briefing_on_start = false
+	track_node(battle)
+	await pump_frames(1)
+	assert_true(battle.start_battle_stage(10101, 1258, reg))
+	await pump_frames(2)
+
+	assert_false(battle.map_view.banner_layer.interactive, "Battle banners must not intercept map clicks/drags")
+	assert_eq(battle.command_dock.end_turn_button.focus_mode, Control.FOCUS_NONE)
+	assert_eq(battle.top_bar.pause_button.focus_mode, Control.FOCUS_NONE)
+
+	var menu_emitted: Array[bool] = [false]
+	battle.modals.return_to_menu_requested.connect(func() -> void: menu_emitted[0] = true)
+	battle.modals.show_pause()
+	await pump_frames(1)
+	assert_eq(battle.modals.active_modal, BattleModalsLayer.ActiveModal.PAUSE)
+	assert_null(battle.modals.pause_modal.cancel_button.shortcut, "Pause Esc must not trigger Quit to Menu")
+
+	var esc_ev := InputEventKey.new()
+	esc_ev.keycode = KEY_ESCAPE
+	esc_ev.physical_keycode = KEY_ESCAPE
+	esc_ev.pressed = true
+	battle.get_viewport().push_input(esc_ev)
+	await pump_frames(2)
+	assert_false(menu_emitted[0], "Esc in PauseModal must NOT quit to main menu")
+	assert_eq(battle.modals.active_modal, BattleModalsLayer.ActiveModal.NONE, "Esc in PauseModal must resume battle")
+
+	# 3. CampaignScreen: root mouse_filter ignores map input + tutorial/modal camera lock
+	var camp: CampaignScreen = (ResourceLoader.load("res://ui/campaign/campaign_screen.tscn") as PackedScene).instantiate() as CampaignScreen
+	camp.auto_load_world_map = false
+	track_node(camp)
+	await pump_frames(2)
+	assert_eq(camp.mouse_filter, Control.MOUSE_FILTER_IGNORE, "CampaignScreen root must pass mouse events to CampaignCamera")
+	camp.select_chapter(&"tutorial")
+	assert_true(camp.camera.camera_locked, "Tutorial panel must lock CampaignCamera")
+	camp.select_chapter(&"tran_1258")
+	assert_false(camp.camera.camera_locked, "Returning to campaign map must unlock CampaignCamera")

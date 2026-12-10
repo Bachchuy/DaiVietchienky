@@ -32,6 +32,8 @@ var _ribbon_hover_style: StyleBoxTexture
 var _medallion_shader: Shader
 var _tex_dv: Texture2D
 var _tex_dn: Texture2D
+var interactive: bool = true
+var stage_only_interactive: bool = false
 
 
 func _init() -> void:
@@ -87,6 +89,22 @@ func clear_banners() -> void:
 	_entries.clear()
 
 
+func set_interactive(enabled: bool, only_stages: bool = false) -> void:
+	interactive = enabled
+	stage_only_interactive = only_stages
+	for item: Dictionary in _entries:
+		var node: PanelContainer = item.get("node") as PanelContainer
+		if not is_instance_valid(node):
+			continue
+		var clickable: bool = _is_entry_clickable(int(item.get("stage_id", 0)))
+		node.mouse_filter = Control.MOUSE_FILTER_STOP if clickable else Control.MOUSE_FILTER_IGNORE
+		node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
+
+
+func _is_entry_clickable(stage_id: int) -> bool:
+	return interactive and (not stage_only_interactive or stage_id > 0)
+
+
 func set_banners(items: Array[Dictionary]) -> void:
 	clear_banners()
 	for raw: Dictionary in items:
@@ -103,10 +121,12 @@ func set_banners(items: Array[Dictionary]) -> void:
 
 
 func _create_banner_node(raw: Dictionary) -> PanelContainer:
+	var stage_id: int = int(raw.get("stage_id", 0))
+	var clickable: bool = _is_entry_clickable(stage_id)
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", _ribbon_style)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP if clickable else Control.MOUSE_FILTER_IGNORE
+	panel.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if clickable else Control.CURSOR_ARROW
 
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -146,15 +166,28 @@ func _create_banner_node(raw: Dictionary) -> PanelContainer:
 	row.add_child(lbl)
 
 	var bid: StringName = StringName(str(raw.get("id", "")))
-	var stage_id: int = int(raw.get("stage_id", 0))
 	var wpos: Vector2 = raw.get("world_pos", Vector2.ZERO) as Vector2
-	panel.mouse_entered.connect(func() -> void: panel.add_theme_stylebox_override("panel", _ribbon_hover_style))
-	panel.mouse_exited.connect(func() -> void: panel.add_theme_stylebox_override("panel", _ribbon_style))
+	var press_state := {"down": false, "pos": Vector2.ZERO}
+	panel.mouse_entered.connect(func() -> void:
+		if _is_entry_clickable(stage_id):
+			panel.add_theme_stylebox_override("panel", _ribbon_hover_style)
+	)
+	panel.mouse_exited.connect(func() -> void:
+		panel.add_theme_stylebox_override("panel", _ribbon_style)
+	)
 	panel.gui_input.connect(func(ev: InputEvent) -> void:
+		if not _is_entry_clickable(stage_id):
+			return
 		if ev is InputEventMouseButton:
 			var mb: InputEventMouseButton = ev as InputEventMouseButton
-			if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed:
-				banner_clicked.emit(bid, stage_id, wpos)
+			if mb.button_index == MOUSE_BUTTON_LEFT:
+				if mb.pressed:
+					press_state["down"] = true
+					press_state["pos"] = mb.position
+				elif bool(press_state["down"]):
+					press_state["down"] = false
+					if mb.position.distance_to(press_state["pos"] as Vector2) <= 6.0:
+						banner_clicked.emit(bid, stage_id, wpos)
 	)
 	return panel
 
