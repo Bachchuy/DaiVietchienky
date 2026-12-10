@@ -128,12 +128,13 @@
 ## PHA 6 — Chiến Dịch Thời Trần 3 Chương (`tran_1258/1285/1288`) & Xuất Bản Sạch Bản Quyền (`v1.0.0-mvp`)
 
 - [ ] **P6-T1 (`feature/p6-tran-campaign`) — ĐANG LÀM DỞ (đồng bộ 2026-12-10):** Biên tập các trận đánh ngắn theo 3 Chương kiểu EasyTech bằng `TileMapLayer` + `StageDef`, dựng `CampaignMenu` phân Chương, Tutorial ngữ cảnh & `Codex`.
-  - `Đã xong:` **Chương 0 Tutorial** (`90101` Cơ bản, `90102` Chiến thuật, `90103` Kinh tế & Sương mù) với `test_tutorial.gd`; **Chương 1 `tran_1258`** (`10101` Bình Lệ Nguyên, `10102` Phù Lỗ, `10103` Đông Bộ Đầu, `10104` Quy Hóa) + `Codex` UI, đã merge vào `develop` (`71f6c3d`, nhánh `feature/p6-tran-campaign`); **Triều Đình / Danh Tướng / Hàng tướng** trên `feature/p6-hang-tuong` (`4ac617a`, chờ F5 + merge).
+  - `Đã xong:` **Chương 0 Tutorial** (`90101` Cơ bản, `90102` Chiến thuật, `90103` Kinh tế & Sương mù) với `test_tutorial.gd`; **Chương 1 `tran_1258`** (`10101` Bình Lệ Nguyên, `10102` Phù Lỗ, `10103` Đông Bộ Đầu, `10104` Quy Hóa) + `Codex` UI, đã merge vào `develop` (`71f6c3d`, nhánh `feature/p6-tran-campaign`); **Triều Đình / Danh Tướng / Hàng tướng** đã merge vào `develop` (`a494ae3`, nhánh `feature/p6-hang-tuong`) sau khi người dùng duyệt `F5` ngày 2026-12-10.
+  - `Đã xong thêm (cùng nhánh hàng tướng):` 4 `GeneralDef` mới (`1003` Trần Nhật Duật, `1004` Trần Khánh Dư, `9002` Thoát Hoan, `9003` Toa Đô), `CapturedGenerals` + chiêu hàng giá +1 bậc, camera touch/pan & clamp LOD, `HexZocRules`, tách `TerrainCatalog`/`BattleCommandFactory` khỏi file sát trần 400 dòng.
   - `Còn lại:` Chương 2 Công thành & Kinh tế (`10201–10205`, nhánh planned `feature/p6-tran-1285`) và Chương 3 Thủy chiến – Thủy triều (`10301` Khả Ly, `10302` Vân Đồn, `10303` Đại Chiến Bạch Đằng 1288, `10304` Truy kích Nội Bàng).
-  - `Nhánh:` `feature/p6-tran-campaign`
+  - `Nhánh:` `feature/p6-tran-campaign` (đã merge), `feature/p6-hang-tuong` (đã merge)
   - `Đọc:` `docs/gdd/08_scenarios_history_narrative.md`, `data/stages/10101_binh_le_nguyen/`
   - `Sửa:` `data/stages/**`, `data/registry.tres`, `ui/campaign/*`, `tests/test_tran_campaign.gd`
-  - `Test:` `--suite=tran_campaign,economy,scenario` $\to$ fast suite
+  - `Test:` `--suite=tran_campaign,economy,scenario` $\to$ fast suite *(sau merge: `92/92 passed, 19 suites`)*
 
 - [ ] **P6-T2 (`feature/p6-ip-audit-export`):** Xóa bỏ hoàn toàn `res://assets_placeholder/gc_rome/`, chạy `AssetIpAuditor --strict-release` (`0%` placeholder/asset thương mại), tối ưu `export_presets.cfg` cho Web (HTML5/Wasm) & Android **60 FPS**.
   - `Nợ tiền đề (DEC-034, mở):` `assets_placeholder/` đang local-only (gitignore/untrack) nhưng vẫn được `data/` + `game/` tham chiếu cứng → clone sạch/CI thiếu tài nguyên; `export_presets.cfg` hiện chưa loại trừ thư mục này. Phải chốt phương án xử lý trước khi chia sẻ repo, chạy CI hoặc export.
