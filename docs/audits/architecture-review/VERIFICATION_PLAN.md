@@ -54,6 +54,25 @@ Ngày 18/12/2026, 971 đầu vào khớp G0 trước khi sửa. B0 chỉ thêm k
 
 Nạp 425/425 file, đối chiếu 7 cặp hash trạng thái và địa hình, đọc lại 7 bản lưu của G0 và kiểm 7 bản ghi mới. Cả 12 tổ hợp AI trong `--suite=stress_campaign` khớp bảng trên. Test bảo vệ 40101 đã chạy với binding trực tiếp cũ trước khi chuyển phép kiểm sang hồ sơ theo D3.
 
+## B1 · Đối chiếu ngày 18/12/2026
+
+Trước khi đổi nơi đọc, nạp cả hai đường dẫn trên cùng bản sao. 12/12 loại quân dùng cùng đối tượng SpriteFrames, âm tấn công, âm di chuyển và cùng atlas, vùng ảnh thu nhỏ. Probe đầu tiên gọi UI trước khi autoload sẵn sàng, báo lỗi biên dịch dù tiến trình trả 0. Kết quả đó bị loại. Phép so trên chạy lại sau khi SceneTree khởi tạo, không có lỗi.
+
+| Trường hợp | G0 / B0 | B1 |
+|---|---|---|
+| Đủ gói, bao gồm asset | 100/100 và 102/102 | 104/104, 22 suite. Import workspace và bản sao thành công. Bộ lọc data_resources, unit_visuals, unit_view, smoke, placeholder_assets đạt 25/25 trên bản sao. Không cộng lại các ca trùng. |
+| Thiếu riêng frame 40101 | Mỗi bản 0/5 dữ liệu | 5/5 dữ liệu. Gói placeholder trượt 2/9, báo file và ID. |
+| Thiếu sheet con cùng metadata import | Chưa đo tại G0 | 5/5 dữ liệu. Gói placeholder trượt 2/9. Probe nạp cưỡng bức mọi resource thấy đúng một file hỏng là bộ frame trỏ tới sheet đã bỏ qua. Auditor dev chỉ quét path nên vẫn trả true ở ca này. |
+| Chỉ có file Git | 0/5 dữ liệu | 0/5, vẫn thiếu chân dung Codex và các tài nguyên ngoài B1. |
+| Đủ gói, dev / strict | 489 lượt path, 79 placeholder | 490 lượt, 77 placeholder. Dev đạt, strict vẫn chặn placeholder và thiếu exclude trên Web lẫn Android. Trong data còn 52 lượt thay vì 55. |
+
+- **V0.** So SHA-256 5.191 file ban đầu, chỉ 10 file mã, test, scene và định nghĩa đúng phạm vi thay đổi trong tập đó. Giữ byte của assets_clean, 253 file placeholder, sidecar và UID có sẵn. 590 tham chiếu ExtResource văn bản có đích đúng hoa thường, cả 40 khai báo có UID đều khớp. 359 UID nguồn phân biệt. 40101 chỉ bỏ ba khai báo media và ba phép gán tương ứng. Không đổi các trường luật.
+- **V1.** Hai tiến trình trên bản đủ nạp 429/429 file. Phép kiểm gói từ chối từng lỗi được tiêm riêng trong bộ nhớ gồm trùng hồ sơ, sai kiểu tài nguyên, thiếu clip attack và sai hoa thường. Kiểm cũ trên TroopDef vẫn áp dụng với 11 loại quân. Riêng 40101, test dữ liệu kiểm đã tách ba trường, test gói kiểm đúng tài nguyên bên mới, UID, atlas, 40 frame, FPS, loop và vùng HUD. Không dùng chỉ riêng 5 test dữ liệu để kết luận đủ gói.
+- **V2.** Bản đủ, bản thiếu frame và bản thiếu atlas cùng khớp 7 cặp hash G0 ở seed 1258. Mỗi bản nạp lại được cả 7 save của G0 và 7 lần ghi mới. Không dùng file lưu cá nhân.
+- **Stress sau B1.** Lõi 2/2 gồm 100 trận AI và replay 50 lượt phe, 308,78 giây. Chiến dịch 1/1 trong 19,37 giây. Cả 12 dòng kết quả khớp G0 về màn, seed, phe thắng, vòng và lý do. Giới hạn so RNG của replay dài vẫn như ở G0.
+- **V3–V4.** Thử headless màn 10101 với đủ gói, thiếu frame và thiếu sheet. Kiểm hiện thân, hướng, ghim tướng, HUD, zoom, thuyền và lên bờ, chết, vào lại trận và 8 đơn vị bị che. Mỗi ca nhận đúng bốn yêu cầu phát stream khi mô phỏng sự kiện hành quân, đánh và hai chiều phản kích. Kiểm bằng bộ ghi lời gọi, không nghe loa thật. Hai ca thiếu phát cảnh báo 40101, vẫn giữ lọc fog, không giữ sprite cũ. Đổi thử hồ sơ bằng tài nguyên sẵn có trong bộ nhớ không thay đổi quân khác.
+- **Giới hạn.** Hai mẫu B1 nạp registry trong 871405 và 1023547 µs, cùng 303188683 byte bộ nhớ tĩnh ngay sau nạp. Có tác vụ chạy đồng thời. Chưa kết luận về tốc độ, RAM đỉnh hay hiệu năng hiển thị. Chưa kiểm định F5, Web, Android, export hoặc công nghệ animation tương lai.
+
 ## Điều kiện cho G3 và G4
 
 | Mã | Thử nghiệm | Đạt khi |

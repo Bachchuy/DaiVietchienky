@@ -239,14 +239,27 @@ func test_spearman_40101_pack_matches_baseline() -> void:
 	assert_not_null(troop, "40101 missing")
 	if troop == null:
 		return
-	var frames := troop.sprite_frames
-	var attack := troop.attack_sound
-	var movement := troop.move_sound
+	var visuals := UnitVisuals.defaults()
+	var profile := visuals.profile_for(troop)
+	assert_not_null(profile, "40101 profile")
+	if profile == null:
+		return
+	assert_eq(visuals.profiles.size(), 1, "Only 40101 is migrated")
+	assert_eq(visuals.default_profile, profile)
+	assert_eq(profile.troop_id, 40101)
+	var frames := visuals.frames_for(troop)
+	var attack := visuals.attack_for(troop)
+	var movement := visuals.move_for(troop)
 	_assert_binding(frames, "units/infantry_spearman_frames.tres", "uid://cppt12ewunx3t")
 	_assert_binding(attack, "audio/sfx_melee_spear_rand.tres", "uid://caghr803slb6u")
 	_assert_binding(movement, "audio/sfx_infantry_move.wav", "uid://d0mj85s28f8fh")
 	if frames == null:
 		return
+	var icon := visuals.thumbnail_for(troop) as AtlasTexture
+	assert_not_null(icon, "40101 HUD")
+	if icon != null:
+		assert_eq(icon.region, Rect2(164, 49, 76, 149), "40101 inspector and recruit crop")
+		_assert_binding(icon.atlas, "units/infantry_spearman_sheet.webp", "uid://djt0ucy3m4vew")
 	var unit := BattleUnit.new()
 	unit.setup(103, 1, troop, Vector2i.ZERO, 3, null, reg.unit_level_table)
 	var view := track_node(scene.instantiate()) as UnitView

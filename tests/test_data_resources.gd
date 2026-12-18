@@ -40,8 +40,14 @@ func test_troop_and_general_v4_schema_and_assets() -> void:
 		assert_true(tr.min_attack <= tr.max_attack, "min_attack <= max_attack for %d" % tr.troop_id)
 		assert_eq(tr.counter_percent, 75, "default counter_percent for %d" % tr.troop_id)
 		assert_ge(float(tr.vision_range), 2.0, "vision_range >= 2 for %d" % tr.troop_id)
-		assert_not_null(tr.sprite_frames, "sprite_frames bound for %d" % tr.troop_id)
-		assert_not_null(tr.attack_sound, "attack_sound bound for %d" % tr.troop_id)
+		if tr.troop_id == 40101:
+			# The full pack test checks the exact three resources on UnitVisuals.
+			assert_null(tr.sprite_frames, "40101 gameplay must load independently of its frames")
+			assert_null(tr.attack_sound, "40101 attack audio belongs to the visual profile")
+			assert_null(tr.move_sound, "40101 move audio belongs to the visual profile")
+		else:
+			assert_not_null(tr.sprite_frames, "sprite_frames bound for %d" % tr.troop_id)
+			assert_not_null(tr.attack_sound, "attack_sound bound for %d" % tr.troop_id)
 
 	for gen: GeneralDef in reg.generals:
 		assert_gt(gen.get_branch_mult(TroopDef.CommandBranch.SIEGE), 0.0, "siege_mult > 0 for %d" % gen.general_id)

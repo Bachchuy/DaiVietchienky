@@ -1,9 +1,12 @@
 # HANDOFF — Đại Việt Chiến Kỳ
-- **Status:** HANG_TUONG_MERGED / READY_FOR_NEXT_TASK
-- **Branch:** `develop` (đã merge `--no-ff` `feature/p6-hang-tuong` tại `a494ae3`; nhánh feature giữ lại theo yêu cầu, đã push `origin`).
+- **READY_FOR_CODEX_REVIEW · 18/12/2026** — `feature/p6-architecture-audit` từ `develop` tại `09e3fc5`. Chỉ B0–B1 được duyệt. Dừng ở 40101, chưa merge.
+- [Thí điểm](../docs/audits/architecture-review/SUMMARY.md) · [Đối chứng](../docs/audits/architecture-review/VERIFICATION_PLAN.md). B0 đạt 102/102, B1 đạt 104/104 và stress 3/3. Khớp 7 màn, 7 save G0 và 12 trận AI.
+- 40101 dùng `game/visuals/units/unit_visuals.tres`. Thiếu frame hoặc sheet vẫn nạp luật và dùng token. Bản chỉ có file Git vẫn thiếu tài nguyên khác, strict chặn phát hành. Chưa F5 hoặc kiểm trên thiết bị.
+- **Điểm dừng** — Báo cáo thí điểm trước khi mở rộng. Không chạy seed builder để tái tạo registry. Cần duyệt riêng B2.
+- **Bàn giao trước trên develop** — Đã merge `feature/p6-hang-tuong` tại `a494ae3`.
 - **Completed (2026-12-10):**
   - Hàng tướng + 4 tướng mới (`1003` Trần Nhật Duật, `1004` Trần Khánh Dư, `9002` Thoát Hoan, `9003` Toa Đô) đã được người dùng duyệt `F5` và merge vào `develop`; kèm camera touch/pan & clamp LOD, `HexZocRules`, `TerrainCatalog`, `BattleCommandFactory`, stage data `10101–10104`.
   - Đồng bộ `STATE.md`, `TASKS.md` (P6-T1 ghi nhận phần đã xong + Chương 2/3 còn lại), `DECISIONS.md` (`DEC-033`/`DEC-034`), `ASSETS.md` (160/160 đường dẫn tồn tại thật; đã dọn 25 mục chết).
 - **Verification:** Fast suite trên `develop` sau merge → **92 passed, 0 failed, 19 suites, 0 SCRIPT ERROR, 0 `ERROR:`**. 0 script `> 400` dòng (141 file / 24.3k dòng).
-- **Next (ưu tiên):** `feature/p6-tran-1285` — Chương 2 Công thành & Kinh tế (`10201–10205`, luật rút lui `evacuate_units`). Song song: tách 7 file còn ≥ 388 dòng (`battle.gd`, `test_ai_decision_matrix.gd`, `tutorial_guide_panel.gd`, `battle_camera_controller.gd`, `build_seed_data_tres.gd`, `battle_input_fsm.gd`, `battle_map_view.gd`) và chốt xử lý nợ placeholder `DEC-034` (chặn chia sẻ repo/CI/export).
+- **Backlog riêng** — `feature/p6-tran-1285`, Chương 2 Công thành & Kinh tế (`10201–10205`, luật rút lui `evacuate_units`). Nợ placeholder `DEC-034` còn mở.
 - **Chưa merge:** `codex/bach-dang-rebuild` (nhánh lạ, có worktree riêng) — cần người dùng xác nhận trước khi xoá/gộp.

@@ -205,6 +205,16 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 
 Phép kiểm `--suite=placeholder_assets` đối chiếu ID 40101 với đường dẫn, UID, atlas, clip, âm tấn công và hành quân ở mốc `09e3fc5`. Phép kiểm cũng mở rộng đường dẫn prop, công trình và khóa UiIcons để phát hiện sai hoa thường. Đây là tiêu chí của gói dev hiện tại. Xem [đối chứng và ca thiếu file](docs/audits/architecture-review/VERIFICATION_PLAN.md).
 
+**B1, 18/12/2026** · Lính giáo Đại Việt `40101` dùng [hồ sơ trình diễn](game/visuals/units/unit_visuals.tres). Cả ba liên kết dưới đây vẫn là `legacy` / `DEV_PLACEHOLDER` thuộc `res://assets_placeholder/gc_rome/`. Không đổi nguồn, quyền sử dụng, đường dẫn vật lý hay UID.
+
+| Vai trò | Path tương đối | UID gốc |
+|---|---|---|
+| Hình trong trận và ảnh thu nhỏ | `units/infantry_spearman_frames.tres` | `uid://cppt12ewunx3t` |
+| Tấn công và phản kích | `audio/sfx_melee_spear_rand.tres` | `uid://caghr803slb6u` |
+| Hành quân | `audio/sfx_infantry_move.wav` | `uid://d0mj85s28f8fh` |
+
+Chỉ hồ sơ này được chuyển ở B1. Thiếu hình thì bản dev dùng token, vẫn lọc theo fog và cảnh báo đúng ID. Gói thiếu hình không đạt kiểm thử asset. 11 loại quân khác vẫn dùng TroopDef như trước.
+
 > [!CAUTION] **Nhãn `DEV_PLACEHOLDER` (`DEC-030`):** Toàn bộ tài nguyên dưới `res://assets_placeholder/gc_rome/` được chuyển đổi offline một lần từ *Great Conqueror: Rome* qua `tools/import_rome_placeholders.py` và `tools/build_placeholder_tres.gd` thành tài nguyên gốc Godot (`.webp`, `.wav`, `.mp3`, `.tres` — **0 tệp `.bin`/`.xml`/`.json`**). Kho này chỉ dùng tạm trong Pha 0–4; bắt buộc xóa sạch trước khi `AssetIpAuditor --strict-release` kiểm định tại Pha 6.
 
 | Đường dẫn `res://assets_placeholder/gc_rome/` | Loại Godot Native | Nguồn gốc / Công cụ | Nhãn IP | Mục đích sử dụng tạm |

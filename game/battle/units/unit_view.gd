@@ -2,7 +2,6 @@ class_name UnitView
 extends Node2D
 ## Godot-native Unit presentation: AnimatedSprite2D + AnimationPlayer + FactionTint shader + Stack HP + StrategicToken.
 
-const DEFAULT_FRAMES_PATH := "res://assets_placeholder/gc_rome/units/infantry_spearman_frames.tres"
 const EMBARK_BOAT_FRAMES_PATH := "res://assets_placeholder/gc_rome/units/navy_light_boat_frames.tres"
 const COMMON_ANIMS_PATH := "res://assets_placeholder/gc_rome/units/unit_common_anims.tres"
 const MORALE_ICONS: Dictionary = {
@@ -39,6 +38,7 @@ const BRANCH_CODES: Dictionary = {
 @onready var morale_icon: TextureRect = $WorldHud/StatusRow/MoraleIcon
 @onready var status_tag: Label = $WorldHud/StatusRow/StatusTag
 
+var visuals: UnitVisuals
 var bound_unit_id: int = -1
 var is_strategic_mode: bool = false
 var _stack_bars: Array[ColorRect] = []
@@ -53,6 +53,8 @@ var general_portrait_rect: TextureRect = null
 
 
 func _ready() -> void:
+	if visuals == null:
+		visuals = UnitVisuals.defaults()
 	_build_ready_ring()
 	_build_general_portrait_pin()
 	_ensure_unique_shader_material()
@@ -147,13 +149,14 @@ func _sync_sprite_frames(troop_def: TroopDef, is_embarked: bool = false) -> void
 	var sf: SpriteFrames = null
 	if is_embarked and (troop_def == null or troop_def.domain != TroopDef.Domain.NAVAL) and ResourceLoader.exists(EMBARK_BOAT_FRAMES_PATH):
 		sf = ResourceLoader.load(EMBARK_BOAT_FRAMES_PATH) as SpriteFrames
-	if sf == null and troop_def != null:
-		sf = troop_def.sprite_frames
-	if sf == null and ResourceLoader.exists(DEFAULT_FRAMES_PATH):
-		sf = ResourceLoader.load(DEFAULT_FRAMES_PATH) as SpriteFrames
-	if sf == null or sprite.sprite_frames == sf:
+	if sf == null:
+		sf = visuals.frames_for(troop_def)
+	if sprite.sprite_frames == sf:
 		return
 	sprite.sprite_frames = sf
+	_sync_body_visibility()
+	if sf == null:
+		return
 	var idle_name: StringName = &"move" if is_moving() and sf.has_animation(&"move") else &"idle"
 	if sf.has_animation(idle_name):
 		sprite.play(idle_name)
@@ -232,12 +235,16 @@ func _sync_strategic_token(unit: BattleUnit, faction_col: Color) -> void:
 
 func set_strategic_mode(enabled: bool) -> void:
 	is_strategic_mode = enabled
-	if visual_pivot != null: visual_pivot.visible = not enabled
-	if strategic_token != null: strategic_token.visible = enabled
+	_sync_body_visibility()
 	if level_badge != null: level_badge.visible = not enabled
 	if general_portrait_pin != null: general_portrait_pin.visible = _has_general_pin and not enabled
 	if morale_icon != null and morale_icon.get_parent() is Control:
 		(morale_icon.get_parent() as Control).visible = not enabled
+
+func _sync_body_visibility() -> void:
+	var show_token := is_strategic_mode or sprite == null or sprite.sprite_frames == null
+	if visual_pivot != null: visual_pivot.visible = not show_token
+	if strategic_token != null: strategic_token.visible = show_token
 
 func get_active_stack_segment_count() -> int:
 	var active: int = 0

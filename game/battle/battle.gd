@@ -31,6 +31,9 @@ var _is_left_tracking: bool = false
 
 
 func _ready() -> void:
+	if unit_layer != null:
+		if unit_inspector != null: unit_inspector.visuals = unit_layer.visuals
+		if recruit_modal != null: recruit_modal.visuals = unit_layer.visuals
 	if fsm != null:
 		fsm.bind_session(session)
 	if fx_bridge != null:

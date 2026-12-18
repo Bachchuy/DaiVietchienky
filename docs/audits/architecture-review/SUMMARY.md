@@ -1,10 +1,10 @@
-# Đại Việt Chiến Kỳ · Báo cáo kiến trúc G0–G2
+# Đại Việt Chiến Kỳ · Báo cáo kiến trúc và thí điểm 40101
 
 **B và D1–D4 đã duyệt cho B0–B1** · 18/12/2026 · G0 tại `09e3fc5` · Godot 4.7.2
 
-**Chỉ thiếu file khung hình của lính giáo cũng đủ làm cả 5 test dữ liệu thất bại.** Import và mở menu không phát hiện hết lỗi này. Nơi cần can thiệp đầu tiên là quan hệ giữa `data/registry.tres`, các định nghĩa gameplay và tài nguyên trình diễn.
+**Sau B1, thiếu riêng frame lính giáo vẫn nạp được registry và vào trận.** Bản dev dùng token cho quân đang được phép thấy. Bộ kiểm tra gói vẫn báo thiếu, đúng như yêu cầu. Trên bản đủ, 104/104 test đạt. Dừng ở 40101, chưa chuyển loại quân tiếp theo.
 
-## Bằng chứng để ra quyết định
+## Bằng chứng ban đầu ở G0
 
 | Phép thử | Kết quả | Ý nghĩa |
 |---|---|---|
@@ -30,5 +30,6 @@ Không sử dụng `build_seed_data_tres.gd` để dựng lại dữ liệu. Cô
 | G1 · Đã đối chiếu trong phạm vi | [Kiến trúc và dependency](ARCHITECTURE_AUDIT.md), [tài liệu và chênh lệch](DOCUMENTATION_AUDIT.md). Không rà nội dung các phần bị AGENTS loại trừ. |
 | G2 · Đề xuất | [So sánh A/B/C, công nghệ và nguồn khảo cứu](TARGET_ARCHITECTURE.md), [lô chuyển đổi, 67 binding, vòng đời và rollback](MIGRATION_PLAN.md), [phép kiểm](VERIFICATION_PLAN.md), [quyết định và rủi ro](DECISION_REGISTER.md). |
 | B0 · Đã kiểm tra | Bản đủ 102/102. Hai bản thiếu đều 0/5 như G0. Xem [kết quả từng lô](VERIFICATION_PLAN.md). |
+| B1 · Dừng tại pilot | Đủ gói 104/104. Thiếu riêng frame hoặc atlas con đều 5/5 test dữ liệu, 7/9 test placeholder. Bản chỉ có file Git vẫn 0/5. Strict chặn 77 lượt và hai preset. [Kết quả và giới hạn](VERIFICATION_PLAN.md). |
 
 Nhánh `feature/p6-architecture-audit`. Chưa kiểm chứng mỹ thuật, hiệu năng thiết bị và gói phát hành.

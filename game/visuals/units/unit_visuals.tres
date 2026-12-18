@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="UnitVisuals" format=3 uid="uid://bu75jrxu7l0wa"]
+
+[ext_resource type="Script" uid="uid://dv741osnsvhja" path="res://game/visuals/units/unit_visual_profile.gd" id="1_profile"]
+[ext_resource type="Script" uid="uid://y4qjgqfwmtif" path="res://game/visuals/units/unit_visuals.gd" id="2_catalog"]
+
+[sub_resource type="Resource" id="UnitVisualProfile_40101"]
+script = ExtResource("1_profile")
+troop_id = 40101
+frames_path = "res://assets_placeholder/gc_rome/units/infantry_spearman_frames.tres"
+attack_path = "res://assets_placeholder/gc_rome/audio/sfx_melee_spear_rand.tres"
+move_path = "res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav"
+
+[resource]
+script = ExtResource("2_catalog")
+profiles = Array[ExtResource("1_profile")]([SubResource("UnitVisualProfile_40101")])
+default_profile = SubResource("UnitVisualProfile_40101")

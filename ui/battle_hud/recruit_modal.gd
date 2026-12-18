@@ -42,7 +42,7 @@ var _troops: Array[TroopDef] = []
 var _selected_idx: int = 0
 var _card_panels: Array[PanelContainer] = []
 var _active_tab: StringName = &"recruit"
-var _tight_icon_cache: Dictionary = {}
+var visuals: UnitVisuals = UnitVisuals.defaults()
 
 
 func _ready() -> void:
@@ -135,7 +135,7 @@ func get_first_build_button() -> Button:
 
 
 func _get_tight_unit_texture(tr: TroopDef) -> Texture2D:
-	return UnitInspectorPanel.extract_tight_unit_texture(tr, _tight_icon_cache)
+	return visuals.thumbnail_for(tr)
 
 
 func _set_active_tab(tab_name: StringName) -> void:
@@ -240,7 +240,7 @@ func _rebuild_recruit_gallery(fac: BattleMapState.FacilityInstance, player_fid: 
 		sprite_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		sprite_pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		sprite_pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		sprite_pic.texture = UnitInspectorPanel.extract_tight_unit_texture(tr, _tight_icon_cache)
+		sprite_pic.texture = _get_tight_unit_texture(tr)
 		icon_pad.add_child(sprite_pic)
 
 		var foot := PanelContainer.new()
