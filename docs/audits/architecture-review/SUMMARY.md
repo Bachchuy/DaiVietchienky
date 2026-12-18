@@ -1,0 +1,34 @@
+# Đại Việt Chiến Kỳ · Báo cáo kiến trúc G0–G2
+
+**B và D1–D4 đã duyệt cho B0–B1** · 18/12/2026 · G0 tại `09e3fc5` · Godot 4.7.2
+
+**Chỉ thiếu file khung hình của lính giáo cũng đủ làm cả 5 test dữ liệu thất bại.** Import và mở menu không phát hiện hết lỗi này. Nơi cần can thiệp đầu tiên là quan hệ giữa `data/registry.tres`, các định nghĩa gameplay và tài nguyên trình diễn.
+
+## Bằng chứng để ra quyết định
+
+| Phép thử | Kết quả | Ý nghĩa |
+|---|---|---|
+| Bản hiện tại đủ gói | 100/100 test, 21 suite gồm asset | Giữ mốc này để chống hồi quy. |
+| Bản sao đủ gói, hai tiến trình | 425/425 file văn bản nạp được, 7/7 màn khớp trạng thái, terrain và lưu/nạp | Có mốc so sánh độc lập với hình. |
+| Hai bản sao thiếu gói hoặc thiếu riêng frame 40101 | Mỗi bản 0/5 test dữ liệu, bản đủ 5/5 | Không thể xử lý chỉ bằng nhánh dự phòng ở view. |
+| Stress | 2/2 lõi và 1/1 chiến dịch khi chạy riêng | Lệnh chung timeout 320 giây. Replay dài bỏ qua RNG AI khi so. |
+| Cổng phát hành | Dev đạt, strict chặn 79 lượt tham chiếu và hai preset thiếu điều kiện loại trừ | Không phát hành, không suy từ tên assets_clean rằng đã đủ quyền. |
+
+## Phạm vi đã duyệt
+
+Chọn [phương án B](TARGET_ARCHITECTURE.md) và chỉ mở **B0–B1** theo [phiếu D1–D4](DECISION_REGISTER.md). B0 bảo vệ đối chứng. B1 thử đúng loại quân **40101**, cả hình, âm, inspector và tuyển quân. Khi đủ gói phải khớp bản hiện tại. Khi cố ý thiếu riêng frame này, luật và scene vẫn phải nạp được, đồng thời phép kiểm gói phải nêu đúng lỗi. Dừng để trình kết quả trước khi chuyển thêm ID.
+
+Giữ bốn tầng, luật, ID, save, tài nguyên vật lý, UID và luồng đánh một chạm. Các cơ chế đang có như UiIcons, BattleSession và strategic token được tận dụng theo đúng trách nhiệm. Chưa có lý do để thiết kế lại toàn bộ kiến trúc hoặc chọn công nghệ animation cuối cùng.
+
+Không sử dụng `build_seed_data_tres.gd` để dựng lại dữ liệu. Công cụ hiện chỉ định nghĩa 6 tướng và 1 màn trong khi registry có 11 tướng và 7 màn. Không đưa gói local vào Git, không tạo hoặc thay hình.
+
+## Tài liệu theo cổng
+
+| Trạng thái | Nội dung và bằng chứng |
+|---|---|
+| G0 · Đã đo, có giới hạn | [Baseline](BASELINE.md) ghi Git, kiểm kê, hash, log tóm tắt và thử lỗi. Bản đủ chạy được, khả năng tái lập từ Git chưa đạt. |
+| G1 · Đã đối chiếu trong phạm vi | [Kiến trúc và dependency](ARCHITECTURE_AUDIT.md), [tài liệu và chênh lệch](DOCUMENTATION_AUDIT.md). Không rà nội dung các phần bị AGENTS loại trừ. |
+| G2 · Đề xuất | [So sánh A/B/C, công nghệ và nguồn khảo cứu](TARGET_ARCHITECTURE.md), [lô chuyển đổi, 67 binding, vòng đời và rollback](MIGRATION_PLAN.md), [phép kiểm](VERIFICATION_PLAN.md), [quyết định và rủi ro](DECISION_REGISTER.md). |
+| B0 · Đã kiểm tra | Bản đủ 102/102. Hai bản thiếu đều 0/5 như G0. Xem [kết quả từng lô](VERIFICATION_PLAN.md). |
+
+Nhánh `feature/p6-architecture-audit`. Chưa kiểm chứng mỹ thuật, hiệu năng thiết bị và gói phát hành.

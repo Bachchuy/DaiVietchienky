@@ -203,6 +203,8 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 
 ## 3. Tài nguyên Tạm Giai đoạn Dev (`DEV_PLACEHOLDER` — Pha 0–4, Xóa sạch ở Pha 6)
 
+Phép kiểm `--suite=placeholder_assets` đối chiếu ID 40101 với đường dẫn, UID, atlas, clip, âm tấn công và hành quân ở mốc `09e3fc5`. Phép kiểm cũng mở rộng đường dẫn prop, công trình và khóa UiIcons để phát hiện sai hoa thường. Đây là tiêu chí của gói dev hiện tại. Xem [đối chứng và ca thiếu file](docs/audits/architecture-review/VERIFICATION_PLAN.md).
+
 > [!CAUTION] **Nhãn `DEV_PLACEHOLDER` (`DEC-030`):** Toàn bộ tài nguyên dưới `res://assets_placeholder/gc_rome/` được chuyển đổi offline một lần từ *Great Conqueror: Rome* qua `tools/import_rome_placeholders.py` và `tools/build_placeholder_tres.gd` thành tài nguyên gốc Godot (`.webp`, `.wav`, `.mp3`, `.tres` — **0 tệp `.bin`/`.xml`/`.json`**). Kho này chỉ dùng tạm trong Pha 0–4; bắt buộc xóa sạch trước khi `AssetIpAuditor --strict-release` kiểm định tại Pha 6.
 
 | Đường dẫn `res://assets_placeholder/gc_rome/` | Loại Godot Native | Nguồn gốc / Công cụ | Nhãn IP | Mục đích sử dụng tạm |

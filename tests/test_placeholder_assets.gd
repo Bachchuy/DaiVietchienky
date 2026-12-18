@@ -226,3 +226,67 @@ func test_assets_md_declares_dev_placeholder() -> void:
 	var text: String = FileAccess.get_file_as_string("res://ASSETS.md")
 	assert_true(text.contains("DEV_PLACEHOLDER"), "ASSETS.md must declare DEV_PLACEHOLDER")
 	assert_true(text.contains("res://assets_placeholder/gc_rome/"), "ASSETS.md must list res://assets_placeholder/gc_rome/")
+
+
+func test_spearman_40101_pack_matches_baseline() -> void:
+	var reg := ResourceLoader.load("res://data/registry.tres") as DataRegistry
+	var scene := ResourceLoader.load("res://game/battle/units/unit_view.tscn") as PackedScene
+	assert_not_null(reg, "40101 registry")
+	assert_not_null(scene, "40101 scene")
+	if reg == null or scene == null:
+		return
+	var troop := reg.get_troop(40101)
+	assert_not_null(troop, "40101 missing")
+	if troop == null:
+		return
+	var frames := troop.sprite_frames
+	var attack := troop.attack_sound
+	var movement := troop.move_sound
+	_assert_binding(frames, "units/infantry_spearman_frames.tres", "uid://cppt12ewunx3t")
+	_assert_binding(attack, "audio/sfx_melee_spear_rand.tres", "uid://caghr803slb6u")
+	_assert_binding(movement, "audio/sfx_infantry_move.wav", "uid://d0mj85s28f8fh")
+	if frames == null:
+		return
+	var unit := BattleUnit.new()
+	unit.setup(103, 1, troop, Vector2i.ZERO, 3, null, reg.unit_level_table)
+	var view := track_node(scene.instantiate()) as UnitView
+	view.sync_from_unit(unit)
+	assert_eq(view.sprite.sprite_frames, frames, "40101 bound frames")
+	assert_eq(view.sprite.animation, &"idle")
+	assert_true(view.visual_pivot.visible and not view.strategic_token.visible)
+	for clip: StringName in [&"idle", &"move", &"attack", &"hurt", &"die"]:
+		assert_true(frames.has_animation(clip), "40101 missing %s" % clip)
+		if not frames.has_animation(clip):
+			continue
+		var looping := clip == &"idle" or clip == &"move"
+		assert_eq(frames.get_animation_loop_mode(clip), SpriteFrames.LOOP_LINEAR if looping else SpriteFrames.LOOP_NONE)
+		assert_eq(frames.get_animation_speed(clip), 10.0 if looping else 12.0)
+		assert_eq(frames.get_frame_count(clip), 8, "40101 %s" % clip)
+		for index: int in range(frames.get_frame_count(clip)):
+			var frame := frames.get_frame_texture(clip, index) as AtlasTexture
+			assert_not_null(frame, "40101 %s frame %d" % [clip, index])
+			if frame != null:
+				assert_eq(frames.get_frame_duration(clip, index), 1.0)
+				_assert_binding(frame.atlas, "units/infantry_spearman_sheet.webp", "uid://djt0ucy3m4vew")
+
+
+func _assert_binding(resource: Resource, relative_path: String, uid: String) -> void:
+	assert_not_null(resource, "40101 missing %s" % relative_path)
+	if resource != null:
+		assert_eq(resource.resource_path, PLACEHOLDER_ROOT.path_join(relative_path), "40101 path")
+		assert_eq(ResourceLoader.get_resource_uid(resource.resource_path), ResourceUID.text_to_id(uid), "40101 UID")
+
+
+func test_composed_asset_paths_resolve_with_exact_case() -> void:
+	var props := MapPropLayer.new()
+	for kind: StringName in MapPropLayer.PROP_KINDS:
+		var files: Array = MapPropLayer.PROP_KINDS[kind]["files"]
+		for index: int in range(files.size()):
+			var path := props._resolve_path(kind, index)
+			assert_true(AssetIpAuditor._exists_case_sensitive(path), "Missing prop %s" % path)
+	props.free()
+	for spec: Dictionary in BattleMapView.FACILITY_SPRITE_SPECS.values():
+		assert_true(AssetIpAuditor._exists_case_sensitive(spec["path"]), "Missing facility %s" % spec["path"])
+	for key: StringName in UiIcons.ALL_KEYS:
+		var icon := UiIcons.get_icon(key)
+		assert_true(icon != null and AssetIpAuditor._exists_case_sensitive(icon.resource_path), "Missing icon %s" % key)
