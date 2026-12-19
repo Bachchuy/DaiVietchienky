@@ -210,3 +210,43 @@ Dùng lại phép đo B5a trên cùng máy và cùng cấu hình. Trong cả hai
 
 Trong 1.080 khung vòng đầu, B5a có 7 và B5b có 8 khung vượt 16,67 ms. Sau làm nóng, mỗi bản có 1/2.160 khung vượt ngưỡng. Hết bất lợi lặp lại của lần mở thẻ đầu. P95 nóng tăng 0,25 ms, nằm trong dao động giữa các lượt. Thời gian nạp và khung đầu biến động lớn, chưa đủ bằng chứng kết luận tăng tốc hay bảo đảm 60 FPS. Chưa duyệt hình thủ công hoặc đo Web/Android. Không chạy export theo G2, chưa có kích thước gói.
 Dung lượng tệp nguồn văn bản chạy game `.gd`, `.tscn`, `.tres` và `.gdshader` ngoài hai thư mục asset tăng từ 998.847 lên 1.001.022 byte. Xem [cách quay lui riêng B5b](MIGRATION_PLAN.md).
+
+## B5c · Âm theo sự kiện · 19/12/2026
+
+**Mốc B5b `cd12593`.** Git sạch trên `feature/p6-architecture-audit`. SHA-256 của 998 tệp đầu vào khớp bản chốt B5b. Dùng Godot 4.7.2, cache và thư mục lưu riêng cho từng bản. Các phép thử thay và bỏ tệp dưới đây đều dùng bản sao. [Phạm vi và quay lui](MIGRATION_PLAN.md).
+
+### Đối chứng chức năng
+
+- **V0.** Hai nơi phát âm từng giữ 18 đường dẫn riêng biệt. [AudioCues](../../../game/audio/audio_cues.tres) chứa 21 liên kết tới cùng 18 đường dẫn. `capture` dùng cùng tệp với `occupy`, `cast_skill` và chiến thuật 10001 dùng cùng tệp với `horn`. Đổi một khóa không còn cần sửa điểm phát. Bài kiểm B4 dùng trực tiếp tên tệp `sfx_occupy.wav` thay cho hằng số đã gỡ, giữ nguyên kỳ vọng.
+- **V1.** Import sạch, nạp 443/443 tệp so với 440/440. 531 đường dẫn ExtResource khớp cả hoa thường, 35 UID tham chiếu khớp và 368 UID riêng biệt. Giữ nguyên UID cũ và SHA-256 của 573 tệp asset cùng metadata, Sim, data, scene, bus và preset. IP dev đạt với 581 đường dẫn kiểm tra. Strict vẫn chặn vì số lượt tham chiếu placeholder tăng từ 156 lên 159 do ba liên kết tách riêng ở trên, cùng hai preset thiếu loại trừ.
+- **V2.** Seed 1258, 7 cặp hash trạng thái và địa hình khớp G0, đọc được 7 save G0, ghi và đọc lại 7 save mới. Chiến dịch `stress_campaign` đạt 1/1, 12 dòng kết quả khớp G0 và B4. `stress_sim_core` đạt 2/2 trong 541,3 giây, gồm 100 trận AI và replay 50 lượt. Bài replay dài loại `arng` khi so theo thiết kế hiện tại. So save và trạng thái trước, sau chuỗi gọi âm giữ cả hai RNG.
+- **V3.** `--suite=juice,smoke,unit_visuals,placeholder_assets_content,placeholder_assets_audio` đạt 17/17 ở B5b (5 suite), 20/20 ở B5c (6 suite). Bộ `--assets` tại workspace đạt 120/120 trong 27 suite so với 117/117 trong 26 suite tại B5b. Không ERROR hoặc WARNING trên bản đủ.
+- **V4 và V5.** So lại 40101, 40103, 40202 trong hai bản. Mỗi loại giữ 4 luồng âm và 8 ca ẩn, không lỗi. Khớp 48/48 ca thẻ và bảng chi tiết địa hình, 10/10 ca dữ liệu vẽ với B5b.
+
+### Âm và các tình huống lỗi
+
+- So 17 sự kiện trận, 2 thao tác UI, chiến thuật 10001 và 3 trạng thái nhạc. Khớp đường dẫn, UID, loại, độ dài, cấu hình và trọng số của 3 nhóm ngẫu nhiên có 9 clip. Giữ bus UI 6 kênh, SFX 24 kênh, nhạc −10 dB, âm nhấn −2 dB. Trên gói đủ, `gunfire` và `naval_gun` bị chặn năm 1399, cho phép năm 1400. Khóa lạ vẫn dùng tiếng kiếm. Dấu vân tay gồm RNG không đổi sau chuỗi gọi.
+- Giải mã riêng từng tệp bằng [AudioStreamPlayback.mix_audio](https://docs.godotengine.org/en/stable/classes/class_audiostreamplayback.html#class-audiostreamplayback-method-mix-audio). Mẫu thử 8.192 khung đầu của nhạc còn im lặng, nên đo lại cả hai bản với tối đa 441.000 khung mỗi tệp hoặc hết độ dài tệp nếu ngắn hơn. Cả 23 WAV và 1 MP3 có tín hiệu và khớp SHA-256 của phần đã giải mã. Không suy ra đã so toàn bộ bản nhạc hay nghe qua loa.
+- Lần lượt trỏ `capture` sang `victory`, `cast_skill` sang `occupy` và `click` sang `cancel` rồi nạp lại từng bản sao. Mỗi lần chỉ khóa được chọn đổi âm. Bộ kiểm gói báo sai ở cả ba cấu hình. Phục hồi nguyên byte sau mỗi lần. Log 27 tài nguyên sau phục hồi khớp từng byte với B5b và B5c ban đầu.
+- Bỏ `sfx_ui_cancel.wav` và `sfx_sword_2.wav` cùng tệp import. B5b thoát mã 0 nhưng ghi 30 lỗi và 6 cảnh báo. B5c bỏ qua âm hủy và nhóm kiếm thiếu clip, còn 22 tài nguyên truy cập được, không lỗi hoặc cảnh báo khi chạy. Bộ kiểm gói phát hiện đúng hai âm thiếu. Đường dẫn sai kiểu cũng trả về null trong ca thử độc lập.
+- Viết sai hoa thường của `sfx_level_up.wav` gây cảnh báo và bị từ chối đúng khóa. Đổi tên `capture` thành `occupy` tạo khóa trùng, còn 16 khóa. Lần đầu bộ kiểm báo thiếu `capture` nhưng bài thử thay âm còn truy cập trực tiếp khóa đã mất, gây lỗi script. Đã sửa thao tác đọc ở bài thử và kiểm thêm số khóa UI. Chạy lại vẫn từ chối cả hai cấu hình sai, không còn lỗi script. Phục hồi gói đủ đạt 3/3.
+- Bỏ toàn bộ placeholder. Nạp 113/113 tệp Sim và data, 7 màn và save vẫn khớp. `--suite=data_resources,economy,commands,save,controller,battle_ui_and_fx_terrain` đạt 21/21. Phép thử âm trả 0 tài nguyên, trạng thái giữ nguyên. `--suite=placeholder_assets_audio,release_export` trượt 4/4 như dự kiến. Chưa xác nhận chơi đầy đủ khi thiếu cả hình và âm.
+
+### V6 · Windows có gọi âm
+
+Sáu cặp chạy đảo thứ tự trên Ryzen 5 6600H và RTX 2050, GL Compatibility, cửa sổ 1280 × 720, tắt VSync, driver âm thanh Dummy. Màn 10101, seed 1258, 19 quân, 90 vật thể, 4 công trình, thẻ rừng mở, cùng đường camera và zoom 0,60–1,30. Mỗi tiến trình chạy 3 vòng × 180 khung, nhận 51 yêu cầu âm trận thành công, gọi UI 6 lần và đi qua 3 trạng thái nhạc. Log sự kiện và trạng thái trận khớp. Đo lại B5b với cùng chuỗi gọi âm. Số liệu là trung vị / p95, p95 lấy theo hạng làm tròn lên.
+
+| Phép đo và số mẫu mỗi bản | B5b | B5c |
+|---|---:|---:|
+| Nạp cảnh, vào trận và mở thẻ, 6 (ms) | 3.247,08 / 3.625,91 | 3.378,14 / 3.753,67 |
+| Khung đầu, 6 (ms) | 80,51 / 128,20 | 87,40 / 123,26 |
+| Vòng đầu gồm khung đầu, 1.080 (ms) | 3,67 / 8,02 | 3,71 / 8,37 |
+| Hai vòng sau, 2.160 (ms) | 3,02 / 5,91 | 3,02 / 5,80 |
+| Draw call sau làm nóng | 170 / 207 | 170 / 207 |
+| CPU dựng hình sau làm nóng (ms) | 1,58 / 2,95 | 1,58 / 2,83 |
+| GPU sau làm nóng (ms) | 0,75 / 1,51 | 0,77 / 1,47 |
+| Bộ nhớ tĩnh đỉnh Godot (byte) | 122.857.446 | 122.860.683 |
+
+Vòng đầu có 8 → 10 khung vượt ngân sách 60 FPS. Hai vòng sau đều có 0/2.160 khung vượt. Trung vị nạp tăng 131 ms, các lượt đo hai bản có khoảng dao động chồng lấn. Khung đầu vẫn chậm. Chưa đủ bằng chứng kết luận tăng tốc hoặc bảo đảm 60 FPS. Giữ khoảng chờ 350 ms sau phép đo ở cả hai bản vì hiện tượng nhạc chưa giải phóng khi thoát nhanh từng gặp ở B5a. Chưa xử lý vòng đời phát âm hay nghe trên thiết bị thật.
+
+Nguồn văn bản chạy game theo cách tính B5b tăng từ 1.001.022 lên 1.001.480 byte. Không xuất gói theo G2, chưa có dung lượng bản xuất hoặc phép đo Web/Android. Dừng trước B6.

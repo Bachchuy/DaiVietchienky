@@ -2,27 +2,12 @@ class_name BattleAudioManager
 extends Node
 ## Godot 4.7 Native Battle Audio: AudioStreamInteractive dynamic BGM + AudioStreamPolyphonic 24-ch SFX + Era-gating.
 
-const BGM_BATTLE_PATH := "res://assets_placeholder/gc_rome/audio/bgm_battle.mp3"
-const SFX_MELEE_SPEAR_PATH := "res://assets_placeholder/gc_rome/audio/sfx_melee_spear_rand.tres"
-const SFX_MELEE_SWORD_PATH := "res://assets_placeholder/gc_rome/audio/sfx_melee_sword_rand.tres"
-const SFX_RANGED_BOW_PATH := "res://assets_placeholder/gc_rome/audio/sfx_ranged_bow_rand.tres"
-const SFX_SIEGE_PATH := "res://assets_placeholder/gc_rome/audio/sfx_siege_fire.wav"
-const SFX_HORN_PATH := "res://assets_placeholder/gc_rome/audio/sfx_horn.wav"
-const SFX_OCCUPY_PATH := "res://assets_placeholder/gc_rome/audio/sfx_occupy.wav"
-const SFX_LEVEL_UP_PATH := "res://assets_placeholder/gc_rome/audio/sfx_level_up.wav"
-const SFX_MORALE_UP_PATH := "res://assets_placeholder/gc_rome/audio/sfx_morale_up.wav"
-const SFX_CHAOS_PATH := "res://assets_placeholder/gc_rome/audio/sfx_chaos.wav"
-const SFX_VICTORY_PATH := "res://assets_placeholder/gc_rome/audio/sfx_victory.wav"
-const SFX_DEFEAT_PATH := "res://assets_placeholder/gc_rome/audio/sfx_defeat.wav"
-const SFX_INF_MOVE_PATH := "res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav"
-const SFX_CAV_MOVE_PATH := "res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav"
-const SFX_NAVAL_MOVE_PATH := "res://assets_placeholder/gc_rome/audio/sfx_naval_move.wav"
-const SFX_SHIP_HIT_PATH := "res://assets_placeholder/gc_rome/audio/sfx_ship_hit.wav"
+const CUES: AudioCues = preload("res://game/audio/audio_cues.tres")
 const GLOBAL_STINGER_KEYS: Array[StringName] = [&"victory", &"defeat", &"cast_skill", &"horn", &"level_up", &"morale_up"]
 
 @export var stage_year: int = 1258
 @export var auto_start_bgm: bool = true
-@export var tactic_sounds: Dictionary[int, String] = {10001: SFX_HORN_PATH}
+@export var tactic_sounds: Dictionary[int, String] = CUES.tactic_sounds.duplicate()
 
 var bgm_player: AudioStreamPlayer = null
 var sfx_poly_player: AudioStreamPlayer2D = null
@@ -64,7 +49,7 @@ func _setup_interactive_bgm() -> void:
 	bgm_player.bus = &"BGM" if AudioServer.get_bus_index(&"BGM") >= 0 else &"Master"
 	bgm_player.volume_db = -10.0
 
-	var base_bgm: AudioStream = ResourceLoader.load(BGM_BATTLE_PATH) as AudioStream if ResourceLoader.exists(BGM_BATTLE_PATH) else null
+	var base_bgm := AudioCues.load_stream(CUES.battle_music)
 	if base_bgm != null:
 		interactive_bgm = AudioStreamInteractive.new()
 		interactive_bgm.clip_count = 3
@@ -155,31 +140,8 @@ func play_stream_at(stream: AudioStream, world_pos: Vector2 = Vector2.ZERO) -> b
 
 
 func tactic_sound(tactic_id: int) -> AudioStream:
-	var path: String = tactic_sounds.get(tactic_id, "")
-	if path.is_empty() or not ResourceLoader.exists(path, "AudioStream"):
-		return null
-	return ResourceLoader.load(path, "AudioStream") as AudioStream
+	return AudioCues.load_stream(tactic_sounds.get(tactic_id, ""))
 
 
 func _resolve_sfx_stream(event_key: StringName) -> AudioStream:
-	var path: String = ""
-	match event_key:
-		&"attack_spear": path = SFX_MELEE_SPEAR_PATH
-		&"attack_sword": path = SFX_MELEE_SWORD_PATH
-		&"attack_bow": path = SFX_RANGED_BOW_PATH
-		&"attack_siege": path = SFX_SIEGE_PATH
-		&"attack_naval": path = SFX_SHIP_HIT_PATH
-		&"march_infantry": path = SFX_INF_MOVE_PATH
-		&"march_cavalry": path = SFX_CAV_MOVE_PATH
-		&"march_naval": path = SFX_NAVAL_MOVE_PATH
-		&"horn", &"cast_skill": path = SFX_HORN_PATH
-		&"occupy", &"capture": path = SFX_OCCUPY_PATH
-		&"level_up": path = SFX_LEVEL_UP_PATH
-		&"morale_up": path = SFX_MORALE_UP_PATH
-		&"chaos": path = SFX_CHAOS_PATH
-		&"victory": path = SFX_VICTORY_PATH
-		&"defeat": path = SFX_DEFEAT_PATH
-		_: path = SFX_MELEE_SWORD_PATH
-	if ResourceLoader.exists(path):
-		return ResourceLoader.load(path) as AudioStream
-	return null
+	return CUES.battle_stream(event_key)

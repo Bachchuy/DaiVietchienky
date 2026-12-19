@@ -3,8 +3,7 @@ extends Node
 
 signal accessibility_changed()
 
-const UI_CLICK_PATH := "res://assets_placeholder/gc_rome/audio/sfx_ui_click.wav"
-const UI_CANCEL_PATH := "res://assets_placeholder/gc_rome/audio/sfx_ui_cancel.wav"
+const CUES: AudioCues = preload("res://game/audio/audio_cues.tres")
 
 var shake_scale: float = 1.0
 var reduce_flashing: bool = false
@@ -74,11 +73,11 @@ func get_particle_amount_ratio() -> float:
 
 
 func play_ui_click() -> void:
-	play_ui_stream(ResourceLoader.load(UI_CLICK_PATH) as AudioStream if ResourceLoader.exists(UI_CLICK_PATH) else null)
+	play_ui_stream(CUES.ui_stream(&"click"))
 
 
 func play_ui_cancel() -> void:
-	play_ui_stream(ResourceLoader.load(UI_CANCEL_PATH) as AudioStream if ResourceLoader.exists(UI_CANCEL_PATH) else null)
+	play_ui_stream(CUES.ui_stream(&"cancel"))
 
 
 func play_ui_stream(stream: AudioStream, volume_db: float = -4.0) -> void:

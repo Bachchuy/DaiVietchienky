@@ -1,8 +1,8 @@
 # HANDOFF — Đại Việt Chiến Kỳ
-- **READY_FOR_CODEX_REVIEW · 19/12/2026** — `feature/p6-architecture-audit`. B5b từ `d28bfa7` chuyển 10 ảnh HUD sang `ui/battle_hud/terrain_catalog.tres`. Chưa merge.
-- [Tóm tắt](../docs/audits/architecture-review/SUMMARY.md) · [Đối chứng](../docs/audits/architecture-review/VERIFICATION_PLAN.md). B5a đạt 114/114, B5b đạt 117/117. 48 ca HUD và 10 ca hình học khớp B5a. 7 màn, save cũ và mới khớp G0.
-- V6 Windows 1280 × 720 có mở thẻ, p95 nóng 6,54 → 6,79 ms. Khung đầu còn chậm. Thoát nhanh từng báo còn nhạc nền trong phép đo B5a. Chưa duyệt hình F5, Web/Android hay export. Strict vẫn chặn 156 tham chiếu và hai preset.
-- **Điểm dừng** — Chờ duyệt B5c. Không đổi luật địa hình, TileSet, MapVisuals hay âm thanh. Không chạy seed builder.
+- **READY_FOR_CODEX_REVIEW · 19/12/2026** — `feature/p6-architecture-audit`. B5c từ `cd12593` chuyển âm trận và UI vào `game/audio/audio_cues.tres`. Chưa merge.
+- [Tóm tắt](../docs/audits/architecture-review/SUMMARY.md) · [Đối chứng](../docs/audits/architecture-review/VERIFICATION_PLAN.md). B5b 117/117, B5c 120/120. Khớp 27 tài nguyên âm thanh, 48 ca HUD và 10 ca hình học. 7 màn, save cũ và mới khớp G0.
+- V6 Windows 1280 × 720, driver Dummy, p95 nóng 5,91 → 5,80 ms. Khung đầu còn chậm. Giữ ghi nhận nhạc khi thoát nhanh ở B5a. Chưa nghe trên thiết bị, duyệt hình F5, đo Web/Android hay xuất gói.
+- **Điểm dừng trước B6** — Strict chặn 159 lượt tham chiếu placeholder và hai preset. Chỉ mở kiểm định phát hành khi đủ tài nguyên hợp lệ và có phê duyệt riêng. Không chạy seed builder.
 - **Bàn giao trước trên develop** — Đã merge `feature/p6-hang-tuong` tại `a494ae3`.
 - **Completed (2026-12-10):**
   - Hàng tướng + 4 tướng mới (`1003` Trần Nhật Duật, `1004` Trần Khánh Dư, `9002` Thoát Hoan, `9003` Toa Đô) đã được người dùng duyệt `F5` và merge vào `develop`; kèm camera touch/pan & clamp LOD, `HexZocRules`, `TerrainCatalog`, `BattleCommandFactory`, stage data `10101–10104`.

@@ -70,3 +70,9 @@ Sự kiện chiến trường (Tấn công / Crit / Mắc cọc / Phá tường 
 [MapVisuals](../../game/battle/map/map_visuals.tres) cung cấp hình tĩnh. Lớp công trình vẫn chọn biến thể theo phe và làm tối hình khi công trình có độ bền tối đa dương và HP về 0. Thay hình không phát thêm sự kiện, thay đổi VFX, âm thanh hay RNG.
 
 Từ B5b, [ảnh xem trước địa hình](10_art_style.md#ảnh-địa-hình-trên-hud-từ-b5b) chỉ cấp texture cho hai màn HUD. Giữ nhịp mở thẻ, hiệu ứng trên bản đồ và âm thanh hiện có.
+
+### Âm theo sự kiện từ B5c
+
+[AudioCues](../../game/audio/audio_cues.tres) là cấu hình chỉ đọc của gói hiện tại. Trong Inspector, chỉnh `ui_sfx` cho `click` và `cancel` của AudioService. Dùng `battle_sfx`, `battle_music` và `tactic_sounds` cho BattleAudioManager. Các khóa `occupy` và `capture` có thể thay riêng. `horn`, `cast_skill` và chiến thuật 10001 dùng chung tệp gốc nhưng là ba liên kết độc lập. Các giá trị chiến thuật trên từng BattleAudioManager vẫn có thể chỉnh riêng.
+
+Giữ thứ tự ưu tiên âm theo quân trước hiệu ứng dự phòng. Tên sự kiện trận chưa biết giữ mặc định tiếng kiếm như trước. Với khóa đã cấu hình, đường dẫn rỗng, sai kiểu, thiếu âm hoặc thiếu clip con của randomizer thì bỏ âm đó. Gói thiếu tài nguyên không đạt kiểm định. Giữ điều kiện niên đại, 6 kênh UI, 24 kênh hiệu ứng trận, các âm toàn cục, ba trạng thái nhạc `calm`, `combat`, `climax` và toàn bộ bus, âm lượng, thời điểm phát.

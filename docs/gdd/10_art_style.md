@@ -60,3 +60,7 @@ Vật thể trang trí dùng loại và số biến thể do `MapTerrainComposer
 Thẻ địa hình và bảng chi tiết dùng chung [TerrainCatalog](../../ui/battle_hud/terrain_catalog.tres). Mỗi khóa `BattleMapState.TerrainType` chọn một `Texture2D`. Dùng `AtlasTexture.region` để chỉnh từng vùng cắt trong Inspector hoặc gắn ảnh riêng. Bộ hiện tại dùng cột đầu, hàng 0–8 và hàng 13 cho `HIGH_MOUNTAIN` (ID 9). Kích thước ảnh xem trước độc lập với kích thước ô logic, phép đổi tọa độ và thứ tự hàng bản đồ.
 
 Ô chưa khám phá luôn ẩn ảnh. Thiếu ảnh, vùng cắt rỗng hoặc vượt biên thì HUD giữ nội dung được phép hiển thị và xóa hình cũ. Việc ẩn ảnh trong HUD không thay thế yêu cầu đủ tệp cho TileSet bản đồ.
+
+### Phối hợp hình và âm từ B5c
+
+Khi thay âm phản hồi, chỉnh [cấu hình âm theo sự kiện](11_audio_vfx.md#âm-theo-sự-kiện-từ-b5c). Giữ thời điểm phát do giao diện và BattleFxBridge quyết định, kể cả khi thay hình của từng loại quân.

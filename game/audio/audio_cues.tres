@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AudioCues" format=3]
+
+[ext_resource type="Script" path="res://game/audio/audio_cues.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+battle_music = "res://assets_placeholder/gc_rome/audio/bgm_battle.mp3"
+battle_sfx = {
+	&"attack_spear": "res://assets_placeholder/gc_rome/audio/sfx_melee_spear_rand.tres",
+	&"attack_sword": "res://assets_placeholder/gc_rome/audio/sfx_melee_sword_rand.tres",
+	&"attack_bow": "res://assets_placeholder/gc_rome/audio/sfx_ranged_bow_rand.tres",
+	&"attack_siege": "res://assets_placeholder/gc_rome/audio/sfx_siege_fire.wav",
+	&"attack_naval": "res://assets_placeholder/gc_rome/audio/sfx_ship_hit.wav",
+	&"march_infantry": "res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav",
+	&"march_cavalry": "res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav",
+	&"march_naval": "res://assets_placeholder/gc_rome/audio/sfx_naval_move.wav",
+	&"horn": "res://assets_placeholder/gc_rome/audio/sfx_horn.wav",
+	&"cast_skill": "res://assets_placeholder/gc_rome/audio/sfx_horn.wav",
+	&"occupy": "res://assets_placeholder/gc_rome/audio/sfx_occupy.wav",
+	&"capture": "res://assets_placeholder/gc_rome/audio/sfx_occupy.wav",
+	&"level_up": "res://assets_placeholder/gc_rome/audio/sfx_level_up.wav",
+	&"morale_up": "res://assets_placeholder/gc_rome/audio/sfx_morale_up.wav",
+	&"chaos": "res://assets_placeholder/gc_rome/audio/sfx_chaos.wav",
+	&"victory": "res://assets_placeholder/gc_rome/audio/sfx_victory.wav",
+	&"defeat": "res://assets_placeholder/gc_rome/audio/sfx_defeat.wav",
+}
+tactic_sounds = {
+	10001: "res://assets_placeholder/gc_rome/audio/sfx_horn.wav"
+}
+ui_sfx = {
+	&"click": "res://assets_placeholder/gc_rome/audio/sfx_ui_click.wav",
+	&"cancel": "res://assets_placeholder/gc_rome/audio/sfx_ui_cancel.wav"
+}

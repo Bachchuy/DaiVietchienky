@@ -1,6 +1,6 @@
 # Đại Việt Chiến Kỳ · Báo cáo kiến trúc và chuyển đổi tài nguyên
 
-**Đã kiểm chứng B5b ngày 19/12/2026.** Bản đủ đạt 117/117. Trạng thái, địa hình và save của 7 màn khớp G0. Khớp B5a trong 48 ca HUD và 10 ca dữ liệu vẽ. Dừng trước B5c. [Biên bản](VERIFICATION_PLAN.md).
+**Đã kiểm chứng B5c ngày 19/12/2026.** Bản đủ đạt 120/120. Trạng thái, địa hình và save của 7 màn khớp G0. Đối chiếu 27 tài nguyên âm thanh khớp B5b. Dừng trước B6. [Biên bản](VERIFICATION_PLAN.md#b5c--âm-theo-sự-kiện--19122026).
 
 ## Bằng chứng ban đầu ở G0
 
@@ -57,3 +57,9 @@ Trên Windows 1280 × 720, p95 sau làm nóng từ 4,92 lên 5,06 ms. Khung đ�
 [TerrainCatalog](../../../ui/battle_hud/terrain_catalog.tres) dùng chung cho thẻ và bảng chi tiết. Mỗi ID chọn ảnh riêng hoặc một vùng atlas. Giữ nguyên luật trong Sim, TileSet bản đồ và tệp vật lý. Thử thay một ảnh bằng vùng 64 × 64 rồi khôi phục thành công. Ca sai vùng cắt và thiếu tấm ảnh bị kiểm tra gói từ chối.
 
 Đã chuyển thời điểm đọc danh mục sang lúc khởi tạo thẻ sau khi đo độ trễ lần chạm đầu. Khi có thẻ trên màn hình, p95 sau làm nóng từ 6,54 lên 6,79 ms trên cùng máy. Số này dùng B5a đo lại với thẻ đang mở.
+
+## B5c · Âm theo sự kiện
+
+Đổi một âm qua [AudioCues](../../../game/audio/audio_cues.tres) rồi nạp lại bản thử. Đã thay riêng `capture`, `cast_skill` và `click`, kể cả khi nhiều sự kiện cùng dùng một tệp. Sau phục hồi, đường dẫn, UID, ba nhóm ngẫu nhiên và mẫu âm giải mã của 24 tệp khớp B5b. Khi thiếu một âm UI và một clip tiếng kiếm, trò chơi bỏ qua âm bị ảnh hưởng, bộ kiểm gói vẫn phát hiện cả hai.
+
+Giữ nguyên dữ liệu và tệp vật lý. Kiểm tra phát hành còn chặn 159 lượt tham chiếu placeholder và hai preset. Chưa kiểm chứng nghe qua thiết bị thật, Web, Android hay bản xuất.

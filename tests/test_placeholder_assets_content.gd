@@ -79,7 +79,7 @@ func test_swap_and_missing_media_are_local_to_their_keys() -> void:
 	assert_null(trial.tactic(-1))
 	var audio := track_node(BattleAudioManager.new(), false) as BattleAudioManager
 	var horn := audio.tactic_sound(10001)
-	audio.tactic_sounds[10001] = BattleAudioManager.SFX_OCCUPY_PATH
+	audio.tactic_sounds[10001] = ROOT + "audio/sfx_occupy.wav"
 	assert_eq(audio.tactic_sound(10001), audio._resolve_sfx_stream(&"occupy"))
 	assert_eq(audio._resolve_sfx_stream(&"cast_skill"), horn)
 	assert_null(audio.tactic_sound(-1))
