@@ -88,3 +88,7 @@ Dữ liệu luật và nội dung màn chơi được gom vào **`res://data/reg
 1. **Bậc 1 (Sửa cục bộ):** `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=<miền>` (`hex, combat, morale, map_state, commands, controller, ai, scenario, economy, fsm, hud, smoke, camera, juice, release_export, tran_campaign`).
 2. **Bậc 2 (Chốt Task):** Chạy toàn bộ fast suite `.\godot.cmd --headless --script res://tests/run_tests.gd`; UI bắt buộc qua `assert_button_reachable()` và `push_click_control()` qua `Viewport.push_input()`.
 3. **Bậc 3 (Chốt Cổng / Sửa lớn `sim/`):** Chạy thêm `--stress` (100 trận AI-vs-AI & Replay đối chiếu) kèm checklist `F5` kiểm tra View 2D/Inspector trong Godot Editor.
+
+### Chân dung từ B3
+
+Portraits tra ảnh theo general_id hoặc entry_id trong [bảng trình diễn](../../game/visuals/portraits.tres). Trường portrait cũ trên Def để trống. Thiếu ảnh trả null, registry và ID gameplay giữ nguyên.

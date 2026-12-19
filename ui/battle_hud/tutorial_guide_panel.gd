@@ -8,7 +8,6 @@ signal guide_skipped()
 
 const ADVISOR_GENERAL_ID: int = 1001
 const ADVISOR_NAME: String = "Hưng Đạo Vương Trần Quốc Tuấn"
-const FALLBACK_PORTRAIT_PATH: String = "res://assets_clean/daiviet/portraits/tran_quoc_tuan.png"
 
 var steps: Array[TutorialStepDef] = []
 var current_step_index: int = 0
@@ -99,11 +98,9 @@ func bind_battle(
 func _resolve_advisor_portrait(ctx: BattleContext) -> Texture2D:
 	if ctx != null and ctx.registry != null:
 		var gen: GeneralDef = ctx.registry.get_general(ADVISOR_GENERAL_ID)
-		if gen != null and gen.portrait != null:
-			return gen.portrait
-	if ResourceLoader.exists(FALLBACK_PORTRAIT_PATH):
-		return ResourceLoader.load(FALLBACK_PORTRAIT_PATH) as Texture2D
-	return null
+		if gen != null and Portraits.defaults().general(gen.general_id) != null:
+			return Portraits.defaults().general(gen.general_id)
+	return Portraits.defaults().general(ADVISOR_GENERAL_ID)
 
 
 func _present_initial_step_dialogue() -> void:

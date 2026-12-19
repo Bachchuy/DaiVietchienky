@@ -44,7 +44,7 @@ func bind_slot(data: Dictionary, is_selected: bool = false) -> void:
 		if silhouette_rect != null: silhouette_rect.visible = false
 		if portrait_rect != null:
 			portrait_rect.visible = true
-			portrait_rect.texture = gen.portrait
+			portrait_rect.texture = Portraits.defaults().general(gen.general_id)
 		if lock_icon != null: lock_icon.visible = false
 		if center_symbol_label != null: center_symbol_label.visible = false
 		if lock_req_label != null: lock_req_label.visible = false

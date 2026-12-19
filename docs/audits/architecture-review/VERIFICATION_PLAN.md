@@ -99,3 +99,9 @@ Căn cứ kỹ thuật cho phép kiểm là [quy trình import](https://docs.god
 - Nhóm lục quân đạt kiểm tra headless cho từng ID. Kiểm tra cuối cho 40101 và bốn ID hải quân đạt luồng thuyền, phản kích, chết, HUD, fog và bốn yêu cầu phát âm. Kiểm tra nhanh AI và undo nằm trong smoke.
 - Bản sao thiếu cavalry_light_frames vẫn đạt 5/5 dữ liệu. Probe ép nạp file bị bỏ qua nên báo một lỗi dự kiến. Auditor và kiểm gói phải báo thiếu. Lần import thử trùng UID đã sửa ở bản thử và nhập lại sạch. Probe quan sát đầu có lỗi sinh mã, đã sửa và chạy lại.
 - Strict vẫn chặn placeholder và hai preset. Chưa kiểm F5, nghe âm thật, Web/Android hay FPS. B3 chưa triển khai.
+
+## B3 · Đối chiếu chân dung
+
+- Godot headless với --assets đạt 106/106, 23 suite, so với B2 104/104. Bộ lọc portraits, data_resources, smoke, session, hud, tran_campaign, ui_design đạt 26/26.
+- Kiểm 18 đường dẫn theo bản B2, hai không gian ID và trường hợp thiếu ảnh. Đối chiếu 18 Def giữ nguyên mọi trường ngoài portrait. Không đổi asset, UID hay sim.
+- Chưa kiểm trực quan F5, Web hoặc Android. B4 chưa triển khai.

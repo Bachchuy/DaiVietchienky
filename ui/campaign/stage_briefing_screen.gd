@@ -95,8 +95,8 @@ func _populate_ui_texts() -> void:
 		speaker_label.text = speaker
 	if narrative_label != null:
 		narrative_label.text = dlg_text
-	if portrait_rect != null and lead_gen != null and lead_gen.portrait != null:
-		portrait_rect.texture = lead_gen.portrait
+	if portrait_rect != null and lead_gen != null and Portraits.defaults().general(lead_gen.general_id) != null:
+		portrait_rect.texture = Portraits.defaults().general(lead_gen.general_id)
 
 	if objective_label != null:
 		var cond_lines: PackedStringArray = ["Nhiệm vụ:"]

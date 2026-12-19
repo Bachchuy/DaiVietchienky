@@ -225,3 +225,5 @@ B2 chuyển đủ 12 loại quân và cấu hình thuyền vận chuyển, anima
 | `portraits/` (`portrait_01.webp` .. `portrait_12.webp`) | `Texture2D` (`.webp`) | Sao chép & chuẩn hóa tên từ `portraits/` | `DEV_PLACEHOLDER` | 12 chân dung tướng mẫu cho `GeneralDef` & HUD giai đoạn dev. |
 | `ui/` (6 atlas `.webp`, 5 `StyleBoxTexture` 9-slice, 22 icon `AtlasTexture`) | `StyleBoxTexture` / `AtlasTexture` | Chuyển đổi offline từ `image_ui_hd*`, `image_skill/tactics/features_hd` | `DEV_PLACEHOLDER` | Khung modal, HUD, nút 9-slice & icon kỹ năng/mưu lược/trạng thái. |
 | `audio/` (`bgm_battle.mp3`, 26 `.wav`, 3 `AudioStreamRandomizer` `.tres`) | `AudioStream` / `AudioStreamRandomizer` | Sao chép & gom pool từ `audio/` | `DEV_PLACEHOLDER` | Nhạc nền, SFX hành quân/đánh/chiếm thành/sĩ khí giai đoạn dev. |
+
+**B3** · 11 chân dung tướng và 7 liên kết Codex nằm trong [portraits.tres](game/visuals/portraits.tres). Giữ nguyên ảnh, UID và trạng thái quyền sử dụng. 11 liên kết clean, 7 liên kết local.

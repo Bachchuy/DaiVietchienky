@@ -47,13 +47,13 @@ func test_troop_and_general_v4_schema_and_assets() -> void:
 
 	for gen: GeneralDef in reg.generals:
 		assert_gt(gen.get_branch_mult(TroopDef.CommandBranch.SIEGE), 0.0, "siege_mult > 0 for %d" % gen.general_id)
-		assert_not_null(gen.portrait, "portrait bound for %d" % gen.general_id)
+		assert_not_null(Portraits.defaults().general(gen.general_id), "portrait bound for %d" % gen.general_id)
 
 	var tqk: GeneralDef = reg.get_general(1002)
 	assert_not_null(tqk, "General 1002 Tran Quang Khai must exist in registry")
 	if tqk != null:
 		assert_eq(tqk.code, &"tran_quang_khai", "1002 code")
-		assert_not_null(tqk.portrait, "1002 portrait bound")
+		assert_not_null(Portraits.defaults().general(tqk.general_id), "1002 portrait bound")
 
 
 func test_unified_facilities_military_and_civilian() -> void:

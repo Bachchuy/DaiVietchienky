@@ -193,10 +193,10 @@ func _sync_badges(unit: BattleUnit) -> void:
 		if unit.troop_def.has_feature("elephant"): tip_y = -98.0
 		elif unit.troop_def.command_branch == TroopDef.CommandBranch.CAVALRY or unit.troop_def.domain == TroopDef.Domain.NAVAL: tip_y = -82.0
 	if general_portrait_pin != null and general_portrait_rect != null:
-		_has_general_pin = unit.general_def != null and unit.general_def.portrait != null
+		_has_general_pin = unit.general_def != null and Portraits.defaults().general(unit.general_def.general_id) != null
 		general_portrait_pin.visible = _has_general_pin and not is_strategic_mode
 		general_portrait_pin.position.y = tip_y - 61.0
-		general_portrait_rect.texture = unit.general_def.portrait if _has_general_pin else null
+		general_portrait_rect.texture = Portraits.defaults().general(unit.general_def.general_id) if _has_general_pin else null
 	if level_badge != null:
 		level_badge.text = "%sLv%d" % ["*" if unit.general_def != null else "", unit.level]
 		level_badge.modulate = Color(1.0, 0.88, 0.35, 1.0) if unit.general_def != null else Color.WHITE

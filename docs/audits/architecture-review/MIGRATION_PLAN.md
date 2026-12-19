@@ -2,7 +2,7 @@
 
 [Quyết định D1–D4](DECISION_REGISTER.md) · [Kiến trúc B](TARGET_ARCHITECTURE.md) · [Phép kiểm](VERIFICATION_PLAN.md)
 
-**B0–B2 đã thực hiện.** Các lô sau là kế hoạch phụ thuộc kết quả thí điểm. Không tự tái tạo registry, không sinh art, không xóa hoặc đưa gói local vào Git. Không chạy export trong đợt audit.
+**B0–B3 đã thực hiện.** Các lô sau là kế hoạch phụ thuộc kết quả thí điểm. Không tự tái tạo registry, không sinh art, không xóa hoặc đưa gói local vào Git. Không chạy export trong đợt audit.
 
 **Mốc dừng 18/12/2026** · Đã triển khai B0–B2. Chỉ ba liên kết của 40101 chuyển sang [unit_visuals.tres](../../../game/visuals/units/unit_visuals.tres). Scene không còn buộc nạp hình lính giáo. B2 đã chuyển 11 loại còn lại cùng thuyền và animation chung. Dừng trước B3. Xem [kết quả kiểm chứng](VERIFICATION_PLAN.md). Nếu cần quay lui, đảo riêng thay đổi B1 gồm mã, hồ sơ, test và tài liệu, giữ kiểm tra B0. Gói đồ họa gốc chưa đổi.
 

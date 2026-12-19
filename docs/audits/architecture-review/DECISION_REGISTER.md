@@ -2,7 +2,7 @@
 
 [Tóm tắt](SUMMARY.md) · [Lựa chọn A/B/C](TARGET_ARCHITECTURE.md) · [Kế hoạch từng lô](MIGRATION_PLAN.md)
 
-**Trạng thái ngày 18/12/2026** — Chủ dự án đã duyệt B và D1–D4, sau đó duyệt thí điểm 40101 và B2. Dừng trước B3. Được commit và push riêng nhánh feature khi cả hai lô đạt, chưa được merge.
+**Trạng thái ngày 18/12/2026** — Chủ dự án đã duyệt B và D1–D4, sau đó duyệt thí điểm 40101 và B2. B3 đã triển khai. Dừng trước B4. Được commit và push riêng nhánh feature khi cả hai lô đạt, chưa được merge.
 
 ## Quyết định đã duyệt
 

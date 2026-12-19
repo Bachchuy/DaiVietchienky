@@ -37,3 +37,7 @@ Nhánh `feature/p6-architecture-audit`. Chưa kiểm chứng mỹ thuật, hiệ
 ## B2 đã kiểm chứng
 
 Cả 12 loại quân dùng UnitVisuals, chuyển 33 liên kết còn lại. Thuyền vận chuyển và thư viện animation chung nằm trong cấu hình trình diễn. Bộ đầy đủ 104/104, 7 màn và save khớp B1. Chưa chuyển chân dung, Codex, công trình hay chiến thuật. Dừng trước B3.
+
+## B3 · Chân dung
+
+Đã chuyển 11 tướng và 7 mục Codex sang [portraits.tres](../../../game/visuals/portraits.tres). Hai bảng dùng ID riêng, đường dẫn ảnh tùy chọn. B4 chưa triển khai.

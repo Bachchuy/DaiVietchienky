@@ -46,7 +46,7 @@ func bind_candidate(g: GeneralDef, profile: Dictionary) -> void:
 
 	var is_captured: bool = CapturedGenerals.is_enemy_general(g)
 	if portrait_rect != null:
-		portrait_rect.texture = g.portrait
+		portrait_rect.texture = Portraits.defaults().general(g.general_id)
 	if name_label != null:
 		name_label.text = "%s (Hàng tướng)" % g.display_name if is_captured else g.display_name
 	if inspect_button != null:

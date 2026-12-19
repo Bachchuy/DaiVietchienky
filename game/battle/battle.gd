@@ -118,7 +118,7 @@ func _wire_signals() -> void:
 				if reg != null and speaker_gid > 0:
 					var gen: GeneralDef = reg.get_general(speaker_gid)
 					if gen != null:
-						tex = gen.portrait
+						tex = Portraits.defaults().general(gen.general_id)
 				modals.show_dialogue(speaker, text, tex)
 		)
 

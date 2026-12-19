@@ -67,7 +67,7 @@ func open_general(g: GeneralDef, profile: Dictionary, is_owned: bool, vet_entry:
 	if title_label != null:
 		title_label.text = "THÔNG TIN · %s" % g.display_name.to_upper()
 	if portrait_rect != null:
-		portrait_rect.texture = g.portrait
+		portrait_rect.texture = Portraits.defaults().general(g.general_id)
 	var is_captured: bool = CapturedGenerals.is_enemy_general(g)
 	if rarity_label != null:
 		var cap_tag: String = " · Hàng tướng · Giả định" if is_captured else ""
