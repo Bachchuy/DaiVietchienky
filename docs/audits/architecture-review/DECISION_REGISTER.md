@@ -2,7 +2,7 @@
 
 [Tóm tắt](SUMMARY.md) · [Lựa chọn A/B/C](TARGET_ARCHITECTURE.md) · [Kế hoạch từng lô](MIGRATION_PLAN.md)
 
-**Trạng thái ngày 18/12/2026** — Chủ dự án đã duyệt B và D1–D4 cho B0–B1. Dừng sau thí điểm 40101. Được commit và push riêng nhánh feature khi cả hai lô đạt, chưa được merge.
+**Trạng thái ngày 18/12/2026** — Chủ dự án đã duyệt B và D1–D4, sau đó duyệt thí điểm 40101 và B2. Dừng trước B3. Được commit và push riêng nhánh feature khi cả hai lô đạt, chưa được merge.
 
 ## Quyết định đã duyệt
 
@@ -15,7 +15,7 @@
 
 ## Để lại cho đợt sau
 
-- B2–B5 chỉ trình khi đã đối chiếu B1. Nếu không cần chỉnh một nhóm, giữ nguyên. B6 và sản xuất mỹ thuật là các quyết định riêng.
+- B3–B5 chỉ trình sau khi đối chiếu lô trước. Nếu không cần chỉnh một nhóm, giữ nguyên. B6 và sản xuất mỹ thuật là các quyết định riêng.
 - Việc tái tạo dữ liệu mẫu, xử lý đường dẫn bản đồ logic, đổi luật từ Sim sang TileSet hay ngược lại đều nằm ngoài lô thí điểm. Nếu chứng minh lỗi chức năng, lập ca tái hiện và trình riêng.
 - Không chọn tự động giữa đưa placeholder vào Git và thay sạch. B đề nghị gỡ phụ thuộc bắt buộc để Sim có thể chạy khi thiếu gói. Nghiệm thu đồ họa đầy đủ vẫn cần gói hợp lệ. DEC-034 tiếp tục mở.
 - Không sửa quy định hiện hành, tài liệu nguồn hoặc trạng thái duyệt asset ở giai đoạn báo cáo. Không tự động commit, push, merge hay deploy.

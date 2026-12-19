@@ -18,16 +18,16 @@ func load_media() -> void:
 	if _loaded:
 		return
 	_loaded = true
-	sprite_frames = _load_optional(frames_path) as SpriteFrames
-	attack_sound = _load_optional(attack_path) as AudioStream
-	move_sound = _load_optional(move_path) as AudioStream
+	sprite_frames = load_optional(frames_path) as SpriteFrames
+	attack_sound = load_optional(attack_path) as AudioStream
+	move_sound = load_optional(move_path) as AudioStream
 	if sprite_frames == null:
 		push_warning("Troop %d missing SpriteFrames: %s" % [troop_id, frames_path])
 	if attack_sound == null or move_sound == null:
 		push_warning("Troop %d missing audio: %s" % [troop_id, attack_path if attack_sound == null else move_path])
 
 
-static func _load_optional(path: String) -> Resource:
+static func load_optional(path: String) -> Resource:
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
 	# The local sheets and randomizer clips are direct dependencies of the .tres.

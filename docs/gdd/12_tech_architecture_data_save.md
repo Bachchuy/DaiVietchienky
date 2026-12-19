@@ -35,7 +35,7 @@ Dữ liệu luật và nội dung màn chơi được gom vào **`res://data/reg
 
 ### 1. `TroopDef` (`res://data/defs/troops/*.tres`)
 * Giữ nguyên `troop_id`, `code`, `display_name`, `domain`, `command_branch`, `attack_mode`, `defense_mode`, `base_hp`, `max_stack`, `base_def`, `mobility`, `min_range`, `max_range`, `critical_percent = 5`, `fond_terrain`, `ignore_zoc`, `ignore_coc`, `devoid_zoc`, `features`, `cost_coin`, `cost_food`, `meal_food`.
-* **Thí điểm B1** · `troop_id = 40101` chọn [UnitVisualProfile](../../game/visuals/units/unit_visuals.tres) tại tầng trình diễn. `unit_id` vẫn chỉ cá thể trong trận. Không tuần tự hóa path, texture hay profile vào save. Với 40101, ba trường `sprite_frames`, `attack_sound`, `move_sound` trên TroopDef để trống. Các loại quân khác vẫn giữ ba trường này. Sim không gọi UnitVisuals.
+* **Thí điểm B1** · `troop_id = 40101` chọn [UnitVisualProfile](../../game/visuals/units/unit_visuals.tres) tại tầng trình diễn. `unit_id` vẫn chỉ cá thể trong trận. Không tuần tự hóa path, texture hay profile vào save. Với 40101, ba trường `sprite_frames`, `attack_sound`, `move_sound` trên TroopDef để trống. Từ B2, cả 12 loại quân dùng hồ sơ trình diễn, ba trường này để trống. Sim không gọi UnitVisuals.
 * **Thay đổi v4.0:**
   * Dùng cặp **`min_attack: int`** và **`max_attack: int`** (bỏ `damage_roll_min`, `damage_roll_max`).
   * Mặc định **`counter_percent: int = 75`**.

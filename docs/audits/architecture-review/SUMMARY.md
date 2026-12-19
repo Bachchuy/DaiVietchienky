@@ -33,3 +33,7 @@ Không sử dụng `build_seed_data_tres.gd` để dựng lại dữ liệu. Cô
 | B1 · Dừng tại pilot | Đủ gói 104/104. Thiếu riêng frame hoặc atlas con đều 5/5 test dữ liệu, 7/9 test placeholder. Bản chỉ có file Git vẫn 0/5. Strict chặn 77 lượt và hai preset. [Kết quả và giới hạn](VERIFICATION_PLAN.md). |
 
 Nhánh `feature/p6-architecture-audit`. Chưa kiểm chứng mỹ thuật, hiệu năng thiết bị và gói phát hành.
+
+## B2 đã kiểm chứng
+
+Cả 12 loại quân dùng UnitVisuals, chuyển 33 liên kết còn lại. Thuyền vận chuyển và thư viện animation chung nằm trong cấu hình trình diễn. Bộ đầy đủ 104/104, 7 màn và save khớp B1. Chưa chuyển chân dung, Codex, công trình hay chiến thuật. Dừng trước B3.

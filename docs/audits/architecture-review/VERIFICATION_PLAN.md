@@ -91,3 +91,11 @@ Trước khi đổi nơi đọc, nạp cả hai đường dẫn trên cùng bả
 **Chưa kiểm chứng.** Chưa F5, thử trình duyệt hay Android, đo FPS, thử bản export hoặc nạp save lịch sử ngoài bộ thử. Khi được phép kiểm tra hình, mở màn 10101, chọn lính giáo và đối chiếu với bảng tuyển. Di chuyển qua sông rồi quay về bờ, thử zoom và fog. Lưu, vào lại trận và kiểm tra đúng tướng, âm thanh và trạng thái. Không ký nghiệm thu thay người duyệt hình.
 
 Căn cứ kỹ thuật cho phép kiểm là [quy trình import](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/import_process.html), [ResourceUID](https://docs.godotengine.org/en/stable/classes/class_resourceuid.html) và [tùy chọn export](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html) của Godot. Metadata nguồn, cache, tham chiếu bằng chuỗi và nội dung gói cần được kiểm riêng.
+
+## B2 · Kết quả đối chiếu
+
+- B1 và B2 đều đạt 104/104, 22 suite với --assets. Bộ kiểm gói đối chiếu 12 ID, path, UID có sẵn, crop HUD, clip, tốc độ và số frame. 33 liên kết chuyển khỏi 11 TroopDef.
+- Probe 429 file nạp thành công. 7 fingerprint, hash terrain và save cũ/mới khớp B1. Đối chiếu byte cho thấy asset và trường luật giữ nguyên.
+- Nhóm lục quân đạt kiểm tra headless cho từng ID. Kiểm tra cuối cho 40101 và bốn ID hải quân đạt luồng thuyền, phản kích, chết, HUD, fog và bốn yêu cầu phát âm. Kiểm tra nhanh AI và undo nằm trong smoke.
+- Bản sao thiếu cavalry_light_frames vẫn đạt 5/5 dữ liệu. Probe ép nạp file bị bỏ qua nên báo một lỗi dự kiến. Auditor và kiểm gói phải báo thiếu. Lần import thử trùng UID đã sửa ở bản thử và nhập lại sạch. Probe quan sát đầu có lỗi sinh mã, đã sửa và chạy lại.
+- Strict vẫn chặn placeholder và hai preset. Chưa kiểm F5, nghe âm thật, Web/Android hay FPS. B3 chưa triển khai.

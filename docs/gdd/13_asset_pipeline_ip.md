@@ -25,7 +25,7 @@ Dự án thực thi quy chuẩn **IP-Clean** theo lộ trình 2 giai đoạn rõ
 
 * Chỉnh liên kết ở [unit_visuals.tres](../../game/visuals/units/unit_visuals.tres) qua Inspector. Không chạy lại seed builder. Gói dev dùng đường dẫn tùy chọn để mất frame không làm hỏng registry hoặc scene. Kiểm cả atlas con và clip của randomizer trước khi nạp. Hồ sơ được dùng chung trong trận, không sửa tại runtime. Nạp lại dự án khi thay gói.
 * UnitLayer cấp bảng cho UnitView, FX và hai màn HUD. Inspector và tuyển quân dùng chung ảnh thu nhỏ theo bộ frame. Lục quân lên thuyền vẫn ưu tiên hình thuyền. Thiếu frame thì dùng token có sẵn theo luật hiển thị của UnitLayer, không đổi chế độ zoom. Ảnh HUD có thể vắng khi thiếu tài nguyên, tên và thông số vẫn còn.
-* Chạy `--suite=data_resources,unit_visuals` để kiểm luật và chuyển đổi, sau đó kiểm gói đủ bằng `--assets` khi chốt. Bản dự phòng không đạt kiểm định gói. Giữ nguyên cổng strict và toàn bộ giới hạn [ASSETS.md](../../ASSETS.md). B1 không thay đổi công nghệ animation hay các loại quân khác.
+* Chạy `--suite=data_resources,unit_visuals` để kiểm luật và chuyển đổi, sau đó kiểm gói đủ bằng `--assets` khi chốt. Bản dự phòng không đạt kiểm định gói. Giữ nguyên cổng strict và toàn bộ giới hạn [ASSETS.md](../../ASSETS.md). B2 chuyển đủ 12 loại quân, thuyền vận chuyển và animation chung vào cấu hình trình diễn. Giữ nguyên công nghệ animation và tài nguyên vật lý.
 
 ## 13.2. Cổng Dừng Bắt buộc Pha 5 (`DEC-022`) & Quy trình Tạo Asset 6 Bước (Mẫu B)
 

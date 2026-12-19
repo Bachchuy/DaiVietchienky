@@ -10,7 +10,86 @@ frames_path = "res://assets_placeholder/gc_rome/units/infantry_spearman_frames.t
 attack_path = "res://assets_placeholder/gc_rome/audio/sfx_melee_spear_rand.tres"
 move_path = "res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav"
 
+[sub_resource type="Resource" id="UnitVisualProfile_40102"]
+script = ExtResource("1_profile")
+troop_id = 40102
+frames_path = "res://assets_placeholder/gc_rome/units/archer_crossbow_frames.tres"
+attack_path = "res://assets_placeholder/gc_rome/audio/sfx_ranged_bow_rand.tres"
+move_path = "res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav"
+
+[sub_resource type="Resource" id="UnitVisualProfile_40103"]
+script = ExtResource("1_profile")
+troop_id = 40103
+frames_path = "res://assets_placeholder/gc_rome/units/cavalry_light_frames.tres"
+attack_path = "res://assets_placeholder/gc_rome/audio/sfx_melee_spear_rand.tres"
+move_path = "res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav"
+
+[sub_resource type="Resource" id="UnitVisualProfile_40104"]
+script = ExtResource("1_profile")
+troop_id = 40104
+frames_path = "res://assets_placeholder/gc_rome/units/cavalry_elephant_frames.tres"
+attack_path = "res://assets_placeholder/gc_rome/audio/sfx_melee_sword_rand.tres"
+move_path = "res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav"
+
+[sub_resource type="Resource" id="UnitVisualProfile_40502"]
+script = ExtResource("1_profile")
+troop_id = 40502
+frames_path = "res://assets_placeholder/gc_rome/units/infantry_swordsman_frames.tres"
+attack_path = "res://assets_placeholder/gc_rome/audio/sfx_melee_sword_rand.tres"
+move_path = "res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav"
+
+[sub_resource type="Resource" id="UnitVisualProfile_40601"]
+script = ExtResource("1_profile")
+troop_id = 40601
+frames_path = "res://assets_placeholder/gc_rome/units/siege_catapult_frames.tres"
+attack_path = "res://assets_placeholder/gc_rome/audio/sfx_siege_fire.wav"
+move_path = "res://assets_placeholder/gc_rome/audio/sfx_infantry_move.wav"
+
+[sub_resource type="Resource" id="UnitVisualProfile_40903"]
+script = ExtResource("1_profile")
+troop_id = 40903
+frames_path = "res://assets_placeholder/gc_rome/units/cavalry_heavy_frames.tres"
+attack_path = "res://assets_placeholder/gc_rome/audio/sfx_melee_spear_rand.tres"
+move_path = "res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav"
+
+[sub_resource type="Resource" id="UnitVisualProfile_40904"]
+script = ExtResource("1_profile")
+troop_id = 40904
+frames_path = "res://assets_placeholder/gc_rome/units/cavalry_archer_frames.tres"
+attack_path = "res://assets_placeholder/gc_rome/audio/sfx_ranged_bow_rand.tres"
+move_path = "res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav"
+
+[sub_resource type="Resource" id="UnitVisualProfile_40201"]
+script = ExtResource("1_profile")
+troop_id = 40201
+frames_path = "res://assets_placeholder/gc_rome/units/navy_galley_frames.tres"
+attack_path = "res://assets_placeholder/gc_rome/audio/sfx_ship_hit.wav"
+move_path = "res://assets_placeholder/gc_rome/audio/sfx_naval_move.wav"
+
+[sub_resource type="Resource" id="UnitVisualProfile_40202"]
+script = ExtResource("1_profile")
+troop_id = 40202
+frames_path = "res://assets_placeholder/gc_rome/units/navy_galley_frames.tres"
+attack_path = "res://assets_placeholder/gc_rome/audio/sfx_fire_burn.wav"
+move_path = "res://assets_placeholder/gc_rome/audio/sfx_naval_move.wav"
+
+[sub_resource type="Resource" id="UnitVisualProfile_40901"]
+script = ExtResource("1_profile")
+troop_id = 40901
+frames_path = "res://assets_placeholder/gc_rome/units/navy_galley_frames.tres"
+attack_path = "res://assets_placeholder/gc_rome/audio/sfx_ship_hit.wav"
+move_path = "res://assets_placeholder/gc_rome/audio/sfx_naval_move.wav"
+
+[sub_resource type="Resource" id="UnitVisualProfile_40902"]
+script = ExtResource("1_profile")
+troop_id = 40902
+frames_path = "res://assets_placeholder/gc_rome/units/navy_heavy_ship_frames.tres"
+attack_path = "res://assets_placeholder/gc_rome/audio/sfx_ship_hit.wav"
+move_path = "res://assets_placeholder/gc_rome/audio/sfx_naval_move.wav"
+
 [resource]
 script = ExtResource("2_catalog")
-profiles = Array[ExtResource("1_profile")]([SubResource("UnitVisualProfile_40101")])
+profiles = Array[ExtResource("1_profile")]([SubResource("UnitVisualProfile_40101"), SubResource("UnitVisualProfile_40102"), SubResource("UnitVisualProfile_40103"), SubResource("UnitVisualProfile_40104"), SubResource("UnitVisualProfile_40201"), SubResource("UnitVisualProfile_40202"), SubResource("UnitVisualProfile_40502"), SubResource("UnitVisualProfile_40601"), SubResource("UnitVisualProfile_40901"), SubResource("UnitVisualProfile_40902"), SubResource("UnitVisualProfile_40903"), SubResource("UnitVisualProfile_40904")])
 default_profile = SubResource("UnitVisualProfile_40101")
+embark_frames_path = "res://assets_placeholder/gc_rome/units/navy_light_boat_frames.tres"
+common_animations_path = "res://assets_placeholder/gc_rome/units/unit_common_anims.tres"

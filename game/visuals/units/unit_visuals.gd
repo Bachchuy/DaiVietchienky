@@ -4,8 +4,13 @@ extends Resource
 
 @export var profiles: Array[UnitVisualProfile] = []
 @export var default_profile: UnitVisualProfile
+@export_file("*.tres") var embark_frames_path: String
+@export_file("*.tres") var common_animations_path: String
 
 var _thumbnails: Dictionary[SpriteFrames, Texture2D] = {}
+var _transport: SpriteFrames
+var _common: AnimationLibrary
+var _shared_loaded := false
 
 
 static func defaults() -> UnitVisuals:
@@ -21,7 +26,28 @@ func profile_for(troop: TroopDef) -> UnitVisualProfile:
 	return null
 
 
-func frames_for(troop: TroopDef) -> SpriteFrames:
+func _load_shared() -> void:
+	if _shared_loaded:
+		return
+	_shared_loaded = true
+	_transport = UnitVisualProfile.load_optional(embark_frames_path) as SpriteFrames
+	_common = UnitVisualProfile.load_optional(common_animations_path) as AnimationLibrary
+	if _transport == null and not embark_frames_path.is_empty():
+		push_warning("Missing transport SpriteFrames: %s" % embark_frames_path)
+	if _common == null and not common_animations_path.is_empty():
+		push_warning("Missing common AnimationLibrary: %s" % common_animations_path)
+
+
+func common_animations() -> AnimationLibrary:
+	_load_shared()
+	return _common
+
+
+func frames_for(troop: TroopDef, embarked: bool = false) -> SpriteFrames:
+	if embarked and (troop == null or troop.domain != TroopDef.Domain.NAVAL):
+		_load_shared()
+		if _transport != null:
+			return _transport
 	var profile := profile_for(troop)
 	if profile != null:
 		return profile.sprite_frames

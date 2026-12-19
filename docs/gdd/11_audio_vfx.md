@@ -60,3 +60,7 @@ Sự kiện chiến trường (Tấn công / Crit / Mắc cọc / Phá tường 
   * Dùng **`AudioStreamInteractive`** chuyển nhịp mượt mà giữa các pha nhạc nền (*Dynamic BGM*: *Player Turn* nhạc cụ dân tộc trầm tĩnh $\leftrightarrow$ *Combat / AI Turn* trống trận dồn dập $\leftrightarrow$ *Nguy cấp / Hậu cần* ở P3+).
 * **`Era-gating` âm thanh:** Tiếng súng/pháo (`sfx_naval_gun`, `sfx_gunfire`) chỉ mở từ thế kỷ XV+; Slice-01 (1288) chỉ dùng đao kiếm, trường giáo, cung nỏ, thủy chiến, va cọc, hỏa thuyền, trống đồng, tù và, kèm hiệu ứng phá tường/chiếm bến và thăng cấp.
 * **Trợ năng:** Thanh trượt `Screen Shake Scale (0%–100%)`, chế độ **`Reduce Flashing`** (chuẩn WCAG 2.3.1), và 3 mức chất lượng hạt (`Low: amount_ratio = 0.4` / `Medium` / `High`).
+
+### Liên kết trình diễn B2
+
+Âm tấn công và di chuyển của 12 loại quân được tra theo troop_id qua [UnitVisuals](../../game/visuals/units/unit_visuals.tres). Giữ nguyên bus và sự kiện phát.

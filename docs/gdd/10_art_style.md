@@ -44,3 +44,7 @@ Toàn bộ màn chơi tổ chức trực tiếp trong View 2D của Godot Editor
 * **Hướng nhìn & Tỷ lệ:** Toàn bộ đơn vị thống nhất hướng nhìn ngang chếch (tự động lật ngang `flip_h` theo hướng tiến công giữa các ô Hex).
 * **UI Theme (`res://ui/common/theme.tres`):** Khung bảng nền giấy cổ sáng/nâu gỗ dịu mắt, viền trang trí tối sắc nét, font chữ hỗ trợ đầy đủ dấu tiếng Việt với độ tương phản cao trên cả màn hình điện thoại lẫn trình duyệt Desktop.
 * **Kiểm soát Placeholder (`DEC-030`):** Bộ asset tạm ở `res://assets_placeholder/gc_rome/` (và bất kỳ placeholder nào khác) chỉ tồn tại trong giai đoạn `Pha 0–4`, phải được đánh dấu `DEV_PLACEHOLDER` trong `ASSETS.md` và thay thế sạch 100% bằng bộ Mẫu B Đại Việt (`res://assets_clean/daiviet/`) qua quy trình tại [13_asset_pipeline_ip.md](13_asset_pipeline_ip.md) và [ASSET_CATALOG.md](../assets/ASSET_CATALOG.md) trước khi xuất bản 1.0 (`AssetIpAuditor --strict-release`).
+
+### Liên kết trình diễn B2
+
+Hồ sơ 12 loại quân, thuyền vận chuyển và animation chung được chọn qua [UnitVisuals](../../game/visuals/units/unit_visuals.tres). Lục quân lên thuyền ưu tiên hình vận chuyển, hải quân giữ hình riêng.

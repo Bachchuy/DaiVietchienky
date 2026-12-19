@@ -213,7 +213,7 @@ Phép kiểm `--suite=placeholder_assets` đối chiếu ID 40101 với đườn
 | Tấn công và phản kích | `audio/sfx_melee_spear_rand.tres` | `uid://caghr803slb6u` |
 | Hành quân | `audio/sfx_infantry_move.wav` | `uid://d0mj85s28f8fh` |
 
-Chỉ hồ sơ này được chuyển ở B1. Thiếu hình thì bản dev dùng token, vẫn lọc theo fog và cảnh báo đúng ID. Gói thiếu hình không đạt kiểm thử asset. 11 loại quân khác vẫn dùng TroopDef như trước.
+B2 chuyển đủ 12 loại quân và cấu hình thuyền vận chuyển, animation chung. Thiếu hình thì bản dev dùng token, vẫn lọc theo fog và cảnh báo đúng ID. Gói thiếu hình không đạt kiểm thử asset. Các liên kết của từng ID nằm trong unit_visuals.tres. Tài nguyên vật lý giữ nguyên.
 
 > [!CAUTION] **Nhãn `DEV_PLACEHOLDER` (`DEC-030`):** Toàn bộ tài nguyên dưới `res://assets_placeholder/gc_rome/` được chuyển đổi offline một lần từ *Great Conqueror: Rome* qua `tools/import_rome_placeholders.py` và `tools/build_placeholder_tres.gd` thành tài nguyên gốc Godot (`.webp`, `.wav`, `.mp3`, `.tres` — **0 tệp `.bin`/`.xml`/`.json`**). Kho này chỉ dùng tạm trong Pha 0–4; bắt buộc xóa sạch trước khi `AssetIpAuditor --strict-release` kiểm định tại Pha 6.
 

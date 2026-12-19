@@ -208,7 +208,7 @@ func test_e2e_main_menu_to_battle_loop_and_result_modal() -> void:
 	u103.is_embarked = true
 	var uv103: UnitView = battle.unit_layer.get_unit_view(103)
 	uv103.sync_from_unit(u103, 1)
-	assert_eq(uv103.sprite.sprite_frames.resource_path, UnitView.EMBARK_BOAT_FRAMES_PATH, "Embarked unit must render transport boat")
+	assert_eq(uv103.sprite.sprite_frames.resource_path, "res://assets_placeholder/gc_rome/units/navy_light_boat_frames.tres", "Embarked unit must render transport boat")
 	u103.is_embarked = false
 	uv103.sync_from_unit(u103, 1)
 

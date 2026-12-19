@@ -2,8 +2,6 @@ class_name UnitView
 extends Node2D
 ## Godot-native Unit presentation: AnimatedSprite2D + AnimationPlayer + FactionTint shader + Stack HP + StrategicToken.
 
-const EMBARK_BOAT_FRAMES_PATH := "res://assets_placeholder/gc_rome/units/navy_light_boat_frames.tres"
-const COMMON_ANIMS_PATH := "res://assets_placeholder/gc_rome/units/unit_common_anims.tres"
 const MORALE_ICONS: Dictionary = {
 	UnitCombatState.MoraleLevel.HIGH: preload("res://assets_clean/daiviet/ui/morale/morale_elevated.png"),
 	UnitCombatState.MoraleLevel.NORMAL: preload("res://assets_clean/icons/morale_normal.svg"),
@@ -105,10 +103,9 @@ func _ensure_unique_shader_material() -> void:
 func _load_common_animations() -> void:
 	if anim_player == null or anim_player.has_animation_library(&"common"):
 		return
-	if ResourceLoader.exists(COMMON_ANIMS_PATH):
-		var lib: AnimationLibrary = ResourceLoader.load(COMMON_ANIMS_PATH) as AnimationLibrary
-		if lib != null:
-			anim_player.add_animation_library(&"common", lib)
+	var lib := visuals.common_animations()
+	if lib != null:
+		anim_player.add_animation_library(&"common", lib)
 
 func sync_from_unit(
 		unit: BattleUnit,
@@ -146,11 +143,7 @@ static func get_faction_color(faction_id: int, player_faction_id: int = 1) -> Co
 func _sync_sprite_frames(troop_def: TroopDef, is_embarked: bool = false) -> void:
 	if sprite == null:
 		return
-	var sf: SpriteFrames = null
-	if is_embarked and (troop_def == null or troop_def.domain != TroopDef.Domain.NAVAL) and ResourceLoader.exists(EMBARK_BOAT_FRAMES_PATH):
-		sf = ResourceLoader.load(EMBARK_BOAT_FRAMES_PATH) as SpriteFrames
-	if sf == null:
-		sf = visuals.frames_for(troop_def)
+	var sf := visuals.frames_for(troop_def, is_embarked)
 	if sprite.sprite_frames == sf:
 		return
 	sprite.sprite_frames = sf

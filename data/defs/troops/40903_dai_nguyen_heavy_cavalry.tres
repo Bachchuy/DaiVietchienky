@@ -1,9 +1,6 @@
 [gd_resource type="Resource" script_class="TroopDef" format=3]
 
-[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_melee_spear_rand.tres" id="1_rucyj"]
-[ext_resource type="AudioStream" path="res://assets_placeholder/gc_rome/audio/sfx_cavalry_move.wav" id="2_g20la"]
 [ext_resource type="Script" path="res://data/defs/troop_def.gd" id="3_yfqc5"]
-[ext_resource type="SpriteFrames" path="res://assets_placeholder/gc_rome/units/cavalry_heavy_frames.tres" id="4_lk48c"]
 
 [resource]
 script = ExtResource("3_yfqc5")
@@ -24,6 +21,3 @@ features = PackedStringArray()
 cost_coin = 120
 cost_food = 60
 meal_food = 20
-sprite_frames = ExtResource("4_lk48c")
-attack_sound = ExtResource("1_rucyj")
-move_sound = ExtResource("2_g20la")
