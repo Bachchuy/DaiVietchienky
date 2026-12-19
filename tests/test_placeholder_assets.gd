@@ -355,14 +355,13 @@ func _assert_binding(resource: Resource, relative_path: String, label: String) -
 
 
 func test_composed_asset_paths_resolve_with_exact_case() -> void:
-	var props := MapPropLayer.new()
-	for kind: StringName in MapPropLayer.PROP_KINDS:
-		var files: Array = MapPropLayer.PROP_KINDS[kind]["files"]
+	var visuals := MapVisuals.defaults()
+	for kind: StringName in visuals.props:
+		var files: Array = visuals.props[kind]["files"]
 		for index: int in range(files.size()):
-			var path := props._resolve_path(kind, index)
+			var path := visuals.prop_path(kind, index)
 			assert_true(AssetIpAuditor._exists_case_sensitive(path), "Missing prop %s" % path)
-	props.free()
-	for spec: Dictionary in BattleMapView.FACILITY_SPRITE_SPECS.values():
+	for spec: Dictionary in visuals.facilities.values():
 		assert_true(AssetIpAuditor._exists_case_sensitive(spec["path"]), "Missing facility %s" % spec["path"])
 	for key: StringName in UiIcons.ALL_KEYS:
 		var icon := UiIcons.get_icon(key)

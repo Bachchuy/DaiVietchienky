@@ -48,3 +48,9 @@ Toàn bộ màn chơi tổ chức trực tiếp trong View 2D của Godot Editor
 ### Liên kết trình diễn B2
 
 Hồ sơ 12 loại quân, thuyền vận chuyển và animation chung được chọn qua [UnitVisuals](../../game/visuals/units/unit_visuals.tres). Lục quân lên thuyền ưu tiên hình vận chuyển, hải quân giữ hình riêng.
+
+### Hình bản đồ từ B5a
+
+`BattleMapView.visuals` nhận [MapVisuals](../../game/battle/map/map_visuals.tres). Chỉnh đường dẫn, tỷ lệ, độ lệch và lọc ảnh theo loại công trình. Trại dùng `Camp` khi phe 1 giữ, `Camp_hostile` cho các phe khác. Giữ ảnh thành lớn cho 7 ô. Bảng thẻ B4 độc lập với hình bản đồ.
+
+Vật thể trang trí dùng loại và số biến thể do `MapTerrainComposer` cung cấp. Thứ tự tệp trong nhóm quyết định ảnh được chọn. Tỷ lệ và độ lệch chân ảnh nằm trong cấu hình. Khi thay cấu hình, lớp vẽ đóng gói lại ảnh. Giữ ngưỡng 600 sprite, từ 601 dùng mesh chia cụm. Trong bản dev, thiếu ảnh thì bỏ vật thể trang trí và dùng dấu `city` sẵn có cho vị trí công trình, giữ tên và cờ. Cần kiểm tra gói đầy đủ trước khi duyệt hình.

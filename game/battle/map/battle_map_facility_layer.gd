@@ -14,7 +14,12 @@ static func spawn_facility_sprite(
 		return
 	var spec: Dictionary = specs.get(spec_key, specs.get(&"Camp", {})) as Dictionary
 	var tex_path: String = str(spec.get("path", ""))
-	var tex: Texture2D = ResourceLoader.load(tex_path) as Texture2D if not tex_path.is_empty() and ResourceLoader.exists(tex_path) else null
+	var tex := MapVisuals.texture(tex_path)
+	if tex == null:
+		# Keep the map position visible alongside the existing name and faction banner.
+		push_warning("Missing map facility %s: %s" % [spec_key, tex_path])
+		tex = UiIcons.get_icon(&"city")
+		spec = {"scale": 1.0, "offset": Vector2.ZERO}
 	if tex == null:
 		return
 	var sp := Sprite2D.new()

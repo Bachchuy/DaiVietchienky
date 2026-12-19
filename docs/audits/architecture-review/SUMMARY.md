@@ -1,6 +1,6 @@
 # Đại Việt Chiến Kỳ · Báo cáo kiến trúc và chuyển đổi tài nguyên
 
-**Đã rà B2–B3 và kiểm chứng B4 ngày 19/12/2026.** Khi bỏ cả gói placeholder, kiểm tra dữ liệu tăng từ 0/5 lên 5/5. Cả 7 màn khớp trạng thái, địa hình và save G0. Bản đủ đạt 110/110 và stress 3/3. Dừng trước B5. [Biên bản](VERIFICATION_PLAN.md).
+**Đã kiểm chứng B5a ngày 19/12/2026.** Bản đủ đạt 114/114. Trạng thái, địa hình và save của 7 màn khớp G0. Dữ liệu vẽ khớp B4 trong 10/10 ca. Dừng trước B5b. [Biên bản](VERIFICATION_PLAN.md).
 
 ## Bằng chứng ban đầu ở G0
 
@@ -44,4 +44,10 @@ Cả 12 loại quân dùng UnitVisuals, chuyển 33 liên kết còn lại. Thuy
 
 Đã đối chiếu và chuyển 11 biểu tượng công trình, thẻ và âm chiến thuật `10001` sang [ContentIcons](../../../game/visuals/content_icons.tres) và [BattleAudioManager](../../../game/battle/effects/battle_audio_manager.gd). 42 Def giữ nguyên dữ liệu ngoài 67 liên kết media đã tách. Không có placeholder vẫn đạt 18/18 kiểm tra dữ liệu, kinh tế, lệnh, save và controller.
 
-Bản đồ còn tải ảnh trại trực tiếp. Khi tệp mô tả còn mà thiếu atlas, phần này báo lỗi. Đề nghị xét riêng B5a. Gói hình và âm vẫn bắt buộc khi nghiệm thu bản dev. Strict tiếp tục chặn phát hành.
+Ở mốc B4, khi tệp mô tả ảnh trại còn mà thiếu tấm atlas, bản đồ báo lỗi nạp. Ca này là cơ sở mở B5a.
+
+## B5a · Hình bản đồ
+
+[MapVisuals](../../../game/battle/map/map_visuals.tres) lưu 6 mẫu công trình và 16 nhóm trang trí. Đổi từng liên kết bằng cấu hình, giữ nguyên thuật toán vẽ, luật, RNG và thẻ nội dung. Khi mất hai atlas, bản đồ thử vẫn có dấu vị trí và tên của 4 công trình, bỏ qua vật thể thiếu ảnh và bộ kiểm gói tiếp tục từ chối. Không đổi tệp asset nào.
+
+Trên Windows 1280 × 720, p95 sau làm nóng từ 4,92 lên 5,06 ms. Khung đầu vẫn chậm ở cả hai bản. Chưa kiểm hiệu năng Web/Android. Strict tiếp tục chặn phát hành vì gói tạm và hai preset. Xem [số đo, ca âm tính và giới hạn](VERIFICATION_PLAN.md).

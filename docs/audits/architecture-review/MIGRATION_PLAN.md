@@ -2,11 +2,13 @@
 
 [Quyết định D1–D4](DECISION_REGISTER.md) · [Kiến trúc B](TARGET_ARCHITECTURE.md) · [Phép kiểm](VERIFICATION_PLAN.md)
 
-**B0–B4 đã thực hiện.** Dừng trước B5 để xét từng nhu cầu còn lại. Không tự tái tạo registry, không sinh art, không xóa hoặc đưa gói local vào Git. Không chạy export trong đợt audit.
+**Đã thực hiện đến B5a.** Dừng trước B5b. Không tự tái tạo registry, không sinh art, không xóa hoặc đưa gói local vào Git. Không chạy export trong đợt audit.
 
 **Mốc 19/12/2026** · B1 thử 40101. B2 chuyển 11 loại còn lại cùng thuyền và animation chung. B3 tách 18 liên kết chân dung. Rà soát B2–B3 đã kiểm trường hợp thiếu chân dung và sửa briefing. B4 tách 13 liên kết còn lại của công trình và chiến thuật. Xem [đối chứng từng lô](VERIFICATION_PLAN.md).
 
 Để quay lui riêng B4, hoàn tác commit B4 về trạng thái `bf7709e` cho 12 Def, ContentIcons, BattleAudioManager, các test và tài liệu cùng lô. Giữ bản sửa B2–B3. Chạy lại import và `--assets` trên gói đủ. Bản thiếu placeholder sẽ lại mất khả năng nạp registry ở mốc này.
+
+**B5a, 19/12/2026** · Mốc vào `a48427c`. Tách cấu hình công trình và vật thể trang trí tại [MapVisuals](../../../game/battle/map/map_visuals.tres). Đổi thử trên bản sao cấu hình, nạp lại cảnh và kiểm lại liên kết cũ. Để quay lui, hoàn tác riêng commit B5a gồm bảng, ba script tiêu thụ, kiểm thử và tài liệu. Import và chạy lại `--assets`. B4 sẽ lại báo lỗi nạp khi thiếu tấm atlas công trình hoặc địa hình. Không phục hồi hay ghi đè tệp đồ họa.
 
 ## Trình tự và điểm dừng
 
@@ -54,7 +56,7 @@ Ví dụ thực tế ở [manifest Mông Đồng](../../../assets_clean/gpt_bach
 | `data/defs/troops/*.tres`, mặc định của `game/battle/units/unit_view.tscn` | `game/visuals/units/unit_visuals.tres` chứa hồ sơ theo troop_id và mặc định dev, khai báo kiểu cạnh file này |
 | `data/defs/generals/*.tres`, `data/defs/codex/*.tres` | `game/visuals/portraits.tres` với hai bảng riêng theo general_id và entry_id |
 | `data/defs/facilities/*.tres`, `data/defs/tactics/*.tres` | `game/visuals/content_icons.tres` cho icon theo miền, âm chiến thuật theo tactic_id ở bộ phận audio |
-| `battle_map_view.gd`, `map_prop_layer.gd`, `terrain_catalog.gd` | Cấu hình cục bộ cùng miền map cho ảnh, biến thể, scale, offset và vùng HUD nếu B5 được duyệt. Giữ bảng luật trong Sim. |
+| `battle_map_view.gd`, `map_prop_layer.gd` | B5a chuyển ảnh, biến thể, tỷ lệ và độ lệch sang `game/battle/map/map_visuals.tres`. `terrain_catalog.gd` và vùng cắt HUD giữ nguyên, chờ xét B5b. |
 | `battle_audio_manager.gd`, `autoload/audio_service.gd` | Giữ hai điểm tiêu thụ. Cấu hình cue riêng cho trận và UI, không thêm bus hay singleton. |
 
 ### Sổ đối chứng trích từ G0

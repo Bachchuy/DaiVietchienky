@@ -135,3 +135,41 @@ Godot 4.7.2 headless. Bản sao chỉ chứa các thư mục chạy game, test v
 **Đối chiếu tĩnh.** So với `09e3fc5`, nội dung 42 Def khớp sau khi loại đúng 67 khai báo media và phép gán tương ứng (36 quân, 11 tướng, 7 Codex, 11 công trình, 2 chiến thuật). Duyệt 80 tệp từ registry qua ExtResource không tới thư mục asset, game hoặc UI. 527 đường dẫn ExtResource đúng hoa thường, 34 UID tham chiếu khớp đích, 363 UID riêng biệt. SHA-256 của 573 tệp tài nguyên và metadata khớp trước rà soát. Không đổi Sim, preset hay seed builder.
 
 **Giới hạn.** Kiểm tra IP dev qua trên gói đủ. Strict vẫn chặn 76 tham chiếu placeholder (trước B4 là 77) và hai preset thiếu quy tắc loại trừ. Đây là số tham chiếu do auditor ghi nhận, có thể dùng chung tệp. Chưa F5, nghe âm thật, đo FPS, thử Web/Android hoặc export. Dừng trước B5.
+
+## B5a · Hình công trình và vật thể bản đồ · 19/12/2026
+
+**Đạt phạm vi B5a trên máy kiểm thử.** Bộ liên quan 25/25 ở B4, 29/29 sau chuyển. Chốt `--assets` đạt 114/114 trong 25 suite so với 110/110 ở B4. Không ERROR hoặc WARNING trên bản đủ. Import riêng và nạp 438/438 tệp nguồn và tài nguyên Godot thuộc danh sách kiểm. Dừng trước B5b.
+
+### Phương pháp đối chứng B5a
+
+- Mốc `a48427c` khớp GitHub. Trước khi sửa, toàn bộ SHA-256 trong danh sách tệp chạy và kiểm thử trùng bản chốt B4. Hai bản dùng Godot 4.7.2, import riêng và thư mục người dùng cô lập. Giữ nguyên Sim, cấu hình xuất, seed builder, ảnh, âm và UID hiện có.
+- **V1, V3.** Dùng `--suite=map_view,placeholder_assets,smoke` trên B4 và trong lúc làm B5a. Giữ kiểm tra đường dẫn ghép, City và Capital ở nơi sở hữu mới. [Bộ kiểm B5a](../../../tests/test_placeholder_assets_map.gd) đối chiếu từng loại với bảng cũ, thứ tự 77 biến thể, tỷ lệ, độ lệch, UID tấm ảnh và vùng cắt hợp lệ. Kiểm gói đủ bằng `--assets`.
+- **V5.** Đổi riêng City sang hình Fort trên bản sao cấu hình rồi khôi phục. Kiểm vị trí, tỷ lệ, màu khi vỡ tường, hình Fort và thẻ City. Đổi biến thể đầu của high_mountain, giữ nguyên mountain_range dùng chung ảnh, các biến thể khác và bản gốc. Nạp lại trên cùng lớp, kiểm vùng cắt để bắt trường hợp dùng cache của bộ trước. Giữ phép thử đổi phe trại 1 → 2 → 1, HP, thẻ địa hình và fog.
+- **Đối chiếu cảnh.** 10/10 ca khớp SHA-256 các thuộc tính sprite, bảng vùng ảnh, mảng đỉnh, UV, màu, chỉ số mesh và công trình. Gồm bản đồ thế giới (12.362 vật thể, 43 mesh, 3 thành lớn), cả 7 màn và dữ liệu thử 600 sprite / 601 vật thể ở 2 mesh. Đây là so sánh dữ liệu vẽ, chưa duyệt mỹ thuật từng pixel.
+- **Thử mất atlas.** Sao chép thiếu `facilities_atlas.webp`, `terrain_atlas.webp` cùng hai tệp import, giữ nguyên các AtlasTexture. Cả hai bản đều bị `--suite=placeholder_assets_content` từ chối. Trên B4 có 255 dòng `ERROR:`, một phụ thuộc có thể gây nhiều dòng lỗi. Trên B5a, bộ kiểm vẫn đỏ nhưng không còn lỗi nạp từ engine. Thử riêng 10101 cho thấy cả 4 công trình còn đúng ô, tên, vị trí cờ, dấu thành và trạng thái mô phỏng. Thiếu trang trí thì bỏ qua cả ở chế độ mesh. Probe đầu sai khai báo kiểu, đã sửa và chạy lại.
+
+- **V2.** B4, B5a đủ gói và B5a thiếu toàn bộ placeholder đều khớp 7 hash trạng thái và 7 hash địa hình G0 ở seed 1258. Trên từng bản, 7 save G0 và 7 save mới nạp đúng. Bản thiếu toàn bộ gói nạp 113/113 tệp Data và Sim, đạt 18/18 với `--suite=data_resources,economy,commands,save,controller`. Có replay, AI và undo trong bộ chung. Không chạy lại stress dài của B4 trong lô trình diễn này.
+- **Đối chiếu tĩnh và IP.** Toàn bộ 83 lượt chọn ảnh bản đồ (53 đường dẫn riêng) khớp B4 theo đúng thứ tự. SHA-256 của 573 tệp tài nguyên và metadata giữ nguyên. 528 ExtResource đúng đường dẫn, 34 UID tham chiếu khớp đích, 365 UID riêng biệt. Auditor dev qua. Strict vẫn chặn hai preset và 156 tham chiếu placeholder. Trước đây chỉ đếm hai tiền tố thư mục, nay đếm đủ 82 đường dẫn placeholder ở bảng, nên 76 − 2 + 82 = 156. Không thêm asset.
+
+### V6 · Đo B4 và B5a trên cùng máy
+
+Windows, Ryzen 5 6600H, RTX 2050, Godot 4.7.2 OpenGL Compatibility, cửa sổ ngoài vùng làm việc 1280 × 720, tắt VSync, audio Dummy. Màn 10101, seed 1258, 19 đơn vị, 90 vật thể, 4 công trình, hoạt ảnh mặc định. Cùng đường camera theo chỉ số khung, zoom 0,60–1,30. Mỗi lần khởi tạo tiến trình mới, tạo trận, đo vòng đầu 180 khung rồi hai vòng nóng 360 khung. Không xóa cache hệ điều hành. So dấu vân tay đầu và cuối của cả 20 tiến trình. Không đo song song hai bản.
+
+Mỗi ô thời gian ghi trung vị / p95 (ms) theo thứ hạng gần nhất cho p95. Thời gian khung đo giữa hai tín hiệu `frame_post_draw` liên tiếp, khung đầu tính từ khi tạo xong trận. CPU và GPU là thời gian render viewport từ [RenderingServer](https://docs.godotengine.org/en/stable/classes/class_renderingserver.html#class-renderingserver-method-viewport-get-measured-render-time-cpu). CPU ở đây chỉ tính phần vẽ.
+
+| Đại lượng, số mẫu mỗi bản | B4 | B5a |
+|---|---:|---:|
+| Nạp đồng bộ scene, registry, tạo trận, 10 | 3586,01 / 4684,08 | 3719,68 / 4732,83 |
+| Khung đầu tiên, 10 | 81,41 / 1507,87 | 85,32 / 103,54 |
+| Vòng đầu gồm khung đầu, 1.800 | 3,00 / 9,63 | 3,68 / 9,96 |
+| Sau làm nóng, 3.600 | 2,95 / 4,92 | 3,02 / 5,06 |
+| CPU render nóng, 3.600 | 1,52 / 2,77 | 1,55 / 2,80 |
+| GPU render nóng, 3.600 | 0,72 / 1,41 | 0,76 / 1,41 |
+| Draw calls nóng, 3.600 | 157 / 194 | 157 / 194 |
+| Đỉnh bộ nhớ tĩnh Godot lớn nhất, byte | 122.813.075 | 122.827.307 |
+
+- Đợt 1 gồm 4 cặp luân phiên, trung vị vòng đầu 2,89 → 4,47 ms, p95 nóng 5,10 → 5,52 ms. Dừng để đo lại 6 cặp, đảo thứ tự bản chạy trước. Trung vị vòng đầu 3,03 → 3,19 ms, p95 nóng 4,75 → 4,49 ms. Trung vị vòng đầu B5a của 5/6 lượt đo lại nằm trong khoảng B4 cùng đợt. Chưa thấy bất lợi lặp lại nhất quán ngoài dao động baseline. Bảng giữ đủ hai đợt, kể cả hai khung đầu B4 trên 1 giây.
+- Mỗi bản có 10 khung đầu vượt 16,67 ms và 0/3.600 khung nóng vượt ngưỡng. Chưa kết luận đạt 60 FPS trên thiết bị đích. Không chạy export theo giới hạn G2 nên chưa có kích thước gói Web/Android hay số đo trên thiết bị đó.
+- Lần thử script ban đầu tải BattleScreen trước autoload. Đã chuyển sang khởi tạo sau autoload. Khi thoát ngay sau hai frame, cả B4 và B5a từng báo còn `bgm_battle.mp3` và 6 đối tượng âm thanh. Xác định bằng log verbose. Tất cả lượt trong bảng đều chờ 350 ms sau khi giải phóng scene, ngoài thời gian đo, không có ERROR hoặc WARNING. Mã âm thanh giữ nguyên. Chưa giải quyết việc thoát nhanh của audio.
+
+- Dung lượng mã và tài nguyên văn bản của các thư mục chạy game (`.gd`, `.tscn`, `.tres`, `.gdshader`, ngoài hai thư mục asset) từ 994.039 lên 998.847 byte. Phép đo này không dự báo dung lượng bản xuất. Để quay lui xem [kế hoạch B5a](MIGRATION_PLAN.md).

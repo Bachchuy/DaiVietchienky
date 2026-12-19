@@ -64,3 +64,7 @@ Sự kiện chiến trường (Tấn công / Crit / Mắc cọc / Phá tường 
 ### Liên kết trình diễn B2
 
 Âm tấn công và di chuyển của 12 loại quân được tra theo troop_id qua [UnitVisuals](../../game/visuals/units/unit_visuals.tres). Giữ nguyên bus và sự kiện phát.
+
+### Trạng thái công trình từ B5a
+
+[MapVisuals](../../game/battle/map/map_visuals.tres) cung cấp hình tĩnh. Lớp công trình vẫn chọn biến thể theo phe và làm tối hình khi công trình có độ bền tối đa dương và HP về 0. Thay hình không phát thêm sự kiện, thay đổi VFX, âm thanh hay RNG.
