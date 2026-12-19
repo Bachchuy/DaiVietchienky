@@ -31,16 +31,17 @@ func test_portrait_bindings_and_independent_ids() -> void:
 	var registry := load("res://data/registry.tres") as DataRegistry
 	assert_eq(portraits.generals.size(), GENERAL_PATHS.size())
 	assert_eq(portraits.codex.size(), CODEX_PATHS.size())
+	assert_not_null(portraits.general(1002), "1002 portrait bound")
 	for gen: GeneralDef in registry.generals:
 		assert_null(gen.portrait, "Portrait belongs to presentation")
 		var texture := portraits.general(gen.general_id)
-		assert_not_null(texture)
+		assert_not_null(texture, "portrait bound for %d" % gen.general_id)
 		if texture != null:
 			assert_eq(texture.resource_path, GENERAL_PATHS[gen.general_id])
 	for item: CodexEntryDef in registry.codex_entries:
 		assert_null(item.portrait, "Portrait belongs to presentation")
 		var texture := portraits.entry(item.entry_id)
-		assert_not_null(texture)
+		assert_not_null(texture, "portrait bound for %s" % item.entry_id)
 		if texture != null:
 			assert_eq(texture.resource_path, CODEX_PATHS[item.entry_id])
 
@@ -56,3 +57,33 @@ func test_missing_portrait_does_not_change_other_ids() -> void:
 	assert_not_null(trial.entry(&"bach_dang_1288"))
 	assert_null(trial.entry(&"missing"))
 	assert_not_null(Portraits.defaults().general(1001))
+
+
+func test_briefing_replaces_and_clears_portraits_when_speaker_changes() -> void:
+	var scene := load("res://ui/campaign/stage_briefing_screen.tscn") as PackedScene
+	assert_not_null(scene)
+	if scene == null:
+		return
+	var brief := scene.instantiate() as StageBriefingScreen
+	brief.auto_load_stage = false
+	track_node(brief)
+	brief._registry = DataRegistry.new()
+	var source := load("res://data/registry.tres") as DataRegistry
+	brief._registry.generals.append(source.get_general(1001))
+	brief._registry.generals.append(source.get_general(1008))
+	var unknown := GeneralDef.new()
+	unknown.general_id = 99999
+	brief._registry.generals.append(unknown)
+	brief._stage = StageDef.new()
+	var line := DialogueLineDef.new()
+	brief._stage.dialogues.append(line)
+	for id: int in [1001, 99999, 0, 1001]:
+		line.speaker_general_id = id
+		brief._populate_ui_texts()
+		if id == 99999:
+			assert_null(brief.portrait_rect.texture, "Do not show the previous speaker")
+		else:
+			var expected: String = GENERAL_PATHS[1008 if id == 0 else id]
+			assert_not_null(brief.portrait_rect.texture, "Missing portrait %s" % expected)
+			if brief.portrait_rect.texture != null:
+				assert_eq(brief.portrait_rect.texture.resource_path, expected, "Portrait for %d" % id)

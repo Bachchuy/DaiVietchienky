@@ -157,7 +157,7 @@ func _populate_unit(u: BattleUnit, ctx: BattleContext, terrain: int, terrain_nam
 		title_label.text = u.general_def.display_name
 		subtitle_label.text = "%s · %s" % [t_name, fac_label]
 		portrait_rect.texture = Portraits.defaults().general(u.general_def.general_id)
-		portrait_rect.visible = Portraits.defaults().general(u.general_def.general_id) != null
+		portrait_rect.visible = portrait_rect.texture != null
 	else:
 		title_label.text = t_name
 		subtitle_label.text = fac_label

@@ -17,6 +17,8 @@ func test_missing_profile_clears_stale_body_and_still_allows_transport() -> void
 	assert_null(partial.thumbnail_for(spear))
 	assert_null(partial.attack_for(spear))
 	assert_null(partial.move_for(spear))
+	assert_null(partial.attack_for(null))
+	assert_null(partial.move_for(null))
 
 	var scene := load("res://game/battle/units/unit_view.tscn") as PackedScene
 	var view := scene.instantiate() as UnitView

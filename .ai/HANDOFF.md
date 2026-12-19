@@ -1,8 +1,8 @@
 # HANDOFF — Đại Việt Chiến Kỳ
-- **READY_FOR_CODEX_REVIEW · 18/12/2026** — `feature/p6-architecture-audit` từ `develop` tại `09e3fc5`. B0–B3 đã thực hiện. Dừng trước B4, chưa merge.
+- **READY_FOR_CODEX_REVIEW · 19/12/2026** — `feature/p6-architecture-audit` từ `develop` tại `09e3fc5`. B0–B3 đã thực hiện. Đã rà B2–B3, 107/107, chưa merge.
 - [Thí điểm](../docs/audits/architecture-review/SUMMARY.md) · [Đối chứng](../docs/audits/architecture-review/VERIFICATION_PLAN.md). B0 đạt 102/102, B1 đạt 104/104 và stress 3/3. Khớp 7 màn, 7 save G0 và 12 trận AI.
 - B1 thí điểm 40101 dùng `game/visuals/units/unit_visuals.tres`. Thiếu frame hoặc sheet vẫn nạp luật và dùng token. Bản chỉ có file Git vẫn thiếu tài nguyên khác, strict chặn phát hành. Chưa F5 hoặc kiểm trên thiết bị.
-- **Điểm dừng** — B2 chuyển đủ 12 loại quân, thuyền và animation chung. B3 chuyển 18 liên kết chân dung. Cần duyệt B4. Không chạy seed builder.
+- **Điểm dừng** — B2 chuyển đủ 12 loại quân, thuyền và animation chung. B3 chuyển 18 liên kết chân dung. Đã duyệt B4. Không chạy seed builder.
 - **Bàn giao trước trên develop** — Đã merge `feature/p6-hang-tuong` tại `a494ae3`.
 - **Completed (2026-12-10):**
   - Hàng tướng + 4 tướng mới (`1003` Trần Nhật Duật, `1004` Trần Khánh Dư, `9002` Thoát Hoan, `9003` Toa Đô) đã được người dùng duyệt `F5` và merge vào `develop`; kèm camera touch/pan & clamp LOD, `HexZocRules`, `TerrainCatalog`, `BattleCommandFactory`, stage data `10101–10104`.

@@ -105,3 +105,12 @@ Căn cứ kỹ thuật cho phép kiểm là [quy trình import](https://docs.god
 - Godot headless với --assets đạt 106/106, 23 suite, so với B2 104/104. Bộ lọc portraits, data_resources, smoke, session, hud, tran_campaign, ui_design đạt 26/26.
 - Kiểm 18 đường dẫn theo bản B2, hai không gian ID và trường hợp thiếu ảnh. Đối chiếu 18 Def giữ nguyên mọi trường ngoài portrait. Không đổi asset, UID hay sim.
 - Chưa kiểm trực quan F5, Web hoặc Android. B4 chưa triển khai.
+
+## Rà soát B2–B3 trước B4 · 19/12/2026
+
+Mốc `9fd1134` khớp origin, chỉ có `tests/test_portraits.gd.uid` chưa vào Git. Giữ nguyên UID này. SHA-256 tài nguyên trong hai thư mục asset khớp bản đo trước B2.
+
+- **B2.** Bỏ đọc lại ba trường media trống của TroopDef trong UnitVisuals. Tra âm với đầu vào null trả null. Kiểm lại 12 bộ tài nguyên theo bảng cố định và chạy lại luồng 40101, 40103, 40202, 40902 trên màn 10101. Mỗi ca ghi nhận 4 yêu cầu phát âm và 8 đơn vị ẩn. Thiếu frame 40103 trên bản sao vẫn có token, không lộ quân.
+- **B3.** Test mới đổi người nói trên cùng một briefing đã bắt được ảnh cũ của 1001. Bản thiếu `tran_thai_tong.png` và frame 40103 còn báo hai lỗi khi nạp scene và chỉ đạt 4/5 test dữ liệu. Gỡ ảnh bắt buộc của scene, gán lại cả khi kết quả null. Kiểm tra đầy đủ chân dung theo path và ID nằm trong suite portraits, dữ liệu kiểm các trường portrait rỗng. Đối chiếu slot, hàng tướng, đổi ảnh riêng từng bảng và ghim, thoại, inspector qua chuỗi 1008 → 9004 → 1001 → 9001 → 1008.
+- **Sau sửa.** 52/52 kiểm tra liên quan. Toàn bộ `--assets` đạt 107/107 trong 23 suite so với 106/106 ở B3. Import sạch trên bản sao và workspace với APPDATA riêng. Lỗi safe save trước đó không ghi tên tệp, chưa xác định nguyên nhân. Giữ nguyên thiết lập lưu an toàn. Bản đủ nạp 426 tệp gd, tscn, tres với 0 lỗi. Phép đo này không tính 6 gdshader ở phép đo B2.
+- **Thử lỗi.** Thiếu cả hai tệp hoặc chỉ ảnh 1008 đều đạt 5/5 dữ liệu, 7/7 hash trạng thái và terrain khớp B1–B2, nạp save G0 và save mới thành công. Riêng thiếu ảnh 1008, hai phép kiểm ảnh từ chối đúng ID và hai khóa Codex dùng chung. Bản không có thư mục placeholder vẫn 0/5 trước B4. Probe đầu giả định ghim của 1008 luôn hiện đã được tách ca khi chính ảnh đó thiếu. Probe thoại chạy lại sau khi autoload sẵn sàng.

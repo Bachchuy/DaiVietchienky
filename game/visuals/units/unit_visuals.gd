@@ -1,6 +1,6 @@
 class_name UnitVisuals
 extends Resource
-## Shared presentation bindings. Unmigrated troops still use their existing TroopDef.
+## Shared presentation bindings for all troop IDs.
 
 @export var profiles: Array[UnitVisualProfile] = []
 @export var default_profile: UnitVisualProfile
@@ -51,8 +51,6 @@ func frames_for(troop: TroopDef, embarked: bool = false) -> SpriteFrames:
 	var profile := profile_for(troop)
 	if profile != null:
 		return profile.sprite_frames
-	if troop != null and troop.sprite_frames != null:
-		return troop.sprite_frames
 	if default_profile != null:
 		default_profile.load_media()
 		return default_profile.sprite_frames
@@ -61,21 +59,21 @@ func frames_for(troop: TroopDef, embarked: bool = false) -> SpriteFrames:
 
 func attack_for(troop: TroopDef) -> AudioStream:
 	var profile := profile_for(troop)
-	return profile.attack_sound if profile != null else troop.attack_sound
+	return profile.attack_sound if profile != null else null
 
 
 func move_for(troop: TroopDef) -> AudioStream:
 	var profile := profile_for(troop)
-	return profile.move_sound if profile != null else troop.move_sound
+	return profile.move_sound if profile != null else null
 
 
 func thumbnail_for(troop: TroopDef) -> Texture2D:
-	if troop == null:
-		return null
 	var profile := profile_for(troop)
-	if profile != null and profile.thumbnail != null:
+	if profile == null:
+		return null
+	if profile.thumbnail != null:
 		return profile.thumbnail
-	var frames := profile.sprite_frames if profile != null else troop.sprite_frames
+	var frames := profile.sprite_frames
 	if frames == null:
 		return null
 	if not _thumbnails.has(frames):

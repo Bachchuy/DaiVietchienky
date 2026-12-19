@@ -4,11 +4,11 @@
 
 **B0–B3 đã thực hiện.** Các lô sau là kế hoạch phụ thuộc kết quả thí điểm. Không tự tái tạo registry, không sinh art, không xóa hoặc đưa gói local vào Git. Không chạy export trong đợt audit.
 
-**Mốc dừng 18/12/2026** · Đã triển khai B0–B2. Chỉ ba liên kết của 40101 chuyển sang [unit_visuals.tres](../../../game/visuals/units/unit_visuals.tres). Scene không còn buộc nạp hình lính giáo. B2 đã chuyển 11 loại còn lại cùng thuyền và animation chung. Dừng trước B3. Xem [kết quả kiểm chứng](VERIFICATION_PLAN.md). Nếu cần quay lui, đảo riêng thay đổi B1 gồm mã, hồ sơ, test và tài liệu, giữ kiểm tra B0. Gói đồ họa gốc chưa đổi.
+**Mốc 19/12/2026** · B1 thử 40101. B2 chuyển 11 loại còn lại cùng thuyền và animation chung. B3 tách 18 chân dung. Rà soát B2–B3 đã kiểm lại cả trường hợp thiếu chân dung và sửa briefing. B4 đã được duyệt. Xem [đối chứng từng lô](VERIFICATION_PLAN.md).
 
 ## Trình tự và điểm dừng
 
-Mỗi lô là một tập thay đổi độc lập trên nhánh riêng từ mốc đã kiểm. Trước khi làm, so Git và hash lại với mốc được giao. Chỉ nối các tài nguyên vốn đã có. Chi phí nhỏ/vừa/lớn theo số điểm tiêu thụ và mức phối hợp, không phải dự báo thời gian.
+Mỗi lô là một tập thay đổi độc lập trên cùng nhánh feature từ mốc đã kiểm. Trước khi làm, so Git và hash lại với mốc được giao. Chỉ nối các tài nguyên vốn đã có. Chi phí nhỏ/vừa/lớn theo số điểm tiêu thụ và mức phối hợp, không phải dự báo thời gian.
 
 | Lô và ưu tiên | Phạm vi thay đổi đề nghị | Điều kiện đi tiếp ngoài kiểm tra chung | Tài liệu cùng lô và quay lui |
 |---|---|---|---|

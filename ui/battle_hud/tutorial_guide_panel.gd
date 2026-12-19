@@ -73,7 +73,7 @@ func bind_battle(
 			_beacon.hide_beacon()
 		return
 
-	_advisor_portrait = _resolve_advisor_portrait(ctx)
+	_advisor_portrait = Portraits.defaults().general(ADVISOR_GENERAL_ID)
 
 	for s: TutorialStepDef in ctx.stage_def.tutorial_steps:
 		if s != null:
@@ -93,14 +93,6 @@ func bind_battle(
 	if current_step_index < steps.size():
 		_pending_step_dialogue = true
 		call_deferred(&"_present_initial_step_dialogue")
-
-
-func _resolve_advisor_portrait(ctx: BattleContext) -> Texture2D:
-	if ctx != null and ctx.registry != null:
-		var gen: GeneralDef = ctx.registry.get_general(ADVISOR_GENERAL_ID)
-		if gen != null and Portraits.defaults().general(gen.general_id) != null:
-			return Portraits.defaults().general(gen.general_id)
-	return Portraits.defaults().general(ADVISOR_GENERAL_ID)
 
 
 func _present_initial_step_dialogue() -> void:

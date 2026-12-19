@@ -1,11 +1,10 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://ui/campaign/stage_briefing_screen.gd" id="1_brief"]
 [ext_resource type="Theme" path="res://ui/common/theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://game/battle/map/battle_map.tscn" id="3_bmap"]
 [ext_resource type="Script" path="res://ui/campaign/strategic_arrow_overlay.gd" id="4_arrows"]
 [ext_resource type="Script" path="res://game/battle/battle_camera_controller.gd" id="5_cam"]
-[ext_resource type="Texture2D" path="res://assets_clean/daiviet/portraits/tran_thai_tong.png" id="6_port"]
 
 [node name="StageBriefingScreen" type="Control"]
 layout_mode = 3
@@ -146,7 +145,6 @@ offset_right = 310.0
 offset_bottom = 0.0
 grow_vertical = 0
 mouse_filter = 2
-texture = ExtResource("6_port")
 expand_mode = 1
 stretch_mode = 5
 
