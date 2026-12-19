@@ -203,7 +203,7 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 
 ## 3. Tài nguyên Tạm Giai đoạn Dev (`DEV_PLACEHOLDER` — Pha 0–4, Xóa sạch ở Pha 6)
 
-Phép kiểm `--suite=placeholder_assets` đối chiếu ID 40101 với đường dẫn, UID, atlas, clip, âm tấn công và hành quân ở mốc `09e3fc5`. Phép kiểm cũng mở rộng đường dẫn prop, công trình và khóa UiIcons để phát hiện sai hoa thường. Đây là tiêu chí của gói dev hiện tại. Xem [đối chứng và ca thiếu file](docs/audits/architecture-review/VERIFICATION_PLAN.md).
+Phép kiểm `--suite=placeholder_assets` đối chiếu 12 loại quân, gồm 40101, với đường dẫn, UID, atlas, clip, âm tấn công và hành quân ở mốc `09e3fc5`. Phép kiểm cũng mở rộng đường dẫn prop, công trình và khóa UiIcons để phát hiện sai hoa thường. Đây là tiêu chí của gói dev hiện tại. Xem [đối chứng và ca thiếu file](docs/audits/architecture-review/VERIFICATION_PLAN.md).
 
 **B1, 18/12/2026** · Lính giáo Đại Việt `40101` dùng [hồ sơ trình diễn](game/visuals/units/unit_visuals.tres). Cả ba liên kết dưới đây vẫn là `legacy` / `DEV_PLACEHOLDER` thuộc `res://assets_placeholder/gc_rome/`. Không đổi nguồn, quyền sử dụng, đường dẫn vật lý hay UID.
 
@@ -227,3 +227,5 @@ B2 chuyển đủ 12 loại quân và cấu hình thuyền vận chuyển, anima
 | `audio/` (`bgm_battle.mp3`, 26 `.wav`, 3 `AudioStreamRandomizer` `.tres`) | `AudioStream` / `AudioStreamRandomizer` | Sao chép & gom pool từ `audio/` | `DEV_PLACEHOLDER` | Nhạc nền, SFX hành quân/đánh/chiếm thành/sĩ khí giai đoạn dev. |
 
 **B3** · 11 chân dung tướng và 7 liên kết Codex nằm trong [portraits.tres](game/visuals/portraits.tres). Giữ nguyên ảnh, UID và trạng thái quyền sử dụng. 11 liên kết clean, 7 liên kết local.
+
+**B4** · [content_icons.tres](game/visuals/content_icons.tres) giữ 11 biểu tượng công trình và thẻ chiến thuật `10001`. Riêng `Capital` dùng `assets_clean/daiviet/props/dv_hue_citadel.png`. Mười liên kết công trình còn lại, thẻ và tiếng tù và `sfx_horn.wav` đều thuộc gói `DEV_PLACEHOLDER`. [BattleAudioManager](game/battle/effects/battle_audio_manager.gd) giữ liên kết âm theo ID chiến thuật. Chạy `--suite=placeholder_assets_content` để kiểm đúng gói, vùng atlas, thay từng khóa và biến thể trại theo phe. Trạng thái quyền sử dụng không đổi.

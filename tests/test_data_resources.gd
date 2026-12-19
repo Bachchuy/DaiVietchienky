@@ -84,7 +84,7 @@ func test_unified_facilities_military_and_civilian() -> void:
 			assert_eq(f.city_recovery, int(vals[4]), "%s city_recovery" % str(ftype))
 			assert_eq(f.vision_range, int(vals[5]), "%s vision_range" % str(ftype))
 			assert_eq(f.hex_footprint_radius, 1 if ftype == &"Capital" else 0, "%s footprint radius" % str(ftype))
-			assert_not_null(f.icon_texture, "%s icon_texture" % str(ftype))
+			assert_null(f.icon_texture, "%s must load independently of its icon" % ftype)
 
 	for civ_type: StringName in [&"Farm", &"Market", &"Mine", &"Temple", &"Granary", &"Academy"]:
 		var civ: FacilityDef = reg.get_facility(civ_type)
@@ -92,7 +92,13 @@ func test_unified_facilities_military_and_civilian() -> void:
 		if civ != null:
 			assert_false(civ.is_military)
 			assert_eq(civ.max_hp, 0, "%s civilian max_hp must be 0" % str(civ_type))
-			assert_not_null(civ.icon_texture, "%s icon_texture" % str(civ_type))
+			assert_null(civ.icon_texture, "%s must load independently of its icon" % civ_type)
+
+	var tactic := reg.get_tactic(10001)
+	assert_not_null(tactic, "Missing tactic 10001")
+	if tactic != null:
+		assert_null(tactic.icon_texture)
+		assert_null(tactic.cast_sound)
 
 
 func test_balance_tables_cover_full_domains() -> void:

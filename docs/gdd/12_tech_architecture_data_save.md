@@ -92,3 +92,9 @@ Dữ liệu luật và nội dung màn chơi được gom vào **`res://data/reg
 ### Chân dung từ B3
 
 Portraits tra ảnh theo general_id hoặc entry_id trong [bảng trình diễn](../../game/visuals/portraits.tres). Trường portrait cũ trên Def để trống. Thiếu ảnh trả null, registry và ID gameplay giữ nguyên.
+
+### Công trình và chiến thuật từ B4
+
+`facility_type` và `tactic_id` là khóa của hai bảng riêng trong [ContentIcons](../../game/visuals/content_icons.tres). [BattleAudioManager](../../game/battle/effects/battle_audio_manager.gd) tra âm chiến thuật theo `tactic_id`. Thiếu biểu tượng, tấm atlas hoặc âm thì phép tra trả `null`. Registry nạp độc lập với các tệp này. Hình trên bản đồ vẫn theo loại và phe, nút HUD và âm khi dùng kỹ năng giữ cách chọn cũ.
+
+42 Def đã chuyển không còn liên kết bắt buộc tới media. Các trường cũ vẫn khai báo để tương thích với công cụ tạo dữ liệu, giá trị để trống. Không chạy lại seed builder cũ vì nó sẽ ghi lại các liên kết. Không đưa tài nguyên trình diễn vào Sim hay save.

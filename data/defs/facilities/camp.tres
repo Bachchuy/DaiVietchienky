@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="FacilityDef" format=3]
 
-[ext_resource type="Texture2D" path="res://assets_placeholder/gc_rome/facilities/camp_east_asian.tres" id="1_xfne7"]
 [ext_resource type="Script" path="res://data/defs/facility_def.gd" id="2_vgegb"]
 
 [resource]
@@ -14,4 +13,3 @@ facility_red_pct = 5
 army_recovery = 10
 city_recovery = 10
 food_income = 5
-icon_texture = ExtResource("1_xfne7")

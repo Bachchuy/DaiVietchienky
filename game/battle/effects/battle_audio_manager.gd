@@ -22,6 +22,7 @@ const GLOBAL_STINGER_KEYS: Array[StringName] = [&"victory", &"defeat", &"cast_sk
 
 @export var stage_year: int = 1258
 @export var auto_start_bgm: bool = true
+@export var tactic_sounds: Dictionary[int, String] = {10001: SFX_HORN_PATH}
 
 var bgm_player: AudioStreamPlayer = null
 var sfx_poly_player: AudioStreamPlayer2D = null
@@ -151,6 +152,13 @@ func play_stream_at(stream: AudioStream, world_pos: Vector2 = Vector2.ZERO) -> b
 		_active_sfx_ids.append(sid)
 		return true
 	return false
+
+
+func tactic_sound(tactic_id: int) -> AudioStream:
+	var path: String = tactic_sounds.get(tactic_id, "")
+	if path.is_empty() or not ResourceLoader.exists(path, "AudioStream"):
+		return null
+	return ResourceLoader.load(path, "AudioStream") as AudioStream
 
 
 func _resolve_sfx_stream(event_key: StringName) -> AudioStream:

@@ -2,9 +2,11 @@
 
 [Quyết định D1–D4](DECISION_REGISTER.md) · [Kiến trúc B](TARGET_ARCHITECTURE.md) · [Phép kiểm](VERIFICATION_PLAN.md)
 
-**B0–B3 đã thực hiện.** Các lô sau là kế hoạch phụ thuộc kết quả thí điểm. Không tự tái tạo registry, không sinh art, không xóa hoặc đưa gói local vào Git. Không chạy export trong đợt audit.
+**B0–B4 đã thực hiện.** Dừng trước B5 để xét từng nhu cầu còn lại. Không tự tái tạo registry, không sinh art, không xóa hoặc đưa gói local vào Git. Không chạy export trong đợt audit.
 
-**Mốc 19/12/2026** · B1 thử 40101. B2 chuyển 11 loại còn lại cùng thuyền và animation chung. B3 tách 18 chân dung. Rà soát B2–B3 đã kiểm lại cả trường hợp thiếu chân dung và sửa briefing. B4 đã được duyệt. Xem [đối chứng từng lô](VERIFICATION_PLAN.md).
+**Mốc 19/12/2026** · B1 thử 40101. B2 chuyển 11 loại còn lại cùng thuyền và animation chung. B3 tách 18 liên kết chân dung. Rà soát B2–B3 đã kiểm trường hợp thiếu chân dung và sửa briefing. B4 tách 13 liên kết còn lại của công trình và chiến thuật. Xem [đối chứng từng lô](VERIFICATION_PLAN.md).
+
+Để quay lui riêng B4, hoàn tác commit B4 về trạng thái `bf7709e` cho 12 Def, ContentIcons, BattleAudioManager, các test và tài liệu cùng lô. Giữ bản sửa B2–B3. Chạy lại import và `--assets` trên gói đủ. Bản thiếu placeholder sẽ lại mất khả năng nạp registry ở mốc này.
 
 ## Trình tự và điểm dừng
 

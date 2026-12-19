@@ -1,6 +1,6 @@
 # Đại Việt Chiến Kỳ · Báo cáo kiến trúc và chuyển đổi tài nguyên
 
-**B2 và B3 đã rà soát ngày 19/12/2026.** Đã sửa lỗi giữ ảnh người nói cũ. Bản đủ đạt 107/107, không có gói placeholder vẫn 0/5 kiểm tra dữ liệu. [Biên bản](VERIFICATION_PLAN.md).
+**Đã rà B2–B3 và kiểm chứng B4 ngày 19/12/2026.** Khi bỏ cả gói placeholder, kiểm tra dữ liệu tăng từ 0/5 lên 5/5. Cả 7 màn khớp trạng thái, địa hình và save G0. Bản đủ đạt 110/110 và stress 3/3. Dừng trước B5. [Biên bản](VERIFICATION_PLAN.md).
 
 ## Bằng chứng ban đầu ở G0
 
@@ -38,4 +38,10 @@ Cả 12 loại quân dùng UnitVisuals, chuyển 33 liên kết còn lại. Thuy
 
 ## B3 · Chân dung
 
-Đã chuyển 11 tướng và 7 mục Codex sang [portraits.tres](../../../game/visuals/portraits.tres). Hai bảng dùng ID riêng, đường dẫn ảnh tùy chọn. B4 chưa triển khai.
+Đã chuyển 11 tướng và 7 mục Codex sang [portraits.tres](../../../game/visuals/portraits.tres). Hai bảng dùng ID riêng, đường dẫn ảnh tùy chọn. Khi rà B2–B3, đã bỏ tra lại trường trống của lính và sửa briefing để thay hoặc xóa ảnh lúc đổi người nói. Bản đủ đạt 107/107 sau sửa.
+
+## B4 · Công trình và chiến thuật
+
+Đã đối chiếu và chuyển 11 biểu tượng công trình, thẻ và âm chiến thuật `10001` sang [ContentIcons](../../../game/visuals/content_icons.tres) và [BattleAudioManager](../../../game/battle/effects/battle_audio_manager.gd). 42 Def giữ nguyên dữ liệu ngoài 67 liên kết media đã tách. Không có placeholder vẫn đạt 18/18 kiểm tra dữ liệu, kinh tế, lệnh, save và controller.
+
+Bản đồ còn tải ảnh trại trực tiếp. Khi tệp mô tả còn mà thiếu atlas, phần này báo lỗi. Đề nghị xét riêng B5a. Gói hình và âm vẫn bắt buộc khi nghiệm thu bản dev. Strict tiếp tục chặn phát hành.

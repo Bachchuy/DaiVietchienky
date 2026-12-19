@@ -2,7 +2,9 @@
 
 [Tóm tắt](SUMMARY.md) · [Lựa chọn A/B/C](TARGET_ARCHITECTURE.md) · [Kế hoạch từng lô](MIGRATION_PLAN.md)
 
-**Trạng thái ngày 19/12/2026** — B và D1–D4 ban đầu áp dụng cho B0–B1. Sau khi duyệt từng kết quả, chủ dự án đã mở B2, B3, rồi yêu cầu rà B2–B3 và triển khai B4. Giữ nguyên giới hạn chuyển phép kiểm tương đương theo từng lô, commit và push riêng nhánh feature khi đạt. Chưa merge.
+**Trạng thái ngày 19/12/2026** — B và D1–D4 ban đầu áp dụng cho B0–B1. Sau khi duyệt từng kết quả, chủ dự án đã mở B2, B3, rồi yêu cầu rà B2–B3 và triển khai B4. Đã đối chiếu B4, dừng trước B5. Phạm vi Git chỉ gồm commit và push trên `feature/p6-architecture-audit` khi đạt. Chưa merge.
+
+**Áp dụng D3 ở B4** — Trên bản đủ, 13/13 liên kết ở vị trí mới trả đúng đối tượng đang gắn trên Def trước khi gỡ. Kiểm tra gói tiếp tục yêu cầu đủ hình và âm. Giữ đường hiển thị bản đồ, nút HUD và phát âm hiện hành. Không bật thêm hiệu ứng từ những trường cũ chưa được dùng khi chơi.
 
 ## Quyết định ban đầu của thí điểm
 
@@ -15,7 +17,7 @@
 
 ## Để lại cho đợt sau
 
-- B5 chỉ trình sau khi đối chiếu B4. Nếu không cần chỉnh một nhóm, giữ nguyên. B6 và sản xuất mỹ thuật là các quyết định riêng.
+- B5a có ca tái hiện cụ thể khi chỉ thiếu tấm atlas công trình. Cần duyệt riêng trước khi sửa lớp bản đồ. Chưa mở B5b, B5c, B6 hay sản xuất mỹ thuật.
 - Việc tái tạo dữ liệu mẫu, xử lý đường dẫn bản đồ logic, đổi luật từ Sim sang TileSet hay ngược lại đều nằm ngoài lô thí điểm. Nếu chứng minh lỗi chức năng, lập ca tái hiện và trình riêng.
 - Không chọn tự động giữa đưa placeholder vào Git và thay sạch. B đề nghị gỡ phụ thuộc bắt buộc để Sim có thể chạy khi thiếu gói. Nghiệm thu đồ họa đầy đủ vẫn cần gói hợp lệ. DEC-034 tiếp tục mở.
 - Không sửa quy định hiện hành, tài liệu nguồn hoặc trạng thái duyệt asset ở giai đoạn báo cáo. Không tự động commit, push, merge hay deploy.

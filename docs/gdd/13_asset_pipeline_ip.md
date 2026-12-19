@@ -21,11 +21,13 @@ Dự án thực thi quy chuẩn **IP-Clean** theo lộ trình 2 giai đoạn rõ
 
 ---
 
-### Quy trình đã áp dụng cho 40101 ở B1
+### Quy trình thay từng liên kết từ B1 đến B4
 
 * Chỉnh liên kết ở [unit_visuals.tres](../../game/visuals/units/unit_visuals.tres) qua Inspector. Không chạy lại seed builder. Gói dev dùng đường dẫn tùy chọn để mất frame không làm hỏng registry hoặc scene. Kiểm cả atlas con và clip của randomizer trước khi nạp. Hồ sơ được dùng chung trong trận, không sửa tại runtime. Nạp lại dự án khi thay gói.
 * UnitLayer cấp bảng cho UnitView, FX và hai màn HUD. Inspector và tuyển quân dùng chung ảnh thu nhỏ theo bộ frame. Lục quân lên thuyền vẫn ưu tiên hình thuyền. Thiếu frame thì dùng token có sẵn theo luật hiển thị của UnitLayer, không đổi chế độ zoom. Ảnh HUD có thể vắng khi thiếu tài nguyên, tên và thông số vẫn còn.
-* Chạy `--suite=data_resources,unit_visuals` để kiểm luật và chuyển đổi, sau đó kiểm gói đủ bằng `--assets` khi chốt. Bản dự phòng không đạt kiểm định gói. Giữ nguyên cổng strict và toàn bộ giới hạn [ASSETS.md](../../ASSETS.md). B2 chuyển đủ 12 loại quân, thuyền vận chuyển và animation chung vào cấu hình trình diễn. Giữ nguyên công nghệ animation và tài nguyên vật lý.
+* B2 mở rộng từ 40101 sang đủ 12 loại quân, thuyền và animation chung. B3 tách 18 liên kết trong [portraits.tres](../../game/visuals/portraits.tres) theo ID tướng và ID mục Codex. Khi đổi người nói phải gán lại cả kết quả trống để xóa ảnh cũ.
+* B4 tách 11 biểu tượng công trình và thẻ chiến thuật trong [content_icons.tres](../../game/visuals/content_icons.tres), cùng âm chiến thuật trong `BattleAudioManager.tactic_sounds`. Thay riêng từng khóa kể cả khi dùng chung ảnh. Kiểm cả vùng cắt và tấm atlas gốc. Hình trên bản đồ và nút HUD có cấu hình riêng.
+* Kiểm luật bằng `--suite=data_resources` ngay cả khi thiếu gói. Kiểm gói đủ bằng `--assets`, gồm `placeholder_assets_content`. Nếu thiếu tệp hoặc sai ID, khôi phục liên kết đã kiểm, nạp lại dự án và chạy lại phép kiểm. Giữ nguyên công nghệ animation, cổng strict và toàn bộ giới hạn [ASSETS.md](../../ASSETS.md).
 
 ## 13.2. Cổng Dừng Bắt buộc Pha 5 (`DEC-022`) & Quy trình Tạo Asset 6 Bước (Mẫu B)
 
@@ -51,7 +53,7 @@ flowchart LR
    * Chia bộ phận quân (`thân, đầu, tay vũ khí, khiên/cờ hiệu`) theo phân cấp xương `Node2D` trong `unit_view.tscn`, đặt đúng tâm xoay (*pivot*) tại khớp vai/cổ tay/hông và gán socket neo hiệu ứng.
    * Gom các mảnh vào **Texture Atlas** dùng chung theo binh chủng/nhóm đơn vị để giữ nguyên **2D Batching** trên `gl_compatibility` (hạn chế chuyển texture giữa các Draw Call).
 5. **Bước 5 — Xuất file & Tích hợp Editor-First:**
-   * Xuất định dạng PNG/WebP sạch alpha rõ nét (không viền răng cưa), nhập vào Godot với bộ lọc phù hợp 2D cách điệu, gắn trực tiếp vào thuộc tính `@export` của `TroopDef` / `GeneralDef` / `FacilityDef` (`.tres`) hoặc `TileSet` của `battle_map.tscn`.
+   * Nhập tài nguyên đã duyệt vào Godot với bộ lọc phù hợp. Với ảnh PNG/WebP, kiểm alpha và viền. Gắn vào hồ sơ hoặc bảng trình diễn theo ID ở trên. Với địa hình, dùng `TileSet` của `battle_map.tscn`. Giữ Def độc lập với đường dẫn tài nguyên.
 6. **Bước 6 — Checklist Kiểm tra Trước Khi Nghiệm thu:**
    * [ ] Đường dẫn `res://` đúng hoa/thường `snake_case`, không trỏ ra `Assets/`.
    * [ ] Pivot khớp tâm ô Hex, lật ngang (`flip_h`) không bị lệch trục vũ khí.

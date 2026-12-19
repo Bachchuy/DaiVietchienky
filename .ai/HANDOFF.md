@@ -1,8 +1,8 @@
 # HANDOFF — Đại Việt Chiến Kỳ
-- **READY_FOR_CODEX_REVIEW · 19/12/2026** — `feature/p6-architecture-audit` từ `develop` tại `09e3fc5`. B0–B3 đã thực hiện. Đã rà B2–B3, 107/107, chưa merge.
-- [Thí điểm](../docs/audits/architecture-review/SUMMARY.md) · [Đối chứng](../docs/audits/architecture-review/VERIFICATION_PLAN.md). B0 đạt 102/102, B1 đạt 104/104 và stress 3/3. Khớp 7 màn, 7 save G0 và 12 trận AI.
-- B1 thí điểm 40101 dùng `game/visuals/units/unit_visuals.tres`. Thiếu frame hoặc sheet vẫn nạp luật và dùng token. Bản chỉ có file Git vẫn thiếu tài nguyên khác, strict chặn phát hành. Chưa F5 hoặc kiểm trên thiết bị.
-- **Điểm dừng** — B2 chuyển đủ 12 loại quân, thuyền và animation chung. B3 chuyển 18 liên kết chân dung. Đã duyệt B4. Không chạy seed builder.
+- **READY_FOR_CODEX_REVIEW · 19/12/2026** — `feature/p6-architecture-audit` từ `develop` tại `09e3fc5`. Đã rà B2–B3, sửa ảnh cũ khi đổi người nói và thực hiện B4. Chưa merge.
+- [Tóm tắt](../docs/audits/architecture-review/SUMMARY.md) · [Đối chứng](../docs/audits/architecture-review/VERIFICATION_PLAN.md). B2–B3 sau rà soát 107/107. B4 đạt 110/110 và stress 3/3. Khớp G0 trên 7 màn, 7 save cũ, 7 save mới và 12 trận AI.
+- Đã tách 67 liên kết khỏi 42 Def. Không có placeholder vẫn đạt 18/18 kiểm tra dữ liệu và mô phỏng. Cần gói dev để kiểm hình và âm. Strict chặn 76 tham chiếu và hai preset. Chưa F5 hoặc kiểm trên thiết bị.
+- **Điểm dừng** — Sau B4, chờ duyệt B5. Map vẫn nạp trực tiếp ảnh trại và báo lỗi nếu có AtlasTexture nhưng thiếu tấm atlas. Không chạy seed builder.
 - **Bàn giao trước trên develop** — Đã merge `feature/p6-hang-tuong` tại `a494ae3`.
 - **Completed (2026-12-10):**
   - Hàng tướng + 4 tướng mới (`1003` Trần Nhật Duật, `1004` Trần Khánh Dư, `9002` Thoát Hoan, `9003` Toa Đô) đã được người dùng duyệt `F5` và merge vào `develop`; kèm camera touch/pan & clamp LOD, `HexZocRules`, `TerrainCatalog`, `BattleCommandFactory`, stage data `10101–10104`.

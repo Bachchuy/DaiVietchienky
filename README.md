@@ -23,7 +23,7 @@ godot --path . --headless --quit-after 600 --script res://tests/run_tests.gd -- 
 godot --path . --headless --quit-after 600 --script res://tests/run_tests.gd -- --assets
 ```
 
-Git không chứa gói nội bộ `assets_placeholder/gc_rome/`. Một số định nghĩa vẫn cần gói này để nạp registry. Import thành công và vào được menu chưa đủ để kết luận chơi được. Dùng bản dev có đủ tài nguyên để nghiệm thu hình và âm thanh. Giữ nguyên cổng chặn phát hành [DEC-034](DECISIONS.md#dec-034--nợ-kỹ-thuật-placeholder-local-only-chưa-tái-lập-được-từ-git-open).
+Git không chứa gói nội bộ `assets_placeholder/gc_rome/`. Từ B4, khi thiếu gói này vẫn có thể nạp registry, khởi tạo 7 màn và kiểm save/load ở chế độ headless. Sau khi import, chạy `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=data_resources,economy,commands,save,controller`. Để kiểm hình, âm thanh và chơi đủ bản dev vẫn cần gói nội bộ. Kiểm tra `--assets` sẽ báo thiếu nếu gói không đầy đủ. Giữ nguyên cổng chặn phát hành [DEC-034](DECISIONS.md#dec-034--nợ-kỹ-thuật-placeholder-local-only-chưa-tái-lập-được-từ-git-open).
 
 ---
 

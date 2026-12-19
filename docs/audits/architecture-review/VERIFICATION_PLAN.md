@@ -114,3 +114,24 @@ Mốc `9fd1134` khớp origin, chỉ có `tests/test_portraits.gd.uid` chưa và
 - **B3.** Test mới đổi người nói trên cùng một briefing đã bắt được ảnh cũ của 1001. Bản thiếu `tran_thai_tong.png` và frame 40103 còn báo hai lỗi khi nạp scene và chỉ đạt 4/5 test dữ liệu. Gỡ ảnh bắt buộc của scene, gán lại cả khi kết quả null. Kiểm tra đầy đủ chân dung theo path và ID nằm trong suite portraits, dữ liệu kiểm các trường portrait rỗng. Đối chiếu slot, hàng tướng, đổi ảnh riêng từng bảng và ghim, thoại, inspector qua chuỗi 1008 → 9004 → 1001 → 9001 → 1008.
 - **Sau sửa.** 52/52 kiểm tra liên quan. Toàn bộ `--assets` đạt 107/107 trong 23 suite so với 106/106 ở B3. Import sạch trên bản sao và workspace với APPDATA riêng. Lỗi safe save trước đó không ghi tên tệp, chưa xác định nguyên nhân. Giữ nguyên thiết lập lưu an toàn. Bản đủ nạp 426 tệp gd, tscn, tres với 0 lỗi. Phép đo này không tính 6 gdshader ở phép đo B2.
 - **Thử lỗi.** Thiếu cả hai tệp hoặc chỉ ảnh 1008 đều đạt 5/5 dữ liệu, 7/7 hash trạng thái và terrain khớp B1–B2, nạp save G0 và save mới thành công. Riêng thiếu ảnh 1008, hai phép kiểm ảnh từ chối đúng ID và hai khóa Codex dùng chung. Bản không có thư mục placeholder vẫn 0/5 trước B4. Probe đầu giả định ghim của 1008 luôn hiện đã được tách ca khi chính ảnh đó thiếu. Probe thoại chạy lại sau khi autoload sẵn sàng.
+
+## B4 · Đối chiếu với G0 và mốc rà soát `bf7709e` · 19/12/2026
+
+Godot 4.7.2 headless. Bản sao chỉ chứa các thư mục chạy game, test và tệp cấu hình cần thiết, dùng cache import và thư mục người dùng riêng. Bỏ tệp khi sao chép, giữ nguyên mọi tài nguyên trong workspace. Bản đủ và bản thiếu cả gói được import mới bằng `--headless --editor --quit`.
+
+| Điều kiện | Kết quả thực đo | Đánh giá |
+|---|---|---|
+| Bản đủ trước khi gỡ liên kết | 11 biểu tượng công trình, thẻ và âm 10001 ở hai nơi cùng trả về đúng 13 đối tượng Godot | Cho phép chuyển kiểm tra gói sang chủ mới |
+| Bản đủ sau B4 | Nạp 435/435 tệp gd, gdshader, tres, tscn. Bộ liên quan trong lúc làm đạt 27/27. Chốt `--assets` đạt 110/110 trong 24 suite, không ERROR hay WARNING | Đạt V1 và V3, gồm smoke, AI, undo, HUD, thẻ địa hình, fog và luồng dùng chiến thuật |
+| Không có `assets_placeholder/` | Trước B4, dữ liệu 0/5, lỗi đầu ở `city_tier_1.tres`. Sau B4, dữ liệu 5/5. Nạp đủ 113 tệp Data và Sim. Bản sao mới đạt 18/18 với `--suite=data_resources,economy,commands,save,controller` | Đạt phần luật. `--suite=placeholder_assets_content,release_export` từ chối gói, 4/4 test báo lỗi đúng dự kiến |
+| Chỉ thiếu `infantry_spearman_frames.tres` | 5/5 dữ liệu, 434/434 tệp còn lại nạp được. Cảnh báo 40101, token, 8 đơn vị bị ẩn và 4 yêu cầu phát âm. Kiểm tra gói báo thiếu | Duy trì hành vi B1 |
+| Bỏ hai tấm `facilities_atlas.webp` và `tactic_cards_atlas.webp` cùng tệp import | 10/10 dữ liệu và kinh tế. Tra tài nguyên thiếu phụ thuộc hoặc sai kiểu trả null, Capital còn nguyên. Kiểm tra gói từ chối cả 3 ca | Đạt giới hạn B4. Khi dựng trại, lớp bản đồ cũ vẫn nạp trực tiếp AtlasTexture và báo lỗi vì thiếu tấm ảnh |
+| Cố ý đổi hoa thường `facility_market.tres` trong cấu hình bản sao | 1/3 test nội dung phát hiện lỗi ngay trên Windows. Đã phục hồi nguyên cấu hình. Bản đủ đạt 3/3 | Phát hiện sai đường dẫn |
+
+**V2 · Luật và save.** Với seed 1258, bản đủ, bản thiếu cả gói và bản thiếu frame 40101 đều khớp trực tiếp 7 dấu vân tay trạng thái và 7 hash địa hình G0. Mỗi bản đọc được 7 save G0 và ghi rồi đọc đúng 7 save mới. Chạy riêng `stress_sim_core` đạt 2/2, `stress_campaign` đạt 1/1 trên bản sao có mã runtime trùng bản chốt. 12 kết quả chiến dịch khớp bảng G0 ở trên. Giữ giới hạn so sánh `arng` của replay dài đã ghi ở G0.
+
+**V5 · Thay thử.** [Test gói B4](../../../tests/test_placeholder_assets_content.gd) kiểm đường dẫn, UID có sẵn và vùng atlas. Đổi Farm rồi khôi phục, Granary vẫn dùng ảnh cũ. Đổi thẻ và âm 10001 trên cấu hình thử, giữ âm `cast_skill`. Đổi trại phe 1 → 2 → 1, kiểm sprite theo phe, HP 75 và biểu tượng nội dung riêng. Giữ HUD, âm nút, chi phí, hồi chiêu, hiệu ứng và replay của Hịch Tướng Sĩ. Không thêm lệnh phát âm hoặc hiển thị mới.
+
+**Đối chiếu tĩnh.** So với `09e3fc5`, nội dung 42 Def khớp sau khi loại đúng 67 khai báo media và phép gán tương ứng (36 quân, 11 tướng, 7 Codex, 11 công trình, 2 chiến thuật). Duyệt 80 tệp từ registry qua ExtResource không tới thư mục asset, game hoặc UI. 527 đường dẫn ExtResource đúng hoa thường, 34 UID tham chiếu khớp đích, 363 UID riêng biệt. SHA-256 của 573 tệp tài nguyên và metadata khớp trước rà soát. Không đổi Sim, preset hay seed builder.
+
+**Giới hạn.** Kiểm tra IP dev qua trên gói đủ. Strict vẫn chặn 76 tham chiếu placeholder (trước B4 là 77) và hai preset thiếu quy tắc loại trừ. Đây là số tham chiếu do auditor ghi nhận, có thể dùng chung tệp. Chưa F5, nghe âm thật, đo FPS, thử Web/Android hoặc export. Dừng trước B5.
