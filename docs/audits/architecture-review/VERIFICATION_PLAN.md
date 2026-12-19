@@ -173,3 +173,40 @@ Mỗi ô thời gian ghi trung vị / p95 (ms) theo thứ hạng gần nhất ch
 - Lần thử script ban đầu tải BattleScreen trước autoload. Đã chuyển sang khởi tạo sau autoload. Khi thoát ngay sau hai frame, cả B4 và B5a từng báo còn `bgm_battle.mp3` và 6 đối tượng âm thanh. Xác định bằng log verbose. Tất cả lượt trong bảng đều chờ 350 ms sau khi giải phóng scene, ngoài thời gian đo, không có ERROR hoặc WARNING. Mã âm thanh giữ nguyên. Chưa giải quyết việc thoát nhanh của audio.
 
 - Dung lượng mã và tài nguyên văn bản của các thư mục chạy game (`.gd`, `.tscn`, `.tres`, `.gdshader`, ngoài hai thư mục asset) từ 994.039 lên 998.847 byte. Phép đo này không dự báo dung lượng bản xuất. Để quay lui xem [kế hoạch B5a](MIGRATION_PLAN.md).
+
+## B5b · Ảnh xem trước địa hình · 19/12/2026
+
+**Mốc B5a.** `d28bfa7` khớp origin. SHA-256 của 995 tệp trong danh sách đối chứng khớp lần chốt B5a. Godot 4.7.2 trên các bản sao có cache import và thư mục người dùng độc lập. Giữ phương thức gọi của thẻ địa hình và bảng chi tiết. Dùng cùng ảnh sạch cho 10 vùng `AtlasTexture` của [TerrainCatalog](../../../ui/battle_hud/terrain_catalog.tres).
+
+### Kiểm chứng chức năng
+
+- **V1, V3.** Chạy `--suite=map_view,hud,smoke,ui_design`. Baseline 17/17, sau khi thêm [kiểm tra tài nguyên và HUD](../../../tests/test_battle_ui_and_fx_terrain.gd) đạt 20/20. Kiểm tra mở thẻ bằng thao tác trên ô, nút chi tiết, fog, undo và AI nằm trong bộ hiện có. Dùng `--assets` cho bản chốt.
+- **V5.** Thử 10 ID đúng, ID âm và 999, mỗi ID có hai trạng thái khám phá và hai trường hợp tên địa danh. So tài nguyên, UID, vùng cắt, lề, lọc, hiển thị, tiêu đề, phòng thủ, di chuyển và hiệu ứng giữa hai phiên bản. Khớp 48/48 ca trên cả thẻ và bảng chi tiết. ID 9 giữ hàng 13. ID âm và ô chưa khám phá không có ảnh. Giữ cách hiển thị ảnh đồng bằng của B5a cho ID dương ngoài danh sách. Mất liên kết của ID hợp lệ thì ẩn ảnh.
+- **Thử thay và quay lại.** Đổi riêng FOREST sang `ic_city.tres` 64 × 64 trên bản sao, nạp lại tiến trình. Chỉ hai ca FOREST đã khám phá thay đổi ảnh. Nội dung giữ nguyên. Đẩy vùng cắt núi cao vượt đáy ảnh một pixel, chỉ hai ca núi cao đã khám phá mất hình. Bộ kiểm nhận ra cả hai cấu hình sai. Trả lại tệp nguyên gốc và nạp lại, 48/48 ca khớp. Ảnh rời cũng được thử trong bộ nhớ.
+- **Thiếu tấm ảnh.** Bỏ `terrain_hex_atlas.png` và tệp import khi tạo bản sao. Hai màn HUD hiển thị chữ và ẩn ảnh đúng như B5a trong 48/48 ca. Bộ kiểm gói từ chối. Đây chỉ là kiểm tra HUD cô lập. TileSet của bản đồ dùng chung tấm ảnh bắt buộc, chưa thể dùng phép thử này để kết luận trận đầy đủ chạy được khi mất tấm đó.
+- **Bản đồ.** Khớp dữ liệu vẽ 10/10 ca so với B5a, gồm bản đồ thế giới, 7 màn, 600 sprite và 601 vật thể vẽ bằng mesh. Không thay thuật toán, phép đổi tọa độ, vùng logic, dữ liệu TileSet hay cấu hình B5a.
+- **V2.** So sánh trực tiếp với G0 ở seed 1258. Cả 7 dấu vân tay trạng thái và 7 hash địa hình khớp. Đọc đúng 7 save cũ, ghi và đọc lại 7 save mới. Bản thiếu toàn bộ placeholder đạt 21/21 (18 kiểm tra dữ liệu và mô phỏng cùng 3 kiểm tra HUD) với `--suite=data_resources,economy,commands,save,controller,battle_ui_and_fx_terrain`. Replay, lệnh, AI và undo có trong các bộ kiểm. Không lặp stress dài trong lô chỉ đổi ảnh HUD.
+- **Tệp và IP.** 530 đường dẫn ExtResource đúng cả hoa thường, 35 UID tham chiếu khớp, 366 UID riêng biệt. SHA-256 của 573 tệp ảnh, âm, tài nguyên liên quan và metadata giữ nguyên. Bảng tên, mô tả hiệu ứng và hàm `get_terrain_details` giữ nguyên nội dung. Không sửa Sim, data, map, scene, luồng âm thanh, preset hay công cụ. IP dev đạt, strict còn 156 tham chiếu placeholder và 2 preset thiếu quy tắc loại trừ.
+- **Kết quả chốt.** Nạp 440/440 tệp trong danh sách nguồn. `--assets` đạt 117/117 trong 26 suite, không có ERROR hay WARNING. Mốc B5a đạt 114/114 trong 25 suite. Dừng trước B5c.
+
+### V6 · Độ trễ khi mở thẻ và thời gian khung hình
+
+Dùng lại phép đo B5a trên cùng máy và cùng cấu hình. Trong cả hai bản, thêm thao tác hiển thị thẻ FOREST ngay sau khi tạo trận 10101 seed 1258. Xác nhận đang dùng đúng vùng ảnh và thẻ hiển thị. Đo thời gian đồng bộ của riêng thao tác này, đồng thời tính cả chi phí khởi tạo HUD và mở thẻ vào tổng thời gian nạp. Giữ 19 đơn vị, 90 vật thể và 4 công trình. Đối chiếu trạng thái trận và RNG trước và sau 540 khung hình.
+
+- **Lần thử đầu.** Đọc danh mục lần đầu khi mở thẻ làm tăng thời gian thao tác từ 0,78 lên 4,13 ms theo trung vị 6 cặp chạy. Cả 6 lần B5b đều vượt giá trị lớn nhất của B5a trong đợt đó. Dừng nghiệm thu cách nạp này. Chuyển thời điểm đọc cùng danh mục sang lúc khởi tạo TerrainInfoCard, vẫn dùng chung cho cả hai nơi.
+- **Đo lại.** Chạy thêm 6 cặp tiến trình trên hai bản, đổi thứ tự bản chạy trước. Mỗi lần gồm một vòng đầu 180 khung và 360 khung sau làm nóng. Dùng Windows, Ryzen 5 6600H, RTX 2050, Godot 4.7.2 OpenGL Compatibility, 1280 × 720 ngoài vùng làm việc, VSync tắt, audio Dummy, camera và zoom 0,60–1,30 như B5a. Hai đợt đo tách riêng. Bảng sau giữ đủ 6 cặp của bản chốt, gồm cả hai lượt cuối chậm ở cả hai bản. Trung vị / p95, đơn vị ms trừ khi ghi khác.
+
+| Phép đo và số mẫu mỗi bản | B5a | B5b |
+|---|---:|---:|
+| Tổng nạp đến khi mở thẻ, 6 | 3863,45 / 7011,83 | 3290,80 / 7325,70 |
+| Riêng lời gọi mở thẻ lần đầu, 6 | 0,92 / 2,83 | 0,79 / 2,32 |
+| Khung đầu sau khi mở thẻ, 6 | 93,52 / 220,82 | 89,77 / 180,41 |
+| Vòng đầu, 1.080 | 4,49 / 10,08 | 4,17 / 9,97 |
+| Sau làm nóng, 2.160 | 3,70 / 6,54 | 3,23 / 6,79 |
+| CPU render viewport nóng, 2.160 | 2,04 / 3,76 | 1,70 / 3,82 |
+| GPU render viewport nóng, 2.160 | 1,06 / 1,94 | 0,86 / 2,02 |
+| Draw calls nóng, 2.160 | 170 / 207 | 170 / 207 |
+| Bộ nhớ tĩnh đỉnh lớn nhất, byte | 122.830.482 | 122.850.317 |
+
+Trong 1.080 khung vòng đầu, B5a có 7 và B5b có 8 khung vượt 16,67 ms. Sau làm nóng, mỗi bản có 1/2.160 khung vượt ngưỡng. Hết bất lợi lặp lại của lần mở thẻ đầu. P95 nóng tăng 0,25 ms, nằm trong dao động giữa các lượt. Thời gian nạp và khung đầu biến động lớn, chưa đủ bằng chứng kết luận tăng tốc hay bảo đảm 60 FPS. Chưa duyệt hình thủ công hoặc đo Web/Android. Không chạy export theo G2, chưa có kích thước gói.
+Dung lượng tệp nguồn văn bản chạy game `.gd`, `.tscn`, `.tres` và `.gdshader` ngoài hai thư mục asset tăng từ 998.847 lên 1.001.022 byte. Xem [cách quay lui riêng B5b](MIGRATION_PLAN.md).

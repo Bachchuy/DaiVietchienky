@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="TerrainCatalog" format=3]
+
+[ext_resource type="Script" path="res://ui/battle_hud/terrain_catalog.gd" id="1_catalog"]
+[ext_resource type="Texture2D" uid="uid://db6ctucdpiuw7" path="res://assets_clean/daiviet/map/terrain_hex_atlas.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_plains"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 0, 128, 148)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_forest"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 148, 128, 148)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hills"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 296, 128, 148)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_swamp"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 444, 128, 148)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shallow_river"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 592, 128, 148)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_deep_water"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 740, 128, 148)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fort"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 888, 128, 148)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_road_port"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 1036, 128, 148)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_staked_water"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 1184, 128, 148)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_high_mountain"]
+atlas = ExtResource("2_sheet")
+region = Rect2(0, 1924, 128, 148)
+
+[resource]
+script = ExtResource("1_catalog")
+previews = {
+	0: SubResource("AtlasTexture_plains"),
+	1: SubResource("AtlasTexture_forest"),
+	2: SubResource("AtlasTexture_hills"),
+	3: SubResource("AtlasTexture_swamp"),
+	4: SubResource("AtlasTexture_shallow_river"),
+	5: SubResource("AtlasTexture_deep_water"),
+	6: SubResource("AtlasTexture_fort"),
+	7: SubResource("AtlasTexture_road_port"),
+	8: SubResource("AtlasTexture_staked_water"),
+	9: SubResource("AtlasTexture_high_mountain"),
+}

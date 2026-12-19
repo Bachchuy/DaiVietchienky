@@ -2,7 +2,9 @@
 
 [Tóm tắt](SUMMARY.md) · [Lựa chọn A/B/C](TARGET_ARCHITECTURE.md) · [Kế hoạch từng lô](MIGRATION_PLAN.md)
 
-**Trạng thái ngày 19/12/2026** — B và D1–D4 ban đầu áp dụng cho B0–B1. Chủ dự án mở lần lượt B2, B3, rà B2–B3, B4 và duyệt riêng B5a. Dừng báo cáo trước B5b. Phạm vi Git chỉ gồm commit và push trên `feature/p6-architecture-audit` khi đạt. Chưa merge.
+**Trạng thái ngày 19/12/2026** — B và D1–D4 ban đầu áp dụng cho B0–B1. Chủ dự án mở lần lượt B2, B3, rà B2–B3, B4, B5a rồi B5b. Dừng báo cáo trước B5c. Phạm vi Git chỉ gồm commit và push trên `feature/p6-architecture-audit` khi đạt. Chưa merge.
+
+**B5b.** Giữ một TerrainCatalog dùng chung cho HUD. Mỗi ID chọn `Texture2D` trong Resource. Dùng [AtlasTexture](https://docs.godotengine.org/en/stable/classes/class_atlastexture.html) cho vùng cắt hiện tại để có thể thay riêng từng ảnh và giữ cách hiển thị độc lập với TileSet. Tái sử dụng ảnh sạch đã có. Ưu tiên nạp khi khởi tạo thẻ sau khi phép đo cho thấy nạp lần đầu lúc chạm làm tăng độ trễ.
 
 **Áp dụng D3 ở B4** — Trên bản đủ, 13/13 liên kết ở vị trí mới trả đúng đối tượng đang gắn trên Def trước khi gỡ. Kiểm tra gói tiếp tục yêu cầu đủ hình và âm. Giữ đường hiển thị bản đồ, nút HUD và phát âm hiện hành. Không bật thêm hiệu ứng từ những trường cũ chưa được dùng khi chơi.
 
@@ -17,7 +19,7 @@
 
 ## Để lại cho đợt sau
 
-- Đã xử lý ca mất atlas của B5a. Giữ bảng hình ngay tại lớp bản đồ để thay từng liên kết mà không động vào Sim, bảng thẻ hay thuật toán vẽ. Chưa mở B5b, B5c, B6 hay sản xuất mỹ thuật.
+- Đã xử lý ca mất atlas của B5a. B5b chỉ chuyển ảnh xem trước địa hình trên HUD. Chưa mở B5c, B6 hay sản xuất mỹ thuật.
 - Việc tái tạo dữ liệu mẫu, xử lý đường dẫn bản đồ logic, đổi luật từ Sim sang TileSet hay ngược lại đều nằm ngoài lô thí điểm. Nếu chứng minh lỗi chức năng, lập ca tái hiện và trình riêng.
 - Không chọn tự động giữa đưa placeholder vào Git và thay sạch. B đề nghị gỡ phụ thuộc bắt buộc để Sim có thể chạy khi thiếu gói. Nghiệm thu đồ họa đầy đủ vẫn cần gói hợp lệ. DEC-034 tiếp tục mở.
 - Không sửa quy định hiện hành, tài liệu nguồn hoặc trạng thái duyệt asset ở giai đoạn báo cáo. Không tự động commit, push, merge hay deploy.

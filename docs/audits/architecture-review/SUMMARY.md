@@ -1,6 +1,6 @@
 # Đại Việt Chiến Kỳ · Báo cáo kiến trúc và chuyển đổi tài nguyên
 
-**Đã kiểm chứng B5a ngày 19/12/2026.** Bản đủ đạt 114/114. Trạng thái, địa hình và save của 7 màn khớp G0. Dữ liệu vẽ khớp B4 trong 10/10 ca. Dừng trước B5b. [Biên bản](VERIFICATION_PLAN.md).
+**Đã kiểm chứng B5b ngày 19/12/2026.** Bản đủ đạt 117/117. Trạng thái, địa hình và save của 7 màn khớp G0. Khớp B5a trong 48 ca HUD và 10 ca dữ liệu vẽ. Dừng trước B5c. [Biên bản](VERIFICATION_PLAN.md).
 
 ## Bằng chứng ban đầu ở G0
 
@@ -51,3 +51,9 @@ Cả 12 loại quân dùng UnitVisuals, chuyển 33 liên kết còn lại. Thuy
 [MapVisuals](../../../game/battle/map/map_visuals.tres) lưu 6 mẫu công trình và 16 nhóm trang trí. Đổi từng liên kết bằng cấu hình, giữ nguyên thuật toán vẽ, luật, RNG và thẻ nội dung. Khi mất hai atlas, bản đồ thử vẫn có dấu vị trí và tên của 4 công trình, bỏ qua vật thể thiếu ảnh và bộ kiểm gói tiếp tục từ chối. Không đổi tệp asset nào.
 
 Trên Windows 1280 × 720, p95 sau làm nóng từ 4,92 lên 5,06 ms. Khung đầu vẫn chậm ở cả hai bản. Chưa kiểm hiệu năng Web/Android. Strict tiếp tục chặn phát hành vì gói tạm và hai preset. Xem [số đo, ca âm tính và giới hạn](VERIFICATION_PLAN.md).
+
+## B5b · Xem trước địa hình
+
+[TerrainCatalog](../../../ui/battle_hud/terrain_catalog.tres) dùng chung cho thẻ và bảng chi tiết. Mỗi ID chọn ảnh riêng hoặc một vùng atlas. Giữ nguyên luật trong Sim, TileSet bản đồ và tệp vật lý. Thử thay một ảnh bằng vùng 64 × 64 rồi khôi phục thành công. Ca sai vùng cắt và thiếu tấm ảnh bị kiểm tra gói từ chối.
+
+Đã chuyển thời điểm đọc danh mục sang lúc khởi tạo thẻ sau khi đo độ trễ lần chạm đầu. Khi có thẻ trên màn hình, p95 sau làm nóng từ 6,54 lên 6,79 ms trên cùng máy. Số này dùng B5a đo lại với thẻ đang mở.

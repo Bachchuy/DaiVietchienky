@@ -68,3 +68,5 @@ Sự kiện chiến trường (Tấn công / Crit / Mắc cọc / Phá tường 
 ### Trạng thái công trình từ B5a
 
 [MapVisuals](../../game/battle/map/map_visuals.tres) cung cấp hình tĩnh. Lớp công trình vẫn chọn biến thể theo phe và làm tối hình khi công trình có độ bền tối đa dương và HP về 0. Thay hình không phát thêm sự kiện, thay đổi VFX, âm thanh hay RNG.
+
+Từ B5b, [ảnh xem trước địa hình](10_art_style.md#ảnh-địa-hình-trên-hud-từ-b5b) chỉ cấp texture cho hai màn HUD. Giữ nhịp mở thẻ, hiệu ứng trên bản đồ và âm thanh hiện có.
