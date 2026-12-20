@@ -68,8 +68,14 @@ func test_e2e_main_menu_to_battle_loop_and_result_modal() -> void:
 	push_click_control(battle.command_dock.inspect_button)
 	await pump_frames(2)
 	assert_true(battle.unit_inspector.visible, "Clicking [!] must open Unit Information popup")
-	assert_not_null(battle.unit_inspector.portrait_rect.texture)
-	assert_lt(battle.unit_inspector.portrait_rect.texture.get_size().x, 300.0, "UnitInspector troop sprite must be tightly cropped")
+	var inspector_icon := battle.unit_inspector.portrait_rect
+	if expects_dev_pack():
+		assert_not_null(inspector_icon.texture, "Missing inspector thumbnail")
+		if inspector_icon.texture != null:
+			assert_lt(inspector_icon.texture.get_size().x, 300.0, "UnitInspector troop sprite must be tightly cropped")
+	else:
+		assert_null(inspector_icon.texture)
+		assert_false(inspector_icon.visible)
 	assert_button_reachable(battle.unit_inspector.close_button, Vector2.ZERO, "UnitInspector.Close")
 	push_click_control(battle.unit_inspector.close_button)
 	await pump_frames(2)
@@ -101,8 +107,12 @@ func test_e2e_main_menu_to_battle_loop_and_result_modal() -> void:
 	await pump_frames(2)
 	assert_true(battle.recruit_modal.visible, "Tapping empty friendly military facility must open Facility Panel")
 	var tight_tex: Texture2D = battle.recruit_modal._get_tight_unit_texture(ctx.registry.get_troop(40101))
-	assert_not_null(tight_tex)
-	assert_lt(tight_tex.get_size().x, 300.0, "Recruit card unit sprite must be tightly cropped (not padded 400x360)")
+	if expects_dev_pack():
+		assert_not_null(tight_tex, "Missing recruit thumbnail")
+		if tight_tex != null:
+			assert_lt(tight_tex.get_size().x, 300.0, "Recruit card unit sprite must be tightly cropped (not padded 400x360)")
+	else:
+		assert_null(tight_tex)
 	assert_button_reachable(battle.recruit_modal.build_tab_button, Vector2.ZERO, "FacilityModal.BuildTab")
 	push_click_control(battle.recruit_modal.build_tab_button)
 	await pump_frames(2)
@@ -208,7 +218,14 @@ func test_e2e_main_menu_to_battle_loop_and_result_modal() -> void:
 	u103.is_embarked = true
 	var uv103: UnitView = battle.unit_layer.get_unit_view(103)
 	uv103.sync_from_unit(u103, 1)
-	assert_eq(uv103.sprite.sprite_frames.resource_path, "res://assets_placeholder/gc_rome/units/navy_light_boat_frames.tres", "Embarked unit must render transport boat")
+	var boat := uv103.sprite.sprite_frames
+	if expects_dev_pack():
+		assert_not_null(boat, "Missing transport boat")
+		if boat != null:
+			assert_eq(boat.resource_path, "res://assets_placeholder/gc_rome/units/navy_light_boat_frames.tres", "Embarked unit must render transport boat")
+	else:
+		assert_null(boat)
+		assert_true(uv103.strategic_token.visible)
 	u103.is_embarked = false
 	uv103.sync_from_unit(u103, 1)
 

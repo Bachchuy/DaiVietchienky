@@ -354,7 +354,10 @@ func test_captured_enemy_generals_unlock_pricing_and_assign_guard() -> void:
 	await pump_frames(1)
 	row.bind_candidate(g9004, prof)
 	var captured := Portraits.defaults().general(g9004.general_id)
-	assert_not_null(captured)
+	if expects_dev_pack():
+		assert_not_null(captured)
+	else:
+		assert_null(captured)
 	assert_eq(row.portrait_rect.texture, captured)
 	assert_true(row.name_label.text.contains("Hàng tướng"), "RecruitGeneralRow must label captured enemy general")
 

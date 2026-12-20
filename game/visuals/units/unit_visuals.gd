@@ -51,7 +51,8 @@ func frames_for(troop: TroopDef, embarked: bool = false) -> SpriteFrames:
 	var profile := profile_for(troop)
 	if profile != null:
 		return profile.sprite_frames
-	if default_profile != null:
+	# Never render a known troop as another type when its profile is missing.
+	if troop == null and default_profile != null:
 		default_profile.load_media()
 		return default_profile.sprite_frames
 	return null

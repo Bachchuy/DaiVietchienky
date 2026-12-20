@@ -5,9 +5,13 @@ extends Resource
 @export var generals: Dictionary[int, String] = {}
 @export var codex: Dictionary[StringName, String] = {}
 
+static var _default_catalog: Portraits
+
 
 static func defaults() -> Portraits:
-	return load("res://game/visuals/portraits.tres") as Portraits
+	if _default_catalog == null:
+		_default_catalog = load("res://game/visuals/portraits.tres") as Portraits
+	return _default_catalog
 
 
 func general(id: int) -> Texture2D:

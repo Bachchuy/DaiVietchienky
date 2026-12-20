@@ -290,3 +290,27 @@ Thử trừ trên danh sách nguồn, giữ nguyên hai preset. Chỉ loại 119
 ### Điều kiện kiểm lại
 
 Giữ mốc dev B5c. Sau khi có tài nguyên thay thế đã duyệt, kiểm từng khóa và phụ thuộc, giữ nguyên kiểm tra gói lỗi, rà cả tệp ngoài chuỗi tham chiếu và bộ lọc hai nền tảng. Chỉ khi đủ điều kiện và được phép build mới đối chiếu danh mục thật trong từng gói, xác nhận không có nguồn thô, legacy, bản thử hay tệp chưa duyệt, rồi thử vào trận, lưu và nạp lại trên thiết bị. Nếu sai, giữ chặn và quay lại cấu hình dev đã kiểm.
+
+<a id="integration-review"></a>
+## Sửa sau review tích hợp · 20/12/2026
+
+Đối chiếu `origin/develop` tại `08faaea`, feature trước sửa tại `09d5dc7` và bản sửa trên cùng nhánh. Hai bài hồi quy mới đều tái hiện lỗi trên mã cũ. Kiểm tra sau sửa cho thấy 10 lần gọi `Portraits.defaults()` dùng 1 bảng thay vì 10. Bảng chỉ giữ các đường dẫn. Khi bỏ riêng hồ sơ 40202 trên bản sao danh mục, UnitView hiện token, không còn hình lính giáo và HUD không giữ ảnh cũ. Giữ ưu tiên thuyền vận chuyển khi lục quân lên tàu. Hồ sơ mặc định chỉ áp dụng khi không truyền TroopDef.
+
+### Chi phí đồng bộ quân trong cảnh trận
+
+Dùng Godot 4.7.2 headless trên Windows, cảnh `battle.tscn`, màn 10101 seed 1258, 19 quân, 3 tướng và 11 quân hiện trên bản đồ. Chạy tuần tự, luân phiên thứ tự ba bản qua ba lượt. Mỗi lượt đo 30 lần gọi `BattleFxBridge._sync_all_unit_views()` sau 4 lần làm nóng, mỗi khung gọi một lần. Bảng ghi trung vị và p95 theo hạng làm tròn lên, tổng cộng 90 mẫu mỗi bản ở giai đoạn không giữ thêm tham chiếu từ script đo.
+
+| Bản | Trung vị (ms) | p95 (ms) |
+|---|---:|---:|
+| develop | 2,14 | 3,50 |
+| Feature trước sửa | 16,06 | 20,75 |
+| Feature sau sửa | 1,95 | 2,74 |
+
+Khi script đo giữ rồi thả bảng, trung vị bản cũ lần lượt là 2,80 và 14,84 ms. Bản sửa giữ mức 2,23 và 2,26 ms. Cả 9 tiến trình giữ nguyên dấu vân tay trận và số quân hiện. Kết quả đo chi phí một lần đồng bộ, chưa xác nhận FPS toàn trận hoặc hiệu năng Web và Android.
+
+### Kiểm thử đủ gói và thiếu gói
+
+- Bản đủ đạt 13/13 ca liên quan. `--assets` đạt 122/122 so với 120/120 trước sửa và 100/100 trên develop. Khớp 67 liên kết gốc, 18 trường hợp âm trận, 3 trạng thái nhạc, 10 vùng địa hình và 12 kết quả chiến dịch AI. Cả 7 màn, save cũ và mới khớp mốc review.
+- Bản chỉ có Git chạy bộ mặc định đạt 102/102. Trước sửa đạt 95/100 và gặp 2 lỗi script. Sau sửa vẫn có cảnh báo thiếu tài nguyên dev, không có lỗi script. Smoke đi tiếp qua tuyển quân, lên tàu và kết quả trận.
+- Với `--assets --suite=unit_visuals,portraits,smoke,court_and_generals` trên bản thiếu cả gói, 5 ca yêu cầu hình vẫn trượt đúng dự kiến. Bản chỉ bỏ chân dung 9004 và tệp import cũng bị 2 ca phát hiện dù không truyền `--assets`. Cả hai phép thử âm tính đều không có lỗi script.
+- V7 vẫn chặn phát hành. Không có thay đổi ở Sim, asset, UID, dữ liệu và hai preset.

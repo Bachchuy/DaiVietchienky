@@ -19,11 +19,12 @@ Dự án game chiến thuật theo lượt quân sự lịch sử Việt Nam (**
 
 ```powershell
 godot --path . --headless --editor --quit
-godot --path . --headless --quit-after 600 --script res://tests/run_tests.gd -- --suite=data_resources
-godot --path . --headless --quit-after 600 --script res://tests/run_tests.gd -- --assets
+godot --path . --headless --quit-after 600 --script res://tests/run_tests.gd
 ```
 
-Git không chứa gói nội bộ `assets_placeholder/gc_rome/`. Từ B4, khi thiếu gói này vẫn có thể nạp registry, khởi tạo 7 màn và kiểm save/load ở chế độ headless. Sau khi import, chạy `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=data_resources,economy,commands,save,controller`. Để kiểm hình, âm thanh và chơi đủ bản dev vẫn cần gói nội bộ. Kiểm tra `--assets` sẽ báo thiếu nếu gói không đầy đủ. Giữ nguyên cổng chặn phát hành [DEC-034](DECISIONS.md#dec-034--nợ-kỹ-thuật-placeholder-local-only-chưa-tái-lập-được-từ-git-open).
+Git không chứa gói nội bộ `assets_placeholder/gc_rome/`. Sau khi import bản clone sạch, chạy `.\godot.cmd --headless --script res://tests/run_tests.gd`. Khi thiếu cả thư mục gói, bộ mặc định kiểm tra cả hành vi dự phòng như ẩn ảnh và hiện token. Godot có thể cảnh báo thiếu tài nguyên tạm.
+
+Để kiểm hình, âm thanh và chơi đủ bản dev vẫn cần gói nội bộ. Khi thư mục gói đã có, các bài kiểm giao diện yêu cầu đúng tài nguyên liên quan. Dùng `--assets` để kiểm toàn bộ gói, kể cả khi cần xác nhận một bản thiếu gói bị từ chối. Giữ nguyên cổng chặn phát hành [DEC-034](DECISIONS.md#dec-034--nợ-kỹ-thuật-placeholder-local-only-chưa-tái-lập-được-từ-git-open).
 
 ---
 

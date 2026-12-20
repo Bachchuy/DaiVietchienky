@@ -1,6 +1,6 @@
 # HANDOFF — Đại Việt Chiến Kỳ
-- **20/12/2026 · Đã chốt Architecture Audit ở mốc dev** — `feature/p6-architecture-audit`, B5c `1761305`. B6 chỉ cập nhật tài liệu. V7 chưa đạt và vẫn bắt buộc khi thay asset và trước phát hành. Chưa merge.
-- [Tóm tắt](../docs/audits/architecture-review/SUMMARY.md) · [Đối chứng B6](../docs/audits/architecture-review/VERIFICATION_PLAN.md#b6). Kiểm liên quan 19/19, `--assets` 120/120 khớp B5c. 7 màn và save không đổi. Strict chặn 159 lượt tham chiếu và 2 preset.
+- **READY_FOR_CODEX_REVIEW · 20/12/2026** — `feature/p6-architecture-audit`. Sau `09d5dc7` đã sửa nạp lại bảng chân dung, token khi thiếu hồ sơ và kiểm thử trên bản chỉ Git. Chưa merge.
+- [Đối chứng tích hợp](../docs/audits/architecture-review/VERIFICATION_PLAN.md#integration-review) · `--assets` 122/122, bản chỉ Git 102/102 mặc định. Đồng bộ 19 quân giảm từ 16,06 xuống 1,95 ms theo trung vị. 7 màn và save khớp. [V7](../docs/audits/architecture-review/VERIFICATION_PLAN.md#b6) vẫn bắt buộc khi thay asset và trước phát hành.
 - V6 Windows 1280 × 720, driver Dummy, p95 nóng 5,91 → 5,80 ms. Khung đầu còn chậm. Giữ ghi nhận nhạc khi thoát nhanh ở B5a. Chưa nghe trên thiết bị, duyệt hình F5, đo Web/Android hay xuất gói.
 - **Dừng trước xuất gói** — 191 tài nguyên placeholder và 62 tài nguyên kế thừa hoặc thử nghiệm khác chưa bị bộ lọc loại. Cần bộ thay thế được duyệt, đối chiếu lại nguồn và được phép build trước khi kiểm gói thật. Không chạy seed builder.
 - **Bàn giao trước trên develop** — Đã merge `feature/p6-hang-tuong` tại `a494ae3`.

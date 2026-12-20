@@ -26,6 +26,12 @@ const CODEX_PATHS := {
 }
 
 
+func test_catalog_survives_between_badge_updates() -> void:
+	var previous: WeakRef = weakref(Portraits.defaults())
+	assert_not_null(previous.get_ref(), "Releasing the caller must not unload the catalog")
+	assert_eq(Portraits.defaults(), previous.get_ref())
+
+
 func test_portrait_bindings_and_independent_ids() -> void:
 	var portraits := Portraits.defaults()
 	var registry := load("res://data/registry.tres") as DataRegistry
@@ -34,16 +40,21 @@ func test_portrait_bindings_and_independent_ids() -> void:
 	assert_not_null(portraits.general(1002), "1002 portrait bound")
 	for gen: GeneralDef in registry.generals:
 		assert_null(gen.portrait, "Portrait belongs to presentation")
-		var texture := portraits.general(gen.general_id)
-		assert_not_null(texture, "portrait bound for %d" % gen.general_id)
-		if texture != null:
-			assert_eq(texture.resource_path, GENERAL_PATHS[gen.general_id])
+		assert_eq(portraits.generals.get(gen.general_id), GENERAL_PATHS[gen.general_id])
+		_check_portrait(portraits.general(gen.general_id), GENERAL_PATHS[gen.general_id])
 	for item: CodexEntryDef in registry.codex_entries:
 		assert_null(item.portrait, "Portrait belongs to presentation")
-		var texture := portraits.entry(item.entry_id)
-		assert_not_null(texture, "portrait bound for %s" % item.entry_id)
-		if texture != null:
-			assert_eq(texture.resource_path, CODEX_PATHS[item.entry_id])
+		assert_eq(portraits.codex.get(item.entry_id), CODEX_PATHS[item.entry_id])
+		_check_portrait(portraits.entry(item.entry_id), CODEX_PATHS[item.entry_id])
+
+
+func _check_portrait(texture: Texture2D, path: String) -> void:
+	if path.begins_with("res://assets_placeholder/") and not expects_dev_pack():
+		assert_null(texture, path)
+		return
+	assert_not_null(texture, path)
+	if texture != null:
+		assert_eq(texture.resource_path, path)
 
 
 func test_missing_portrait_does_not_change_other_ids() -> void:
