@@ -2,7 +2,7 @@
 
 [Tóm tắt](SUMMARY.md) · [Lựa chọn A/B/C](TARGET_ARCHITECTURE.md) · [Kế hoạch từng lô](MIGRATION_PLAN.md)
 
-**Trạng thái ngày 19/12/2026** — B và D1–D4 ban đầu áp dụng cho B0–B1. Chủ dự án mở lần lượt B2, B3, rà B2–B3, B4, B5a, B5b rồi B5c. Dừng báo cáo trước B6. Phạm vi Git chỉ gồm commit và push trên `feature/p6-architecture-audit` khi đạt. Chưa merge.
+**Quyết định ngày 20/12/2026** — B và D1–D4 ban đầu áp dụng cho B0–B1. Chủ dự án lần lượt duyệt B2, B3, rà B2–B3, B4, B5a–B5c và tiếp tục B6. Sau khi [đối chiếu nguồn](VERIFICATION_PLAN.md#b6), chủ dự án chốt Architecture Audit ở mốc dev B5c `1761305` và duyệt commit, push riêng tài liệu B6 lên `feature/p6-architecture-audit`. Chưa merge. V7 chưa đạt và vẫn bắt buộc khi thay asset và trước phát hành.
 
 **B5c.** Hai nơi phát âm từng giữ 18 đường dẫn. Đổi riêng `capture` sẽ phải sửa code vì dùng chung nhánh xử lý với `occupy`. Chọn một Resource có trường riêng cho trận và UI, giữ đường dẫn tùy chọn để nạp được khi thiếu gói dev. Mỗi BattleAudioManager sao chép bảng mặc định của chiến thuật để vẫn cho phép ghi đè riêng. Giữ ba [AudioStreamRandomizer](https://docs.godotengine.org/en/stable/classes/class_audiostreamrandomizer.html) và kiểm tra clip con trực tiếp trước khi nạp. Không thêm dịch vụ, bộ nhớ đệm hoặc cơ chế phát âm mới.
 
@@ -21,7 +21,7 @@
 
 ## Để lại cho đợt sau
 
-- B5a–B5c đã chuyển cấu hình hình bản đồ, ảnh địa hình HUD và âm sự kiện. Chưa mở B6 hay sản xuất mỹ thuật. Cần nghe thử trên thiết bị thật và đánh giá riêng hiện tượng giữ nhạc khi thoát nhanh đã ghi ở B5a.
+- B6 dừng trước xuất gói vì còn tài nguyên tạm và bản thử. Chưa mở sản xuất mỹ thuật. Cần nghe thử trên thiết bị thật và đánh giá riêng hiện tượng giữ nhạc khi thoát nhanh đã ghi ở B5a.
 - Việc tái tạo dữ liệu mẫu, xử lý đường dẫn bản đồ logic, đổi luật từ Sim sang TileSet hay ngược lại đều nằm ngoài lô thí điểm. Nếu chứng minh lỗi chức năng, lập ca tái hiện và trình riêng.
 - Không chọn tự động giữa đưa placeholder vào Git và thay sạch. B đề nghị gỡ phụ thuộc bắt buộc để Sim có thể chạy khi thiếu gói. Nghiệm thu đồ họa đầy đủ vẫn cần gói hợp lệ. DEC-034 tiếp tục mở.
 - Không sửa quy định hiện hành, tài liệu nguồn hoặc trạng thái duyệt asset ở giai đoạn báo cáo. Không tự động commit, push, merge hay deploy.
@@ -30,7 +30,7 @@
 
 | Mức | Rủi ro, độ chắc chắn | Cách phát hiện và phản ứng |
 |---|---|---|
-| Critical · release | Strict đang từ chối hai preset và 79 lượt path. Chưa có phép thử nội dung gói. | Chặn build phát hành, đối chiếu manifest, provenance và gói khi được phép. Không chỉ thêm bộ lọc rồi coi là xong. |
+| Critical · release | Strict từ chối hai preset và 79 lượt đường dẫn ở G0, 159 lượt ở B6. Chưa có phép thử nội dung gói. | Chặn build phát hành, đối chiếu nguồn, trạng thái duyệt và nội dung hai gói khi được phép. |
 | High | Đã tái hiện mất một frame khiến 5/5 test dữ liệu hỏng. | B1 kiểm đồng thời registry và scene. Nếu mất frame còn làm hỏng luật, dừng trước B2. |
 | High | UID không cứu được file không tồn tại. Phần lớn ExtResource văn bản không khai báo UID. | Giữ file tại chỗ và so cặp path, UID trước/sau. Nếu thay ngoài danh sách hoặc Godot tự sinh thay đổi liên đới, cô lập diff và dừng. |
 | High | Công cụ seed có thể hạ số tướng và màn khi ghi lại registry. Chưa chạy ghi. | Không sử dụng như nguồn chuẩn. Kiểm toàn bộ tập ID, thứ tự, tham chiếu và hash trường luật trước khi tiếp tục. |

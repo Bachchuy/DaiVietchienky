@@ -1,8 +1,8 @@
 # HANDOFF — Đại Việt Chiến Kỳ
-- **READY_FOR_CODEX_REVIEW · 19/12/2026** — `feature/p6-architecture-audit`. B5c từ `cd12593` chuyển âm trận và UI vào `game/audio/audio_cues.tres`. Chưa merge.
-- [Tóm tắt](../docs/audits/architecture-review/SUMMARY.md) · [Đối chứng](../docs/audits/architecture-review/VERIFICATION_PLAN.md). B5b 117/117, B5c 120/120. Khớp 27 tài nguyên âm thanh, 48 ca HUD và 10 ca hình học. 7 màn, save cũ và mới khớp G0.
+- **20/12/2026 · Đã chốt Architecture Audit ở mốc dev** — `feature/p6-architecture-audit`, B5c `1761305`. B6 chỉ cập nhật tài liệu. V7 chưa đạt và vẫn bắt buộc khi thay asset và trước phát hành. Chưa merge.
+- [Tóm tắt](../docs/audits/architecture-review/SUMMARY.md) · [Đối chứng B6](../docs/audits/architecture-review/VERIFICATION_PLAN.md#b6). Kiểm liên quan 19/19, `--assets` 120/120 khớp B5c. 7 màn và save không đổi. Strict chặn 159 lượt tham chiếu và 2 preset.
 - V6 Windows 1280 × 720, driver Dummy, p95 nóng 5,91 → 5,80 ms. Khung đầu còn chậm. Giữ ghi nhận nhạc khi thoát nhanh ở B5a. Chưa nghe trên thiết bị, duyệt hình F5, đo Web/Android hay xuất gói.
-- **Điểm dừng trước B6** — Strict chặn 159 lượt tham chiếu placeholder và hai preset. Chỉ mở kiểm định phát hành khi đủ tài nguyên hợp lệ và có phê duyệt riêng. Không chạy seed builder.
+- **Dừng trước xuất gói** — 191 tài nguyên placeholder và 62 tài nguyên kế thừa hoặc thử nghiệm khác chưa bị bộ lọc loại. Cần bộ thay thế được duyệt, đối chiếu lại nguồn và được phép build trước khi kiểm gói thật. Không chạy seed builder.
 - **Bàn giao trước trên develop** — Đã merge `feature/p6-hang-tuong` tại `a494ae3`.
 - **Completed (2026-12-10):**
   - Hàng tướng + 4 tướng mới (`1003` Trần Nhật Duật, `1004` Trần Khánh Dư, `9002` Thoát Hoan, `9003` Toa Đô) đã được người dùng duyệt `F5` và merge vào `develop`; kèm camera touch/pan & clamp LOD, `HexZocRules`, `TerrainCatalog`, `BattleCommandFactory`, stage data `10101–10104`.

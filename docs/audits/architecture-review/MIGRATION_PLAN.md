@@ -2,7 +2,7 @@
 
 [Quyết định D1–D4](DECISION_REGISTER.md) · [Kiến trúc B](TARGET_ARCHITECTURE.md) · [Phép kiểm](VERIFICATION_PLAN.md)
 
-**Đã thực hiện đến B5c.** Dừng trước B6. Không tự tái tạo registry, không sinh art, không xóa hoặc đưa gói local vào Git. Không chạy export trong đợt audit.
+**Chốt Architecture Audit ở mốc dev B5c `1761305` ngày 20/12/2026.** B6 đã rà nguồn. [V7 còn chặn](VERIFICATION_PLAN.md#b6). Khi thay asset, kiểm lại nguồn, trạng thái duyệt, liên kết và bộ lọc theo V7. Trước phát hành, bắt buộc đạt V7 trên cả gói Web và Android. Không tự tái tạo registry, không sinh art, không xóa hoặc đưa gói local vào Git. Không chạy export trong đợt audit.
 
 **Mốc 19/12/2026** · B1 thử 40101. B2 chuyển 11 loại còn lại cùng thuyền và animation chung. B3 tách 18 liên kết chân dung. Rà soát B2–B3 đã kiểm trường hợp thiếu chân dung và sửa briefing. B4 tách 13 liên kết còn lại của công trình và chiến thuật. Xem [đối chứng từng lô](VERIFICATION_PLAN.md).
 

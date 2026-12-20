@@ -250,3 +250,43 @@ Sáu cặp chạy đảo thứ tự trên Ryzen 5 6600H và RTX 2050, GL Compati
 Vòng đầu có 8 → 10 khung vượt ngân sách 60 FPS. Hai vòng sau đều có 0/2.160 khung vượt. Trung vị nạp tăng 131 ms, các lượt đo hai bản có khoảng dao động chồng lấn. Khung đầu vẫn chậm. Chưa đủ bằng chứng kết luận tăng tốc hoặc bảo đảm 60 FPS. Giữ khoảng chờ 350 ms sau phép đo ở cả hai bản vì hiện tượng nhạc chưa giải phóng khi thoát nhanh từng gặp ở B5a. Chưa xử lý vòng đời phát âm hay nghe trên thiết bị thật.
 
 Nguồn văn bản chạy game theo cách tính B5b tăng từ 1.001.022 lên 1.001.480 byte. Không xuất gói theo G2, chưa có dung lượng bản xuất hoặc phép đo Web/Android. Dừng trước B6.
+
+<a id="b6"></a>
+## B6 · Đối chiếu nguồn trước phát hành · 20/12/2026
+
+**V7 chưa đạt.** Đã kiểm nguồn và cấu hình tại `1761305`. Giữ chặn Web và Android. Chưa có bộ thay thế được duyệt đầy đủ. Không có bản xuất tại hai đường dẫn cấu hình, không chạy export và chưa thử gói trên thiết bị. P6-T2 và DEC-034 còn mở.
+
+### Từ bảng trình diễn tới tệp con
+
+Tại mốc vào, local và GitHub khớp, cây làm việc sạch. So SHA-256 của 1.003 tệp đầu vào với B5c, gồm 573 tệp asset và metadata. Godot 4.7.2 import bản sao đầy đủ với thư mục lưu riêng. `AssetIpAuditor.audit_project(false)` đạt với 581 lượt đường dẫn. `audit_project(true)` chặn 159 lượt placeholder và cả hai preset thiếu `assets_placeholder/*`. Đây là kết quả mong đợi của [bài kiểm dev](../../../tests/test_release_export.gd).
+
+`--suite=release_export,tran_campaign` đạt 19/19 trong 5 suite. Chạy `--assets` trên workspace sau khi cập nhật sổ, đủ 120/120 trong 27 suite, tên và kết quả từng ca khớp B5c. Không lỗi hoặc cảnh báo trong hai lượt. Nạp 443/443 tệp thuộc danh sách B5c. Bảy cặp hash trạng thái và địa hình, 7 save G0 và 7 save mới khớp trước và sau. Mã chạy game, bộ kiểm, asset, metadata và hai preset giữ nguyên.
+
+| Cấu hình | Lượt ghi đường dẫn placeholder | Đích trực tiếp riêng | Kể cả tài nguyên con |
+|---|---:|---:|---:|
+| [Hồ sơ quân](../../../game/visuals/units/unit_visuals.tres) | 38 | 21 | 41 |
+| [Chân dung](../../../game/visuals/portraits.tres) | 7 | 6 | 6 |
+| [Biểu tượng công trình và thẻ](../../../game/visuals/content_icons.tres) | 11 | 9 | 11 |
+| [Bản đồ](../../../game/battle/map/map_visuals.tres) | 82 | 52 | 54 |
+| [Âm thanh](../../../game/audio/audio_cues.tres) | 21 | 18 | 27 |
+| **Gộp và loại đường dẫn trùng giữa các bảng** | **159** | **96** | **119** |
+
+- Đếm riêng liên kết mềm theo văn bản và phụ thuộc do [ResourceLoader.get_dependencies](https://docs.godotengine.org/en/stable/classes/class_resourceloader.html#class-resourceloader-method-get-dependencies) trả về. Duyệt 629 tài nguyên nguồn, gồm cả bản đồ nhị phân `data/maps/vietnam_master_map.res`. Kiểm 532 liên kết, 35 liên kết có UID khớp đường dẫn và 368 UID riêng biệt. Đối chiếu thêm `project.godot`, bus mặc định, hai cây asset và các tệp kiểm thử, công cụ. Từ registry luật có 80 nút, 0 placeholder.
+- [UiIcons](../../../ui/common/ui_icons.gd) ghép tên lúc chạy. Nạp đủ 37 khóa và kiểm cả 37 vùng cắt nằm trong atlas 384 × 448. Sửa số 36 và 384 × 384 cũ trong sổ. Đối chiếu 190 tài nguyên trong `assets_clean/` với [ASSETS.md](../../../ASSETS.md), gồm 108 đường dẫn ghi đầy đủ, 42 tệp style, 37 icon và 3 tên rút gọn. Ghi sổ chưa xác nhận quyền phát hành.
+
+### Phạm vi bộ lọc
+
+Đối chiếu hai [preset](../../../export_presets.cfg) theo [tùy chọn tài nguyên của Godot](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html). Cả hai dùng `all_resources`, không có include bổ sung. Áp mẫu loại trừ trên tập nguồn đo được còn 592/629 tài nguyên ở mỗi nền tảng. Đây là dự báo theo đường dẫn. Chưa đo danh sách tệp thực trong bản xuất, các bản chuyển định dạng hoặc tải động ngoài các trường hợp đã nêu.
+
+| Nhóm cần chặn | Tài nguyên chưa bị bộ lọc loại ở mỗi preset | Bằng chứng |
+|---|---:|---|
+| `assets_placeholder/gc_rome/` | 191 | 119 tìm đến từ bảng dev, 72 ngoài chuỗi đó gồm 55 `.tres`, 15 WebP và 2 WAV. Không tính thêm 62 tệp `.import`. |
+| `assets_clean/hexcrown/` | 56 | Tài nguyên kế thừa tạm theo mục 2.1 của sổ. 111 tệp nếu kể cả metadata. |
+| `assets_clean/units/spearman_demo/` | 5 | Bộ thử nghiệm lính giáo. |
+| `assets_clean/gpt_bach_dang/processed/` | 1 | SHA-256 của nguồn và ảnh đã xử lý khớp [manifest](../../../assets_clean/gpt_bach_dang/manifests/dv_mong_dong.toml). Trạng thái `preview_pending_visual_approval`, điểm neo ước lượng. Bộ lọc chỉ loại ảnh nguồn trong `source_ai/`. |
+
+Thử trừ trên danh sách nguồn, giữ nguyên hai preset. Chỉ loại 119 tài nguyên đã lần được thì còn 134 tài nguyên tạm hoặc thử nghiệm đã biết. Loại toàn bộ thư mục placeholder vẫn còn 62 ở `assets_clean/`. Không tự gán `approved` theo tên thư mục, hash hoặc vì không tìm thấy liên kết. `Assets/` có `.gdignore` và được loại trong cả hai preset. Tập đầu vào không có `.bin` hoặc `.xml`.
+
+### Điều kiện kiểm lại
+
+Giữ mốc dev B5c. Sau khi có tài nguyên thay thế đã duyệt, kiểm từng khóa và phụ thuộc, giữ nguyên kiểm tra gói lỗi, rà cả tệp ngoài chuỗi tham chiếu và bộ lọc hai nền tảng. Chỉ khi đủ điều kiện và được phép build mới đối chiếu danh mục thật trong từng gói, xác nhận không có nguồn thô, legacy, bản thử hay tệp chưa duyệt, rồi thử vào trận, lưu và nạp lại trên thiết bị. Nếu sai, giữ chặn và quay lại cấu hình dev đã kiểm.

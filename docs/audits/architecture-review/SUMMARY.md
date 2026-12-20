@@ -1,6 +1,8 @@
 # Đại Việt Chiến Kỳ · Báo cáo kiến trúc và chuyển đổi tài nguyên
 
-**Đã kiểm chứng B5c ngày 19/12/2026.** Bản đủ đạt 120/120. Trạng thái, địa hình và save của 7 màn khớp G0. Đối chiếu 27 tài nguyên âm thanh khớp B5b. Dừng trước B6. [Biên bản](VERIFICATION_PLAN.md#b5c--âm-theo-sự-kiện--19122026).
+**Đã chốt Architecture Audit ở mốc dev B5c `1761305` ngày 20/12/2026.** Bộ kiểm dev đạt 120/120. [V7 vẫn chặn phát hành](VERIFICATION_PLAN.md#b6) và phải kiểm lại khi thay asset và trước khi phát hành.
+
+Năm bảng trình diễn còn dùng 119 tài nguyên placeholder tính cả phụ thuộc. Hai preset chưa loại 72 tài nguyên placeholder khác và 62 tài nguyên kế thừa hoặc thử nghiệm ở `assets_clean/`. Chưa có bộ thay thế được duyệt đầy đủ. Chưa xuất hoặc nghiệm thu gói Web và Android.
 
 ## Bằng chứng ban đầu ở G0
 

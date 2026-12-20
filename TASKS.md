@@ -137,10 +137,10 @@
   - `Test:` `--suite=tran_campaign,economy,scenario` $\to$ fast suite *(sau merge: `92/92 passed, 19 suites`)*
 
 - [ ] **P6-T2 (`feature/p6-ip-audit-export`):** Xóa bỏ hoàn toàn `res://assets_placeholder/gc_rome/`, chạy `AssetIpAuditor --strict-release` (`0%` placeholder/asset thương mại), tối ưu `export_presets.cfg` cho Web (HTML5/Wasm) & Android **60 FPS**.
-  - `Nợ tiền đề (DEC-034, mở):` `assets_placeholder/` đang local-only (gitignore/untrack) nhưng vẫn được `data/` + `game/` tham chiếu cứng → clone sạch/CI thiếu tài nguyên; `export_presets.cfg` hiện chưa loại trừ thư mục này. Phải chốt phương án xử lý trước khi chia sẻ repo, chạy CI hoặc export.
+  - **[B6 đang chặn](docs/audits/architecture-review/VERIFICATION_PLAN.md#b6) · DEC-034 còn mở.** Registry luật đã tách khỏi gói local. Cần đủ tài nguyên thay thế được duyệt, kiểm lại 5 bảng dev và mọi phụ thuộc, loại cả tài nguyên thử nghiệm ngoài `assets_placeholder/` rồi xác minh trên gói Web và Android khi được phép build. Giữ nguyên gói dev trong đợt audit.
   - `Nhánh:` `feature/p6-ip-audit-export`
   - `Đọc:` `docs/gdd/13_asset_pipeline_ip.md`, `export_presets.cfg`, `ASSETS.md`
-  - `Sửa:` xóa `assets_placeholder/gc_rome/`, `sim/rules/asset_ip_auditor.gd`, `export_presets.cfg`, `tests/test_release_export_and_perf.gd`
+  - `Sửa khi mở P6-T2:` xử lý `assets_placeholder/gc_rome/` sau khi có bộ thay thế, `tools/asset_ip_auditor.gd`, `export_presets.cfg`, `tests/test_release_export.gd`
   - `Test:` `--suite=release_export,tran_campaign` $\to$ fast suite
 
 - [ ] **P6-REL (`release/v1.0.0-mvp`):** Release QA toàn bộ Chiến dịch Thời Trần 3 Chương (`tran_1258`, `tran_1285`, `tran_1288`), `.\godot.cmd --headless --script res://tests/run_tests.gd -- --stress`, kiểm tra `F5` từ `main_menu.tscn`, merge vào `main` + `develop`, gắn tag **`v1.0.0-mvp`**.

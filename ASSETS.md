@@ -2,7 +2,9 @@
 
 Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự án **bắt buộc** phải ghi nhận tại đây trước khi nạp vào mã nguồn. Tuyệt đối không nạp bất kỳ tệp nào trong thư mục `Assets/` cũ (đã chặn bằng `.gitignore` và `Assets/.gdignore`).
 
-> **⚠️ Rà soát 2026-12-10 (`DEC-034`, OPEN):** (1) `res://assets_placeholder/gc_rome/` hiện **local-only** (gitignore/untrack, 253 file trên máy dev) nhưng vẫn được `data/` + `game/` tham chiếu → clone sạch/CI sẽ thiếu tài nguyên; cổng phát hành `AssetIpAuditor --strict-release` phải fail cho tới khi thay sạch ở `P5-T1`/`P6-T2`. (2) Shader `faction_tint.gdshader` dùng thật nằm ở `res://assets_clean/shaders/faction_tint.gdshader`; bản sao trong `res://assets_clean/hexcrown/shaders/` (kế thừa HexCrown, ghi GPLv3 ở mục 2) hiện không được scene nào tham chiếu — cần xoá/thay trước release. Do đó `assets_clean/hexcrown/` (111 file tracked) **không** mặc nhiên là "sạch" về IP dù nằm dưới thư mục `assets_clean/`.
+> **B6 · 20/12/2026 · Chặn phát hành (`DEC-034`).** Gói `res://assets_placeholder/gc_rome/` chỉ có trên máy dev, gồm 191 tài nguyên và 62 tệp import. Registry luật không còn phụ thuộc gói này. Năm bảng trình diễn vẫn dùng 96 tài nguyên trực tiếp và 23 tài nguyên con. Hai preset chưa loại cả 191 tài nguyên. Giữ nguyên tệp và trạng thái `DEV_PLACEHOLDER`.
+>
+> Cả Web và Android còn để lọt qua bộ lọc nguồn 56 tài nguyên HexCrown dùng tạm, 5 ảnh thử nghiệm lính giáo và ảnh Mông Đồng đã xử lý nhưng chưa duyệt. Shader đang dùng là `res://assets_clean/shaders/faction_tint.gdshader`. Bản cùng tên trong `assets_clean/hexcrown/` thuộc nhóm kế thừa ở mục 2.1. Chưa xuất hay kiểm nội dung gói. Xem [đối chứng B6](docs/audits/architecture-review/VERIFICATION_PLAN.md#b6).
 
 ---
 
@@ -186,7 +188,7 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 | `res://assets_clean/daiviet/ui/dv_court_panorama.jpg` | Raster JPG `1024×576` | Toàn cảnh Hoàng thành Triều Đình Đại Việt (16:9) do người dùng cung cấp | Người dùng cung cấp / Độc quyền dự án (100% sạch) | Ảnh nền toàn cảnh (`CitadelPanorama`) cho màn hình Triều Đình (`ui/court/court_screen.tscn`). |
 | `res://assets_clean/daiviet/ui/dv_main_menu_bg.png` | Raster PNG `16:9` | Sinh mới bằng AI (`image-generator`, Mẫu B) — thành cổ & chiến thuyền Đại Việt bên cửa sông hoàng hôn | Độc quyền dự án (100% sạch) | Ảnh nền chính cho `scenes/main_menu.tscn`. |
 | `res://assets_clean/daiviet/ui/styles/` (`btn_*_{normal,hover,pressed}.png`, `btn_disabled.png`, `panel_*.png`, `header_ribbon.png` + `.tres` tương ứng) | 21 Texture 9-slice + `StyleBoxTexture` | Sinh offline bằng `tools/build_daiviet_ui_assets.py` (Python/PIL) | Độc quyền dự án (100% sạch) | Bộ khung HUD, Modal, Giấy dó, Ribbon, Nút bấm Sơn son – Thếp vàng – Gỗ lim chuẩn Mẫu B. |
-| `res://assets_clean/daiviet/ui/ui_icons_atlas.png` + `icons/ic_*.tres` | Atlas PNG `384×384` + 36 `AtlasTexture` | Sinh offline bằng `tools/build_daiviet_ui_assets.py` (4x supersampling) | Độc quyền dự án (100% sạch) | 36 biểu tượng UI thống nhất thay thế hoàn toàn Unicode emoji. |
+| `res://assets_clean/daiviet/ui/ui_icons_atlas.png` + `icons/ic_*.tres` | Atlas PNG `384×448` + 37 `AtlasTexture` | Sinh offline bằng `tools/build_daiviet_ui_assets.py` (4x supersampling) | Độc quyền dự án (100% sạch) | 37 biểu tượng UI, gồm `ic_general` ở đầu hàng thứ bảy. |
 | `res://assets_clean/fonts/BeVietnamPro-Medium.ttf`, `BeVietnamPro-Bold.ttf` | Font TTF | Google Fonts (`bevietnampro`) | `OFL-1.1` (Open Font License) | Font giao diện tiếng Việt chính cho toàn bộ nút, chỉ số và mô tả. |
 | `res://assets_clean/fonts/EBGaramond-Variable.ttf`, `EBGaramond-Bold.tres` | Font TTF / `FontVariation` | Google Fonts (`ebgaramond`) | `OFL-1.1` (Open Font License) | Font tiêu đề lịch sử có chân (Display Serif) cho logo và banner màn hình. |
 
