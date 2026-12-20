@@ -10,6 +10,7 @@ signal dialogue_triggered(speaker_name: String, text: String, speaker_general_id
 @export var camera: BattleCameraController = null
 @export var juice: CombatJuiceHelper = null
 @export var audio_mgr: BattleAudioManager = null
+var _visuals: UnitVisuals
 
 
 func bind_all(
@@ -23,6 +24,7 @@ func bind_all(
 	session = p_session
 	map_view = p_map_view
 	unit_layer = p_unit_layer
+	_visuals = unit_layer.visuals if unit_layer != null else UnitVisuals.defaults()
 	camera = p_camera
 	juice = p_juice
 	audio_mgr = p_audio
@@ -95,10 +97,12 @@ func _on_command_executed(cmd_type: StringName, res: Dictionary) -> void:
 			var move_u: BattleUnit = ctx.get_unit(uid)
 			if bool(res.get("captured_facility", false)):
 				audio_mgr.play_battle_sfx(&"capture", pos)
-			elif move_u != null and move_u.troop_def != null and move_u.troop_def.move_sound != null:
-				audio_mgr.play_stream_at(move_u.troop_def.move_sound, pos)
 			else:
-				audio_mgr.play_battle_sfx(_move_sfx_key(move_u), pos)
+				var movement := _visuals.move_for(move_u.troop_def) if move_u != null and move_u.troop_def != null else null
+				if movement != null:
+					audio_mgr.play_stream_at(movement, pos)
+				else:
+					audio_mgr.play_battle_sfx(_move_sfx_key(move_u), pos)
 		if bool(res.get("captured_facility", false)):
 			map_view.refresh_facilities(ctx.map_state)
 
@@ -204,12 +208,7 @@ func _handle_attack_fx(res: Dictionary, dying_atk_uv: UnitView = null, dying_def
 			if audio_mgr != null:
 				audio_mgr.play_battle_sfx(&"level_up", atk_uv.position)
 
-	if audio_mgr != null:
-		var atk_u_sfx: BattleUnit = session.get_context().get_unit(atk_id) if (session != null and session.get_context() != null) else null
-		if atk_u_sfx != null and atk_u_sfx.troop_def != null and atk_u_sfx.troop_def.attack_sound != null:
-			audio_mgr.play_stream_at(atk_u_sfx.troop_def.attack_sound, target_pos)
-		else:
-			audio_mgr.play_battle_sfx(_attack_sfx_key(atk_u_sfx), target_pos)
+	_play_attack_sound(atk_id, target_pos)
 
 	if dying_def_uv != null:
 		dying_def_uv.play_death_and_free()
@@ -240,14 +239,21 @@ func _play_retaliation_fx(atk_id: int, def_id: int, counter_dmg: int, fallback_p
 			juice.trigger_hit_flash(atk_uv, 0.05)
 			juice.emit_particles(&"metal_sparks", atk_uv.position)
 			juice.spawn_floating_text(atk_uv.position + Vector2(0.0, -14.0), "-%d Phản" % counter_dmg, Color(1.0, 0.48, 0.24, 1.0))
-	if audio_mgr != null:
-		var def_u_sfx: BattleUnit = session.get_context().get_unit(def_id) if (session != null and session.get_context() != null) else null
-		if def_u_sfx != null and def_u_sfx.troop_def != null and def_u_sfx.troop_def.attack_sound != null:
-			audio_mgr.play_stream_at(def_u_sfx.troop_def.attack_sound, atk_pos)
-		else:
-			audio_mgr.play_battle_sfx(_attack_sfx_key(def_u_sfx), atk_pos)
+	_play_attack_sound(def_id, atk_pos)
 	if dying_atk_uv != null and is_instance_valid(dying_atk_uv):
 		dying_atk_uv.play_death_and_free()
+
+
+func _play_attack_sound(unit_id: int, pos: Vector2) -> void:
+	if audio_mgr == null:
+		return
+	var ctx := session.get_context() if session != null else null
+	var unit := ctx.get_unit(unit_id) if ctx != null else null
+	var stream := _visuals.attack_for(unit.troop_def) if unit != null and unit.troop_def != null else null
+	if stream != null:
+		audio_mgr.play_stream_at(stream, pos)
+	else:
+		audio_mgr.play_battle_sfx(_attack_sfx_key(unit), pos)
 
 
 func _attack_sfx_key(u: BattleUnit) -> StringName:

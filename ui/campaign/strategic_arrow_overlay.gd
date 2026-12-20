@@ -253,9 +253,10 @@ func _add_commander_pin(world_pos: Vector2, gen: GeneralDef, is_player: bool) ->
 	clip_panel.add_theme_stylebox_override("panel", fill_sb)
 	pin.add_child(clip_panel)
 
-	if gen.portrait != null:
+	var portrait := Portraits.defaults().general(gen.general_id)
+	if portrait != null:
 		var pic := TextureRect.new()
-		pic.texture = gen.portrait
+		pic.texture = portrait
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		pic.size = Vector2(48.0, 48.0)

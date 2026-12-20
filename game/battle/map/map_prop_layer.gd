@@ -1,36 +1,20 @@
 class_name MapPropLayer
 extends Node2D
-## EasyTech-style 2.5D terrain props using only clean Biome 1 & 2 olive/moss assets.
-## Packs all sprites into a single 4px-padded Texture Atlas (with bottom alpha feathering)
-## and renders large maps as Y-sorted chunked ArrayMesh MeshInstance2D batches (gl_compatibility safe).
+## Y-sorted terrain props. Large maps share the same packed texture across mesh chunks.
 
-const PH := "res://assets_placeholder/gc_rome/terrain/"
 const SPRITE_LIMIT: int = 600
 const CHUNK_SIZE: float = 3000.0
 const ATLAS_W: int = 1024
 const ATLAS_PAD: int = 4
 
-const PROP_KINDS: Dictionary = {
-	&"high_mountain": {"files": ["mountain_range_1.tres", "mountain_range_2.tres", "hill_high_1.tres", "mountain_peak_2.tres"], "scale": 1.00},
-	&"mountain_range": {"files": ["mountain_range_1.tres", "mountain_range_2.tres", "hill_high_1.tres", "mountain_peak_2.tres"], "scale": 0.94},
-	&"mountain": {"files": ["hill_high_2.tres", "mountain_cluster_2.tres", "hill_high_1.tres", "mountain_peak_2.tres"], "scale": 0.88},
-	&"karst_range": {"files": ["mountain_range_2.tres", "mountain_cluster_2.tres", "hill_high_2.tres"], "scale": 0.96},
-	&"karst_peak": {"files": ["mountain_cluster_2.tres", "hill_high_2.tres", "hill_bowl_green_1.tres", "hill_bowl_1.tres"], "scale": 0.90},
-	&"escarpment": {"files": ["escarpment_1.tres", "hill_bowl_2.tres", "hill_bowl_green_1.tres"], "scale": 0.96},
-	&"hill_bowl": {"files": ["hill_med_1.tres", "hill_med_2.tres", "hill_med_green_1.tres", "hill_med_green_2.tres", "hill_bowl_1.tres", "hill_bowl_green_1.tres"], "scale": 0.94},
-	&"hill": {"files": ["hill_med_1.tres", "hill_med_2.tres", "hill_med_green_1.tres", "hill_med_green_2.tres"], "scale": 0.92},
-	&"foothill": {"files": ["foothill_1.tres", "foothill_2.tres", "foothill_3.tres", "foothill_green_1.tres", "foothill_green_2.tres"], "scale": 0.90},
-	&"forest_core": {"files": ["forest_1.tres", "forest_2.tres", "forest_canopy_1.tres", "forest_canopy_2.tres", "forest_tall_1.tres", "forest_tall_2.tres", "forest_belt_1.tres", "forest_belt_2.tres"], "scale": 1.00},
-	&"forest_belt": {"files": ["forest_belt_1.tres", "forest_belt_2.tres", "forest_canopy_1.tres", "forest_canopy_2.tres"], "scale": 0.98},
-	&"forest": {"files": ["forest_1.tres", "forest_2.tres", "forest_canopy_1.tres", "forest_canopy_2.tres", "forest_tall_1.tres", "forest_tall_2.tres", "grove_1.tres", "grove_green_1.tres"], "scale": 0.96},
-	&"grove": {"files": ["grove_1.tres", "grove_green_1.tres", "grove_3.tres", "grove_4.tres", "grove_5.tres", "grove_6.tres"], "scale": 0.92},
-	&"tuft": {"files": ["tuft_1.tres", "tuft_2.tres", "tuft_3.tres", "tuft_4.tres", "tree_single_1.tres", "tree_single_2.tres", "tree_single_3.tres"], "scale": 0.88},
-	&"swamp": {"files": ["swamp_1.tres", "swamp_2.tres", "swamp_3.tres"], "scale": 0.94},
-	&"reef": {"files": ["reef_1.tres", "reef_2.tres", "reef_3.tres", "reef_4.tres"], "scale": 0.92},
-}
-
-## Distance (px) below the hex centre where a prop's base line sits (128x148 hex).
-@export var base_offset_y: float = 30.0
+var visuals: MapVisuals = MapVisuals.defaults():
+	set(value):
+		if visuals == value:
+			return
+		visuals = value
+		_packed_atlas_tex = null
+		_packed_entries.clear()
+		_sprite_tex_cache.clear()
 
 var _packed_atlas_tex: ImageTexture = null
 var _packed_entries: Dictionary = {}   # path -> {pixel_rect: Rect2, uv_rect: Rect2, size: Vector2}
@@ -59,8 +43,8 @@ func clear_props() -> void:
 		ch.queue_free()
 
 
-static func _prepare_clean_sprite_image(src_atlas: AtlasTexture) -> Image:
-	var img: Image = src_atlas.get_image()
+static func _prepare_clean_sprite_image(source: Texture2D) -> Image:
+	var img: Image = source.get_image()
 	if img == null or img.is_empty():
 		return null
 	if img.is_compressed():
@@ -95,10 +79,9 @@ func _ensure_packed_atlas() -> void:
 		return
 	var unique_paths: Array[String] = []
 	var seen: Dictionary = {}
-	for kind_var: Variant in PROP_KINDS.keys():
-		var info: Dictionary = PROP_KINDS[kind_var] as Dictionary
-		for f_var: Variant in (info["files"] as Array):
-			var p: String = PH + str(f_var)
+	for kind: StringName in visuals.props:
+		var files: Array = visuals.props[kind].get("files", [])
+		for p: String in files:
 			if not seen.has(p):
 				seen[p] = true
 				unique_paths.append(p)
@@ -109,14 +92,15 @@ func _ensure_packed_atlas() -> void:
 	var cursor_y: int = 0
 	var row_h: int = 0
 
+	var missing: Array[String] = []
 	for p: String in unique_paths:
-		if not ResourceLoader.exists(p):
+		var texture := MapVisuals.texture(p)
+		if texture == null:
+			missing.append(p)
 			continue
-		var at: AtlasTexture = ResourceLoader.load(p) as AtlasTexture
-		if at == null:
-			continue
-		var img: Image = _prepare_clean_sprite_image(at)
+		var img: Image = _prepare_clean_sprite_image(texture)
 		if img == null:
+			missing.append(p)
 			continue
 		var w: int = img.get_width()
 		var h: int = img.get_height()
@@ -131,6 +115,8 @@ func _ensure_packed_atlas() -> void:
 		cursor_x += slot_w
 		row_h = maxi(row_h, slot_h)
 
+	if not missing.is_empty():
+		push_warning("Missing %d map prop textures, first: %s" % [missing.size(), missing[0]])
 	var atlas_h: int = maxi(16, cursor_y + row_h)
 	var atlas_img := Image.create(ATLAS_W, atlas_h, false, Image.FORMAT_RGBA8)
 	for pl: Dictionary in placements:
@@ -146,14 +132,6 @@ func _ensure_packed_atlas() -> void:
 			"size": Vector2(w, h),
 		}
 	_packed_atlas_tex = ImageTexture.create_from_image(atlas_img)
-
-
-func _resolve_path(kind: StringName, variant: int) -> String:
-	var info: Dictionary = PROP_KINDS.get(kind, {}) as Dictionary
-	if info.is_empty():
-		return ""
-	var files: Array = info["files"] as Array
-	return PH + str(files[posmod(variant, files.size())])
 
 
 func _get_sprite_sub_tex(path: String) -> AtlasTexture:
@@ -193,11 +171,11 @@ func rebuild(entries: Array[Dictionary]) -> void:
 func _build_sprites(entries: Array[Dictionary]) -> void:
 	for e: Dictionary in entries:
 		var kind: StringName = e["kind"] as StringName
-		var path: String = _resolve_path(kind, int(e.get("variant", 0)))
+		var path: String = visuals.prop_path(kind, int(e.get("variant", 0)))
 		var sub: AtlasTexture = _get_sprite_sub_tex(path)
 		if sub == null:
 			continue
-		var base_sc: float = float((PROP_KINDS[kind] as Dictionary)["scale"])
+		var base_sc: float = float(visuals.props[kind].get("scale", 1.0))
 		var sc: float = base_sc * float(e.get("scale", 1.0))
 		var base_pos: Vector2 = e["pos"] as Vector2
 		var sp := Sprite2D.new()
@@ -210,7 +188,7 @@ func _build_sprites(entries: Array[Dictionary]) -> void:
 		sp.z_index = int(e.get("layer", 1))
 		sp.modulate = e.get("tint", Color.WHITE) as Color
 		sp.offset = Vector2(0.0, -sub.region.size.y * 0.5)
-		sp.position = base_pos + Vector2(0.0, base_offset_y)
+		sp.position = base_pos + Vector2(0.0, visuals.prop_base_offset_y)
 		add_child(sp)
 		_prop_count += 1
 
@@ -220,7 +198,7 @@ func _build_chunked_meshes(entries: Array[Dictionary]) -> void:
 	var chunk_order: Array[String] = []
 	for e: Dictionary in entries:
 		var kind: StringName = e["kind"] as StringName
-		var path: String = _resolve_path(kind, int(e.get("variant", 0)))
+		var path: String = visuals.prop_path(kind, int(e.get("variant", 0)))
 		if not _packed_entries.has(path):
 			continue
 		var pos: Vector2 = e["pos"] as Vector2
@@ -248,11 +226,11 @@ func _build_chunked_meshes(entries: Array[Dictionary]) -> void:
 			var e: Dictionary = item["entry"] as Dictionary
 			var info: Dictionary = _packed_entries[str(item["path"])] as Dictionary
 			var kind: StringName = e["kind"] as StringName
-			var base_sc: float = float((PROP_KINDS[kind] as Dictionary)["scale"])
+			var base_sc: float = float(visuals.props[kind].get("scale", 1.0))
 			var sc: float = base_sc * float(e.get("scale", 1.0))
 			var sz: Vector2 = (info["size"] as Vector2) * sc
 			var p: Vector2 = e["pos"] as Vector2
-			var bottom_y: float = p.y + base_offset_y
+			var bottom_y: float = p.y + visuals.prop_base_offset_y
 			var top_y: float = bottom_y - sz.y
 			var hw: float = sz.x * 0.5
 			var uv_r: Rect2 = info["uv_rect"] as Rect2

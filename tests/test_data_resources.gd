@@ -40,18 +40,22 @@ func test_troop_and_general_v4_schema_and_assets() -> void:
 		assert_true(tr.min_attack <= tr.max_attack, "min_attack <= max_attack for %d" % tr.troop_id)
 		assert_eq(tr.counter_percent, 75, "default counter_percent for %d" % tr.troop_id)
 		assert_ge(float(tr.vision_range), 2.0, "vision_range >= 2 for %d" % tr.troop_id)
-		assert_not_null(tr.sprite_frames, "sprite_frames bound for %d" % tr.troop_id)
-		assert_not_null(tr.attack_sound, "attack_sound bound for %d" % tr.troop_id)
+		# The full pack test checks the exact three resources on UnitVisuals.
+		assert_null(tr.sprite_frames, "%d frames belong to UnitVisuals" % tr.troop_id)
+		assert_null(tr.attack_sound, "%d attack belongs to UnitVisuals" % tr.troop_id)
+		assert_null(tr.move_sound, "%d move belongs to UnitVisuals" % tr.troop_id)
 
 	for gen: GeneralDef in reg.generals:
 		assert_gt(gen.get_branch_mult(TroopDef.CommandBranch.SIEGE), 0.0, "siege_mult > 0 for %d" % gen.general_id)
-		assert_not_null(gen.portrait, "portrait bound for %d" % gen.general_id)
+		assert_null(gen.portrait, "General %d must load without a portrait" % gen.general_id)
+
+	for entry: CodexEntryDef in reg.codex_entries:
+		assert_null(entry.portrait, "Codex %s must load without a portrait" % entry.entry_id)
 
 	var tqk: GeneralDef = reg.get_general(1002)
 	assert_not_null(tqk, "General 1002 Tran Quang Khai must exist in registry")
 	if tqk != null:
 		assert_eq(tqk.code, &"tran_quang_khai", "1002 code")
-		assert_not_null(tqk.portrait, "1002 portrait bound")
 
 
 func test_unified_facilities_military_and_civilian() -> void:
@@ -80,7 +84,7 @@ func test_unified_facilities_military_and_civilian() -> void:
 			assert_eq(f.city_recovery, int(vals[4]), "%s city_recovery" % str(ftype))
 			assert_eq(f.vision_range, int(vals[5]), "%s vision_range" % str(ftype))
 			assert_eq(f.hex_footprint_radius, 1 if ftype == &"Capital" else 0, "%s footprint radius" % str(ftype))
-			assert_not_null(f.icon_texture, "%s icon_texture" % str(ftype))
+			assert_null(f.icon_texture, "%s must load independently of its icon" % ftype)
 
 	for civ_type: StringName in [&"Farm", &"Market", &"Mine", &"Temple", &"Granary", &"Academy"]:
 		var civ: FacilityDef = reg.get_facility(civ_type)
@@ -88,7 +92,13 @@ func test_unified_facilities_military_and_civilian() -> void:
 		if civ != null:
 			assert_false(civ.is_military)
 			assert_eq(civ.max_hp, 0, "%s civilian max_hp must be 0" % str(civ_type))
-			assert_not_null(civ.icon_texture, "%s icon_texture" % str(civ_type))
+			assert_null(civ.icon_texture, "%s must load independently of its icon" % civ_type)
+
+	var tactic := reg.get_tactic(10001)
+	assert_not_null(tactic, "Missing tactic 10001")
+	if tactic != null:
+		assert_null(tactic.icon_texture)
+		assert_null(tactic.cast_sound)
 
 
 func test_balance_tables_cover_full_domains() -> void:

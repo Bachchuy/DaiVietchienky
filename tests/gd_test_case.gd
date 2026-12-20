@@ -32,6 +32,11 @@ func has_failures() -> bool:
 	return not _failures.is_empty()
 
 
+func expects_dev_pack() -> bool:
+	# Only a checkout without the entire pack may exercise the no-media path.
+	return "--assets" in OS.get_cmdline_user_args() or DirAccess.dir_exists_absolute("res://assets_placeholder/gc_rome")
+
+
 func track_node(node: Node, attach_to_root: bool = true) -> Node:
 	if node == null:
 		return null

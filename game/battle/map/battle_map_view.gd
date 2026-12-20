@@ -2,22 +2,9 @@ class_name BattleMapView
 extends Node2D
 ## Godot-native layered hex map view supporting both Master Vietnam WorldMapDef and cropped Stage tactical maps.
 
-const PROP_DV := "res://assets_clean/daiviet/props/"
-const FAC_PH := "res://assets_placeholder/gc_rome/facilities/"
 const WORLD_HEX7_LANDMARKS: Array[StringName] = [&"thang_long", &"phu_xuan", &"gia_dinh"]
-const FACILITY_SPRITE_SPECS: Dictionary = {
-	&"City": {"path": FAC_PH + "city_tier_3.tres", "scale": 0.96, "offset": Vector2(0.0, -4.0)},
-	&"Capital": {
-		"path": PROP_DV + "dv_hue_citadel.png",
-		"scale": 0.25,
-		"offset": Vector2.ZERO,
-		"linear_no_repeat": true,
-	},
-	&"Fort": {"path": FAC_PH + "city_tier_2.tres", "scale": 0.92, "offset": Vector2(0.0, -4.0)},
-	&"Camp": {"path": FAC_PH + "camp_east_asian.tres", "scale": 0.96, "offset": Vector2(0.0, -4.0)},
-	&"Camp_hostile": {"path": FAC_PH + "camp_nomad.tres", "scale": 0.96, "offset": Vector2(0.0, -4.0)},
-	&"Dock": {"path": FAC_PH + "dock_ship_1.tres", "scale": 0.92, "offset": Vector2(0.0, -4.0)},
-}
+
+@export var visuals: MapVisuals = MapVisuals.defaults()
 
 @onready var ground_painter: MapGroundPainter = $GroundPainter
 @onready var ground_layer: TileMapLayer = $GroundLayer
@@ -181,6 +168,7 @@ func _rebuild_props(skip_cells: Dictionary, is_tactical_stage: bool) -> void:
 		_landform_grid, _elevation_grid, _region_grid,
 		skip_cells, center_fn, is_tactical_stage
 	)
+	prop_layer.visuals = visuals
 	prop_layer.rebuild(entries)
 
 
@@ -303,11 +291,11 @@ func bind_battle_map(map_state: BattleMapState, stage: StageDef = null, master_m
 
 
 func _spawn_facility_sprite(spec_key: StringName, pos: Vector2, is_broken: bool) -> void:
-	BattleMapFacilityLayer.spawn_facility_sprite(building_layer, FACILITY_SPRITE_SPECS, spec_key, pos, is_broken)
+	BattleMapFacilityLayer.spawn_facility_sprite(building_layer, visuals.facilities, spec_key, pos, is_broken)
 
 
 func refresh_facilities(map_state: BattleMapState) -> void:
-	BattleMapFacilityLayer.refresh_facilities(self, map_state, FACILITY_SPRITE_SPECS, _facility_names)
+	BattleMapFacilityLayer.refresh_facilities(self, map_state, visuals.facilities, _facility_names)
 
 
 func refresh_fog(map_state: BattleMapState, viewer_faction_id: int) -> void:

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ContentIcons" format=3]
+
+[ext_resource type="Script" path="res://game/visuals/content_icons.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+facilities = {
+	&"Academy": "res://assets_placeholder/gc_rome/facilities/facility_academy.tres",
+	&"Camp": "res://assets_placeholder/gc_rome/facilities/camp_east_asian.tres",
+	&"Capital": "res://assets_clean/daiviet/props/dv_hue_citadel.png",
+	&"City": "res://assets_placeholder/gc_rome/facilities/city_tier_1.tres",
+	&"Dock": "res://assets_placeholder/gc_rome/facilities/dock_ship_1.tres",
+	&"Farm": "res://assets_placeholder/gc_rome/facilities/facility_farm.tres",
+	&"Fort": "res://assets_placeholder/gc_rome/facilities/fort_tier_1.tres",
+	&"Granary": "res://assets_placeholder/gc_rome/facilities/facility_farm.tres",
+	&"Market": "res://assets_placeholder/gc_rome/facilities/facility_market.tres",
+	&"Mine": "res://assets_placeholder/gc_rome/facilities/facility_mine.tres",
+	&"Temple": "res://assets_placeholder/gc_rome/facilities/facility_academy.tres"
+}
+tactics = {
+	10001: "res://assets_placeholder/gc_rome/ui/tactic_01.tres"
+}

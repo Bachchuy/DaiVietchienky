@@ -192,6 +192,10 @@ func test_generals_screen_slots_detail_and_recruit_persistence() -> void:
 	await pump_frames(1)
 	assert_true(gens.general_info_modal.visible, "Clicking owned general must open GeneralInfoModal")
 	assert_true(gens.general_info_modal.title_label.text.contains("TRẦN THÁI TÔNG"))
+	var king := Portraits.defaults().general(1008)
+	assert_not_null(king)
+	assert_eq(gens.slot_cards[0].portrait_rect.texture, king)
+	assert_eq(gens.general_info_modal.portrait_rect.texture, king)
 	assert_true(gens.general_info_modal.gear_slots_vbox.visible, "Owned general info must display gear slots")
 	assert_false(gens.general_info_modal.recruit_button.visible, "Owned general info must hide Recruit button")
 	assert_eq(gens.general_info_modal.capability_list.get_child_count(), 4)
@@ -349,11 +353,18 @@ func test_captured_enemy_generals_unlock_pricing_and_assign_guard() -> void:
 	track_node(row)
 	await pump_frames(1)
 	row.bind_candidate(g9004, prof)
+	var captured := Portraits.defaults().general(g9004.general_id)
+	if expects_dev_pack():
+		assert_not_null(captured)
+	else:
+		assert_null(captured)
+	assert_eq(row.portrait_rect.texture, captured)
 	assert_true(row.name_label.text.contains("Hàng tướng"), "RecruitGeneralRow must label captured enemy general")
 
 	var modal: GeneralInfoModal = (ResourceLoader.load("res://ui/court/general_info_modal.tscn") as PackedScene).instantiate() as GeneralInfoModal
 	track_node(modal)
 	await pump_frames(1)
 	modal.open_general(g9004, prof, true, {})
+	assert_eq(modal.portrait_rect.texture, captured)
 	assert_true(modal.rarity_label.text.contains("Hàng tướng"), "GeneralInfoModal must show Hang tuong status")
 	assert_true(modal.bio_hint_label.text.contains("Giả định"), "GeneralInfoModal bio hint must note what_if")

@@ -44,3 +44,23 @@ Toàn bộ màn chơi tổ chức trực tiếp trong View 2D của Godot Editor
 * **Hướng nhìn & Tỷ lệ:** Toàn bộ đơn vị thống nhất hướng nhìn ngang chếch (tự động lật ngang `flip_h` theo hướng tiến công giữa các ô Hex).
 * **UI Theme (`res://ui/common/theme.tres`):** Khung bảng nền giấy cổ sáng/nâu gỗ dịu mắt, viền trang trí tối sắc nét, font chữ hỗ trợ đầy đủ dấu tiếng Việt với độ tương phản cao trên cả màn hình điện thoại lẫn trình duyệt Desktop.
 * **Kiểm soát Placeholder (`DEC-030`):** Bộ asset tạm ở `res://assets_placeholder/gc_rome/` (và bất kỳ placeholder nào khác) chỉ tồn tại trong giai đoạn `Pha 0–4`, phải được đánh dấu `DEV_PLACEHOLDER` trong `ASSETS.md` và thay thế sạch 100% bằng bộ Mẫu B Đại Việt (`res://assets_clean/daiviet/`) qua quy trình tại [13_asset_pipeline_ip.md](13_asset_pipeline_ip.md) và [ASSET_CATALOG.md](../assets/ASSET_CATALOG.md) trước khi xuất bản 1.0 (`AssetIpAuditor --strict-release`).
+
+### Liên kết trình diễn B2
+
+Hồ sơ 12 loại quân, thuyền vận chuyển và animation chung được chọn qua [UnitVisuals](../../game/visuals/units/unit_visuals.tres). Lục quân lên thuyền ưu tiên hình vận chuyển, hải quân giữ hình riêng.
+
+### Hình bản đồ từ B5a
+
+`BattleMapView.visuals` nhận [MapVisuals](../../game/battle/map/map_visuals.tres). Chỉnh đường dẫn, tỷ lệ, độ lệch và lọc ảnh theo loại công trình. Trại dùng `Camp` khi phe 1 giữ, `Camp_hostile` cho các phe khác. Giữ ảnh thành lớn cho 7 ô. Bảng thẻ B4 độc lập với hình bản đồ.
+
+Vật thể trang trí dùng loại và số biến thể do `MapTerrainComposer` cung cấp. Thứ tự tệp trong nhóm quyết định ảnh được chọn. Tỷ lệ và độ lệch chân ảnh nằm trong cấu hình. Khi thay cấu hình, lớp vẽ đóng gói lại ảnh. Giữ ngưỡng 600 sprite, từ 601 dùng mesh chia cụm. Trong bản dev, thiếu ảnh thì bỏ vật thể trang trí và dùng dấu `city` sẵn có cho vị trí công trình, giữ tên và cờ. Cần kiểm tra gói đầy đủ trước khi duyệt hình.
+
+### Ảnh địa hình trên HUD từ B5b
+
+Thẻ địa hình và bảng chi tiết dùng chung [TerrainCatalog](../../ui/battle_hud/terrain_catalog.tres). Mỗi khóa `BattleMapState.TerrainType` chọn một `Texture2D`. Dùng `AtlasTexture.region` để chỉnh từng vùng cắt trong Inspector hoặc gắn ảnh riêng. Bộ hiện tại dùng cột đầu, hàng 0–8 và hàng 13 cho `HIGH_MOUNTAIN` (ID 9). Kích thước ảnh xem trước độc lập với kích thước ô logic, phép đổi tọa độ và thứ tự hàng bản đồ.
+
+Ô chưa khám phá luôn ẩn ảnh. Thiếu ảnh, vùng cắt rỗng hoặc vượt biên thì HUD giữ nội dung được phép hiển thị và xóa hình cũ. Việc ẩn ảnh trong HUD không thay thế yêu cầu đủ tệp cho TileSet bản đồ.
+
+### Phối hợp hình và âm từ B5c
+
+Khi thay âm phản hồi, chỉnh [cấu hình âm theo sự kiện](11_audio_vfx.md#âm-theo-sự-kiện-từ-b5c). Giữ thời điểm phát do giao diện và BattleFxBridge quyết định, kể cả khi thay hình của từng loại quân.

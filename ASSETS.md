@@ -2,7 +2,9 @@
 
 Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự án **bắt buộc** phải ghi nhận tại đây trước khi nạp vào mã nguồn. Tuyệt đối không nạp bất kỳ tệp nào trong thư mục `Assets/` cũ (đã chặn bằng `.gitignore` và `Assets/.gdignore`).
 
-> **⚠️ Rà soát 2026-12-10 (`DEC-034`, OPEN):** (1) `res://assets_placeholder/gc_rome/` hiện **local-only** (gitignore/untrack, 253 file trên máy dev) nhưng vẫn được `data/` + `game/` tham chiếu → clone sạch/CI sẽ thiếu tài nguyên; cổng phát hành `AssetIpAuditor --strict-release` phải fail cho tới khi thay sạch ở `P5-T1`/`P6-T2`. (2) Shader `faction_tint.gdshader` dùng thật nằm ở `res://assets_clean/shaders/faction_tint.gdshader`; bản sao trong `res://assets_clean/hexcrown/shaders/` (kế thừa HexCrown, ghi GPLv3 ở mục 2) hiện không được scene nào tham chiếu — cần xoá/thay trước release. Do đó `assets_clean/hexcrown/` (111 file tracked) **không** mặc nhiên là "sạch" về IP dù nằm dưới thư mục `assets_clean/`.
+> **B6 · 20/12/2026 · Chặn phát hành (`DEC-034`).** Gói `res://assets_placeholder/gc_rome/` chỉ có trên máy dev, gồm 191 tài nguyên và 62 tệp import. Registry luật không còn phụ thuộc gói này. Năm bảng trình diễn vẫn dùng 96 tài nguyên trực tiếp và 23 tài nguyên con. Hai preset chưa loại cả 191 tài nguyên. Giữ nguyên tệp và trạng thái `DEV_PLACEHOLDER`.
+>
+> Cả Web và Android còn để lọt qua bộ lọc nguồn 56 tài nguyên HexCrown dùng tạm, 5 ảnh thử nghiệm lính giáo và ảnh Mông Đồng đã xử lý nhưng chưa duyệt. Shader đang dùng là `res://assets_clean/shaders/faction_tint.gdshader`. Bản cùng tên trong `assets_clean/hexcrown/` thuộc nhóm kế thừa ở mục 2.1. Chưa xuất hay kiểm nội dung gói. Xem [đối chứng B6](docs/audits/architecture-review/VERIFICATION_PLAN.md#b6).
 
 ---
 
@@ -186,7 +188,7 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 | `res://assets_clean/daiviet/ui/dv_court_panorama.jpg` | Raster JPG `1024×576` | Toàn cảnh Hoàng thành Triều Đình Đại Việt (16:9) do người dùng cung cấp | Người dùng cung cấp / Độc quyền dự án (100% sạch) | Ảnh nền toàn cảnh (`CitadelPanorama`) cho màn hình Triều Đình (`ui/court/court_screen.tscn`). |
 | `res://assets_clean/daiviet/ui/dv_main_menu_bg.png` | Raster PNG `16:9` | Sinh mới bằng AI (`image-generator`, Mẫu B) — thành cổ & chiến thuyền Đại Việt bên cửa sông hoàng hôn | Độc quyền dự án (100% sạch) | Ảnh nền chính cho `scenes/main_menu.tscn`. |
 | `res://assets_clean/daiviet/ui/styles/` (`btn_*_{normal,hover,pressed}.png`, `btn_disabled.png`, `panel_*.png`, `header_ribbon.png` + `.tres` tương ứng) | 21 Texture 9-slice + `StyleBoxTexture` | Sinh offline bằng `tools/build_daiviet_ui_assets.py` (Python/PIL) | Độc quyền dự án (100% sạch) | Bộ khung HUD, Modal, Giấy dó, Ribbon, Nút bấm Sơn son – Thếp vàng – Gỗ lim chuẩn Mẫu B. |
-| `res://assets_clean/daiviet/ui/ui_icons_atlas.png` + `icons/ic_*.tres` | Atlas PNG `384×384` + 36 `AtlasTexture` | Sinh offline bằng `tools/build_daiviet_ui_assets.py` (4x supersampling) | Độc quyền dự án (100% sạch) | 36 biểu tượng UI thống nhất thay thế hoàn toàn Unicode emoji. |
+| `res://assets_clean/daiviet/ui/ui_icons_atlas.png` + `icons/ic_*.tres` | Atlas PNG `384×448` + 37 `AtlasTexture` | Sinh offline bằng `tools/build_daiviet_ui_assets.py` (4x supersampling) | Độc quyền dự án (100% sạch) | 37 biểu tượng UI, gồm `ic_general` ở đầu hàng thứ bảy. |
 | `res://assets_clean/fonts/BeVietnamPro-Medium.ttf`, `BeVietnamPro-Bold.ttf` | Font TTF | Google Fonts (`bevietnampro`) | `OFL-1.1` (Open Font License) | Font giao diện tiếng Việt chính cho toàn bộ nút, chỉ số và mô tả. |
 | `res://assets_clean/fonts/EBGaramond-Variable.ttf`, `EBGaramond-Bold.tres` | Font TTF / `FontVariation` | Google Fonts (`ebgaramond`) | `OFL-1.1` (Open Font License) | Font tiêu đề lịch sử có chân (Display Serif) cho logo và banner màn hình. |
 
@@ -203,6 +205,18 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 
 ## 3. Tài nguyên Tạm Giai đoạn Dev (`DEV_PLACEHOLDER` — Pha 0–4, Xóa sạch ở Pha 6)
 
+Phép kiểm `--suite=placeholder_assets` đối chiếu 12 loại quân, gồm 40101, với đường dẫn, UID, atlas, clip, âm tấn công và hành quân ở mốc `09e3fc5`. Phép kiểm cũng mở rộng đường dẫn prop, công trình và khóa UiIcons để phát hiện sai hoa thường. Đây là tiêu chí của gói dev hiện tại. Xem [đối chứng và ca thiếu file](docs/audits/architecture-review/VERIFICATION_PLAN.md).
+
+**B1, 18/12/2026** · Lính giáo Đại Việt `40101` dùng [hồ sơ trình diễn](game/visuals/units/unit_visuals.tres). Cả ba liên kết dưới đây vẫn là `legacy` / `DEV_PLACEHOLDER` thuộc `res://assets_placeholder/gc_rome/`. Không đổi nguồn, quyền sử dụng, đường dẫn vật lý hay UID.
+
+| Vai trò | Path tương đối | UID gốc |
+|---|---|---|
+| Hình trong trận và ảnh thu nhỏ | `units/infantry_spearman_frames.tres` | `uid://cppt12ewunx3t` |
+| Tấn công và phản kích | `audio/sfx_melee_spear_rand.tres` | `uid://caghr803slb6u` |
+| Hành quân | `audio/sfx_infantry_move.wav` | `uid://d0mj85s28f8fh` |
+
+B2 chuyển đủ 12 loại quân và cấu hình thuyền vận chuyển, animation chung. Thiếu hình thì bản dev dùng token, vẫn lọc theo fog và cảnh báo đúng ID. Gói thiếu hình không đạt kiểm thử asset. Các liên kết của từng ID nằm trong unit_visuals.tres. Tài nguyên vật lý giữ nguyên.
+
 > [!CAUTION] **Nhãn `DEV_PLACEHOLDER` (`DEC-030`):** Toàn bộ tài nguyên dưới `res://assets_placeholder/gc_rome/` được chuyển đổi offline một lần từ *Great Conqueror: Rome* qua `tools/import_rome_placeholders.py` và `tools/build_placeholder_tres.gd` thành tài nguyên gốc Godot (`.webp`, `.wav`, `.mp3`, `.tres` — **0 tệp `.bin`/`.xml`/`.json`**). Kho này chỉ dùng tạm trong Pha 0–4; bắt buộc xóa sạch trước khi `AssetIpAuditor --strict-release` kiểm định tại Pha 6.
 
 | Đường dẫn `res://assets_placeholder/gc_rome/` | Loại Godot Native | Nguồn gốc / Công cụ | Nhãn IP | Mục đích sử dụng tạm |
@@ -213,3 +227,13 @@ Mọi tệp đồ họa, âm thanh, shader hoặc thư viện dùng trong dự �
 | `portraits/` (`portrait_01.webp` .. `portrait_12.webp`) | `Texture2D` (`.webp`) | Sao chép & chuẩn hóa tên từ `portraits/` | `DEV_PLACEHOLDER` | 12 chân dung tướng mẫu cho `GeneralDef` & HUD giai đoạn dev. |
 | `ui/` (6 atlas `.webp`, 5 `StyleBoxTexture` 9-slice, 22 icon `AtlasTexture`) | `StyleBoxTexture` / `AtlasTexture` | Chuyển đổi offline từ `image_ui_hd*`, `image_skill/tactics/features_hd` | `DEV_PLACEHOLDER` | Khung modal, HUD, nút 9-slice & icon kỹ năng/mưu lược/trạng thái. |
 | `audio/` (`bgm_battle.mp3`, 26 `.wav`, 3 `AudioStreamRandomizer` `.tres`) | `AudioStream` / `AudioStreamRandomizer` | Sao chép & gom pool từ `audio/` | `DEV_PLACEHOLDER` | Nhạc nền, SFX hành quân/đánh/chiếm thành/sĩ khí giai đoạn dev. |
+
+**B3** · 11 chân dung tướng và 7 liên kết Codex nằm trong [portraits.tres](game/visuals/portraits.tres). Giữ nguyên ảnh, UID và trạng thái quyền sử dụng. 11 liên kết clean, 7 liên kết local.
+
+**B4** · [content_icons.tres](game/visuals/content_icons.tres) giữ 11 biểu tượng công trình và thẻ chiến thuật `10001`. Riêng `Capital` dùng `assets_clean/daiviet/props/dv_hue_citadel.png`. Mười liên kết công trình còn lại, thẻ và tiếng tù và `sfx_horn.wav` đều thuộc gói `DEV_PLACEHOLDER`. [BattleAudioManager](game/battle/effects/battle_audio_manager.gd) giữ liên kết âm theo ID chiến thuật. Chạy `--suite=placeholder_assets_content` để kiểm đúng gói, vùng atlas, thay từng khóa và biến thể trại theo phe. Trạng thái quyền sử dụng không đổi.
+
+**B5a** · [map_visuals.tres](game/battle/map/map_visuals.tres) lưu riêng 6 mẫu công trình trên bản đồ và 16 nhóm vật thể trang trí (77 lượt chọn từ 47 tệp). `Capital` giữ ảnh sạch hiện tại. Năm mẫu còn lại và 47 tệp trang trí dùng gói `DEV_PLACEHOLDER`. Không đổi tệp, UID hoặc quyền sử dụng. Khi thay một khóa, giữ thứ tự biến thể, nạp lại cảnh và chạy `--suite=placeholder_assets_map,map_view`. Thẻ công trình vẫn dùng bảng B4. Gói thiếu atlas không đạt kiểm định dù bản đồ dev còn đánh dấu vị trí.
+
+**B5b** · [terrain_catalog.tres](ui/battle_hud/terrain_catalog.tres) nối 10 ID địa hình với hình xem trước của HUD. Bộ hiện tại dùng 10 vùng `AtlasTexture` trên `terrain_hex_atlas.png`, UID `uid://db6ctucdpiuw7`. Ảnh và quyền sử dụng giữ nguyên. Để thử bộ khác, thay riêng giá trị `Texture2D` của ID trên bản sao cấu hình, khởi động lại bản thử, kiểm thẻ địa hình và bảng chi tiết rồi khôi phục. Chạy `--suite=battle_ui_and_fx_terrain` để đối chiếu gói hiện hành.
+
+**B5c** · [audio_cues.tres](game/audio/audio_cues.tres) lưu nhạc nền, 17 khóa hiệu ứng trận, 2 khóa giao diện và âm chiến thuật 10001 trong các trường riêng. Có 18 đường dẫn trực tiếp khác nhau, gồm 3 `AudioStreamRandomizer` dùng thêm 9 clip. Tất cả thuộc `DEV_PLACEHOLDER`. Không thay đổi tệp vật lý, UID hay quyền sử dụng. Thử từng khóa trên bản sao cấu hình, khởi động lại để nạp lại cấu hình và phục hồi trước khi chạy `--suite=placeholder_assets_audio,placeholder_assets_content`. Âm theo loại quân vẫn do UnitVisuals quản lý.

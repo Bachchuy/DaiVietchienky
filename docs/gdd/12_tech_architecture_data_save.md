@@ -31,10 +31,11 @@ graph TD
 
 ## 12.2. Schema Dữ liệu Tĩnh (Custom `Resource` `.tres` — Cập nhật v4.0)
 
-Tất cả tài nguyên tĩnh được gom vào **`res://data/registry.tres` (`DataRegistry`)** để nạp read-only vào `res://sim/` (giúp unit test tiêm `DataRegistry` giả hoàn toàn trong RAM):
+Dữ liệu luật và nội dung màn chơi được gom vào **`res://data/registry.tres` (`DataRegistry`)** để Sim đọc. Có thể truyền registry thử trong RAM. Những liên kết trình diễn đã chuyển sang hồ sơ riêng chỉ được tra ở phía hiển thị.
 
 ### 1. `TroopDef` (`res://data/defs/troops/*.tres`)
-* Giữ nguyên `troop_id`, `code`, `display_name`, `domain`, `command_branch`, `attack_mode`, `defense_mode`, `base_hp`, `max_stack`, `base_def`, `mobility`, `min_range`, `max_range`, `critical_percent = 5`, `fond_terrain`, `ignore_zoc`, `ignore_coc`, `devoid_zoc`, `features`, `cost_coin`, `cost_food`, `meal_food`, `sprite_sheet`, `unit_scene`, `attack_sound`.
+* Giữ nguyên `troop_id`, `code`, `display_name`, `domain`, `command_branch`, `attack_mode`, `defense_mode`, `base_hp`, `max_stack`, `base_def`, `mobility`, `min_range`, `max_range`, `critical_percent = 5`, `fond_terrain`, `ignore_zoc`, `ignore_coc`, `devoid_zoc`, `features`, `cost_coin`, `cost_food`, `meal_food`.
+* **Thí điểm B1** · `troop_id = 40101` chọn [UnitVisualProfile](../../game/visuals/units/unit_visuals.tres) tại tầng trình diễn. `unit_id` vẫn chỉ cá thể trong trận. Không tuần tự hóa path, texture hay profile vào save. Với 40101, ba trường `sprite_frames`, `attack_sound`, `move_sound` trên TroopDef để trống. Từ B2, cả 12 loại quân dùng hồ sơ trình diễn, ba trường này để trống. Sim không gọi UnitVisuals.
 * **Thay đổi v4.0:**
   * Dùng cặp **`min_attack: int`** và **`max_attack: int`** (bỏ `damage_roll_min`, `damage_roll_max`).
   * Mặc định **`counter_percent: int = 75`**.
@@ -87,3 +88,13 @@ Tất cả tài nguyên tĩnh được gom vào **`res://data/registry.tres` (`D
 1. **Bậc 1 (Sửa cục bộ):** `.\godot.cmd --headless --script res://tests/run_tests.gd -- --suite=<miền>` (`hex, combat, morale, map_state, commands, controller, ai, scenario, economy, fsm, hud, smoke, camera, juice, release_export, tran_campaign`).
 2. **Bậc 2 (Chốt Task):** Chạy toàn bộ fast suite `.\godot.cmd --headless --script res://tests/run_tests.gd`; UI bắt buộc qua `assert_button_reachable()` và `push_click_control()` qua `Viewport.push_input()`.
 3. **Bậc 3 (Chốt Cổng / Sửa lớn `sim/`):** Chạy thêm `--stress` (100 trận AI-vs-AI & Replay đối chiếu) kèm checklist `F5` kiểm tra View 2D/Inspector trong Godot Editor.
+
+### Chân dung từ B3
+
+Portraits tra ảnh theo general_id hoặc entry_id trong [bảng trình diễn](../../game/visuals/portraits.tres). Trường portrait cũ trên Def để trống. Thiếu ảnh trả null, registry và ID gameplay giữ nguyên.
+
+### Công trình và chiến thuật từ B4
+
+`facility_type` và `tactic_id` là khóa của hai bảng riêng trong [ContentIcons](../../game/visuals/content_icons.tres). [BattleAudioManager](../../game/battle/effects/battle_audio_manager.gd) tra âm chiến thuật theo `tactic_id`. Thiếu biểu tượng, tấm atlas hoặc âm thì phép tra trả `null`. Registry nạp độc lập với các tệp này. Hình trên bản đồ vẫn theo loại và phe, nút HUD và âm khi dùng kỹ năng giữ cách chọn cũ.
+
+42 Def đã chuyển không còn liên kết bắt buộc tới media. Các trường cũ vẫn khai báo để tương thích với công cụ tạo dữ liệu, giá trị để trống. Không chạy lại seed builder cũ vì nó sẽ ghi lại các liên kết. Không đưa tài nguyên trình diễn vào Sim hay save.

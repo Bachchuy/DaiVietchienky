@@ -16,6 +16,8 @@ signal dismissed()
 
 func _ready() -> void:
 	visible = false
+	# Load the shared preview regions before the first hex tap.
+	TerrainCatalog.defaults()
 	if detail_button != null:
 		UiIcons.set_button_icon(detail_button, &"info", 12)
 		UiMotion.bind_button_feedback(detail_button)

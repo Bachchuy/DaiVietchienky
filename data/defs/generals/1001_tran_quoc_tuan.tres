@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="GeneralDef" format=3]
 
-[ext_resource type="Texture2D" path="res://assets_clean/daiviet/portraits/tran_quoc_tuan.png" id="1_41rf2"]
 [ext_resource type="Script" path="res://data/defs/general_def.gd" id="2_mx7n3"]
 
 [resource]
@@ -25,4 +24,3 @@ aura_resist_pct = 5
 aura_prevents_ally_death_shock = true
 unique_skill_id = &"hich_tuong_si_aura"
 unique_skill_name = "Đại Phá Bạch Đằng"
-portrait = ExtResource("1_41rf2")

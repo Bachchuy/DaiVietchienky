@@ -60,3 +60,19 @@ Sự kiện chiến trường (Tấn công / Crit / Mắc cọc / Phá tường 
   * Dùng **`AudioStreamInteractive`** chuyển nhịp mượt mà giữa các pha nhạc nền (*Dynamic BGM*: *Player Turn* nhạc cụ dân tộc trầm tĩnh $\leftrightarrow$ *Combat / AI Turn* trống trận dồn dập $\leftrightarrow$ *Nguy cấp / Hậu cần* ở P3+).
 * **`Era-gating` âm thanh:** Tiếng súng/pháo (`sfx_naval_gun`, `sfx_gunfire`) chỉ mở từ thế kỷ XV+; Slice-01 (1288) chỉ dùng đao kiếm, trường giáo, cung nỏ, thủy chiến, va cọc, hỏa thuyền, trống đồng, tù và, kèm hiệu ứng phá tường/chiếm bến và thăng cấp.
 * **Trợ năng:** Thanh trượt `Screen Shake Scale (0%–100%)`, chế độ **`Reduce Flashing`** (chuẩn WCAG 2.3.1), và 3 mức chất lượng hạt (`Low: amount_ratio = 0.4` / `Medium` / `High`).
+
+### Liên kết trình diễn B2
+
+Âm tấn công và di chuyển của 12 loại quân được tra theo troop_id qua [UnitVisuals](../../game/visuals/units/unit_visuals.tres). Giữ nguyên bus và sự kiện phát.
+
+### Trạng thái công trình từ B5a
+
+[MapVisuals](../../game/battle/map/map_visuals.tres) cung cấp hình tĩnh. Lớp công trình vẫn chọn biến thể theo phe và làm tối hình khi công trình có độ bền tối đa dương và HP về 0. Thay hình không phát thêm sự kiện, thay đổi VFX, âm thanh hay RNG.
+
+Từ B5b, [ảnh xem trước địa hình](10_art_style.md#ảnh-địa-hình-trên-hud-từ-b5b) chỉ cấp texture cho hai màn HUD. Giữ nhịp mở thẻ, hiệu ứng trên bản đồ và âm thanh hiện có.
+
+### Âm theo sự kiện từ B5c
+
+[AudioCues](../../game/audio/audio_cues.tres) là cấu hình chỉ đọc của gói hiện tại. Trong Inspector, chỉnh `ui_sfx` cho `click` và `cancel` của AudioService. Dùng `battle_sfx`, `battle_music` và `tactic_sounds` cho BattleAudioManager. Các khóa `occupy` và `capture` có thể thay riêng. `horn`, `cast_skill` và chiến thuật 10001 dùng chung tệp gốc nhưng là ba liên kết độc lập. Các giá trị chiến thuật trên từng BattleAudioManager vẫn có thể chỉnh riêng.
+
+Giữ thứ tự ưu tiên âm theo quân trước hiệu ứng dự phòng. Tên sự kiện trận chưa biết giữ mặc định tiếng kiếm như trước. Với khóa đã cấu hình, đường dẫn rỗng, sai kiểu, thiếu âm hoặc thiếu clip con của randomizer thì bỏ âm đó. Gói thiếu tài nguyên không đạt kiểm định. Giữ điều kiện niên đại, 6 kênh UI, 24 kênh hiệu ứng trận, các âm toàn cục, ba trạng thái nhạc `calm`, `combat`, `climax` và toàn bộ bus, âm lượng, thời điểm phát.

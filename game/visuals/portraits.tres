@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Portraits" format=3]
+
+[ext_resource type="Script" path="res://game/visuals/portraits.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+generals = {
+	1001: "res://assets_clean/daiviet/portraits/tran_quoc_tuan.png",
+	1002: "res://assets_clean/daiviet/portraits/tran_quang_khai.png",
+	1003: "res://assets_clean/daiviet/portraits/tran_nhat_duat.png",
+	1004: "res://assets_clean/daiviet/portraits/tran_khanh_du.png",
+	1008: "res://assets_clean/daiviet/portraits/tran_thai_tong.png",
+	1009: "res://assets_clean/daiviet/portraits/le_phu_tran.png",
+	9001: "res://assets_placeholder/gc_rome/portraits/portrait_05.webp",
+	9002: "res://assets_placeholder/gc_rome/portraits/portrait_03.webp",
+	9003: "res://assets_placeholder/gc_rome/portraits/portrait_06.webp",
+	9004: "res://assets_placeholder/gc_rome/portraits/portrait_02.webp",
+	9005: "res://assets_placeholder/gc_rome/portraits/portrait_08.webp",
+}
+codex = {
+	&"bach_dang_1288": "res://assets_clean/daiviet/portraits/tran_quoc_tuan.png",
+	&"bach_dang_938": "res://assets_placeholder/gc_rome/portraits/portrait_01.webp",
+	&"bach_dang_981": "res://assets_placeholder/gc_rome/portraits/portrait_01.webp",
+	&"binh_le_nguyen_1258": "res://assets_clean/daiviet/portraits/tran_thai_tong.png",
+	&"dong_bo_dau_1258": "res://assets_clean/daiviet/portraits/tran_thai_tong.png",
+	&"phu_lo_1258": "res://assets_clean/daiviet/portraits/le_phu_tran.png",
+	&"quy_hoa_1258": "res://assets_clean/daiviet/portraits/le_phu_tran.png",
+}

@@ -1,9 +1,8 @@
 class_name TerrainCatalog
-extends RefCounted
-## Static terrain display catalog extracted from UnitInspectorPanel so the panel stays under the 400-line budget.
-## Sole owner of terrain names/effects/atlas rows and the fog-aware terrain detail text.
+extends Resource
+## Shared HUD previews keyed by BattleMapState.TerrainType, independent of the map TileSet.
 
-const TERRAIN_ATLAS_PATH := "res://assets_clean/daiviet/map/terrain_hex_atlas.png"
+const CATALOG_PATH := "res://ui/battle_hud/terrain_catalog.tres"
 const TERRAIN_NAMES: Dictionary = {
 	BattleMapState.TerrainType.PLAINS: "Đồng bằng",
 	BattleMapState.TerrainType.FOREST: "Rừng rậm",
@@ -15,18 +14,6 @@ const TERRAIN_NAMES: Dictionary = {
 	BattleMapState.TerrainType.ROAD_PORT: "Đường / Bến",
 	BattleMapState.TerrainType.STAKED_WATER: "Bãi cọc",
 	BattleMapState.TerrainType.HIGH_MOUNTAIN: "Núi cao",
-}
-const TERRAIN_ATLAS_ROWS: Dictionary = {
-	BattleMapState.TerrainType.PLAINS: 0,
-	BattleMapState.TerrainType.FOREST: 1,
-	BattleMapState.TerrainType.HILLS: 2,
-	BattleMapState.TerrainType.SWAMP: 3,
-	BattleMapState.TerrainType.SHALLOW_RIVER: 4,
-	BattleMapState.TerrainType.DEEP_WATER: 5,
-	BattleMapState.TerrainType.FORT: 6,
-	BattleMapState.TerrainType.ROAD_PORT: 7,
-	BattleMapState.TerrainType.STAKED_WATER: 8,
-	BattleMapState.TerrainType.HIGH_MOUNTAIN: 13,
 }
 const TERRAIN_EFFECTS: Dictionary = {
 	BattleMapState.TerrainType.PLAINS: "Địa hình quang đãng, thuận lợi cho kỵ binh xung kích.",
@@ -40,24 +27,45 @@ const TERRAIN_EFFECTS: Dictionary = {
 	BattleMapState.TerrainType.STAKED_WATER: "Bãi cọc cản thuyền địch (tốn 4 MP, nhận thêm +15% sát thương).",
 	BattleMapState.TerrainType.HIGH_MOUNTAIN: "Núi cao hiểm trở, chặn hoàn toàn mọi binh chủng.",
 }
-static var _terrain_tile_cache: Dictionary = {}
+
+@export var previews: Dictionary[int, Texture2D] = {}
+
+static var _default_catalog: TerrainCatalog
+
+
+static func defaults() -> TerrainCatalog:
+	if _default_catalog != null:
+		return _default_catalog
+	# Keep text and fog handling available if the HUD sheet is absent.
+	if not ResourceLoader.exists(CATALOG_PATH):
+		return null
+	for dependency: String in ResourceLoader.get_dependencies(CATALOG_PATH):
+		if not ResourceLoader.exists(dependency.split("::")[-1]):
+			return null
+	_default_catalog = load(CATALOG_PATH) as TerrainCatalog
+	return _default_catalog
+
+
+func preview(terrain_id: int) -> Texture2D:
+	if terrain_id < 0:
+		return null
+	# Only unknown positive IDs used the plains preview in the original HUD.
+	var key := terrain_id if TERRAIN_NAMES.has(terrain_id) else BattleMapState.TerrainType.PLAINS
+	var texture := previews.get(key) as Texture2D
+	if texture is AtlasTexture:
+		var tile := texture as AtlasTexture
+		if tile.atlas == null or not tile.region.has_area():
+			return null
+		if not Rect2(Vector2.ZERO, tile.atlas.get_size()).encloses(tile.region):
+			return null
+	return texture
+
 
 static func get_terrain_tile_texture(terrain_id: int) -> Texture2D:
 	if terrain_id < 0:
 		return null
-	if _terrain_tile_cache.has(terrain_id):
-		return _terrain_tile_cache[terrain_id] as Texture2D
-	if not ResourceLoader.exists(TERRAIN_ATLAS_PATH):
-		return null
-	var atlas_tex: Texture2D = ResourceLoader.load(TERRAIN_ATLAS_PATH) as Texture2D
-	if atlas_tex == null:
-		return null
-	var row: int = int(TERRAIN_ATLAS_ROWS.get(terrain_id, 0))
-	var region := AtlasTexture.new()
-	region.atlas = atlas_tex
-	region.region = Rect2(0.0, float(row) * 148.0, 128.0, 148.0)
-	_terrain_tile_cache[terrain_id] = region
-	return region
+	var catalog := defaults()
+	return catalog.preview(terrain_id) if catalog != null else null
 
 
 static func get_terrain_details(terrain_id: int, landform_name: String = "", explored: bool = true) -> Dictionary:

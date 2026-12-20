@@ -8,7 +8,6 @@ signal guide_skipped()
 
 const ADVISOR_GENERAL_ID: int = 1001
 const ADVISOR_NAME: String = "Hưng Đạo Vương Trần Quốc Tuấn"
-const FALLBACK_PORTRAIT_PATH: String = "res://assets_clean/daiviet/portraits/tran_quoc_tuan.png"
 
 var steps: Array[TutorialStepDef] = []
 var current_step_index: int = 0
@@ -74,7 +73,7 @@ func bind_battle(
 			_beacon.hide_beacon()
 		return
 
-	_advisor_portrait = _resolve_advisor_portrait(ctx)
+	_advisor_portrait = Portraits.defaults().general(ADVISOR_GENERAL_ID)
 
 	for s: TutorialStepDef in ctx.stage_def.tutorial_steps:
 		if s != null:
@@ -94,16 +93,6 @@ func bind_battle(
 	if current_step_index < steps.size():
 		_pending_step_dialogue = true
 		call_deferred(&"_present_initial_step_dialogue")
-
-
-func _resolve_advisor_portrait(ctx: BattleContext) -> Texture2D:
-	if ctx != null and ctx.registry != null:
-		var gen: GeneralDef = ctx.registry.get_general(ADVISOR_GENERAL_ID)
-		if gen != null and gen.portrait != null:
-			return gen.portrait
-	if ResourceLoader.exists(FALLBACK_PORTRAIT_PATH):
-		return ResourceLoader.load(FALLBACK_PORTRAIT_PATH) as Texture2D
-	return null
 
 
 func _present_initial_step_dialogue() -> void:

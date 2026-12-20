@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="CodexEntryDef" format=3]
 
-[ext_resource type="Texture2D" path="res://assets_clean/daiviet/portraits/tran_thai_tong.png" id="1_port"]
 [ext_resource type="Script" path="res://data/defs/codex_entry_def.gd" id="2_codex"]
 
 [resource]
@@ -10,4 +9,3 @@ title = "Phản Kích Đông Bộ Đầu 1258"
 year_label = "1258"
 summary = "Thực hiện kế 'vườn không nhà trống', quân dân nhà Trần chờ quân Mông Cổ cạn lương rồi mở cuộc phản công đêm tại bến Đông Bộ Đầu, giải phóng kinh thành Thăng Long."
 source_refs = PackedStringArray("[S12]")
-portrait = ExtResource("1_port")

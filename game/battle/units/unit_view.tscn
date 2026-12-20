@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bru675k0dptim" path="res://game/battle/units/unit_view.gd" id="1_uview"]
 [ext_resource type="Shader" uid="uid://b56ymwmgtoge3" path="res://assets_clean/shaders/faction_tint.gdshader" id="2_ftint"]
-[ext_resource type="SpriteFrames" uid="uid://cppt12ewunx3t" path="res://assets_placeholder/gc_rome/units/infantry_spearman_frames.tres" id="3_defframes"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_faction"]
 shader = ExtResource("2_ftint")
@@ -21,8 +20,6 @@ script = ExtResource("1_uview")
 [node name="Sprite" type="AnimatedSprite2D" parent="VisualPivot" unique_id=1660572356]
 material = SubResource("ShaderMaterial_faction")
 position = Vector2(0, 8)
-sprite_frames = ExtResource("3_defframes")
-animation = &"idle"
 
 [node name="AnimPlayer" type="AnimationPlayer" parent="VisualPivot" unique_id=295131807]
 

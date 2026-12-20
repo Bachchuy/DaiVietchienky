@@ -1,6 +1,5 @@
 [gd_resource type="Resource" script_class="FacilityDef" format=3]
 
-[ext_resource type="Texture2D" path="res://assets_clean/daiviet/props/dv_hue_citadel.png" id="1_captex"]
 [ext_resource type="Script" path="res://data/defs/facility_def.gd" id="2_facdef"]
 
 [resource]
@@ -18,4 +17,3 @@ coin_income = 40
 food_income = 15
 tech_income = 5
 hex_footprint_radius = 1
-icon_texture = ExtResource("1_captex")

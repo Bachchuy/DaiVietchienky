@@ -69,10 +69,10 @@ func test_capital_7_hex_world_map_and_inspector_rendering() -> void:
 	var wm: WorldMapDef = ResourceLoader.load("res://data/maps/vietnam_master_map.res") as WorldMapDef
 	assert_not_null(wm)
 
-	assert_true(str(BattleMapView.FACILITY_SPRITE_SPECS[&"City"].get("path", "")).contains("city_tier_3.tres"), "1-hex City keeps placeholder sprite")
-	assert_true(str(BattleMapView.FACILITY_SPRITE_SPECS[&"Capital"].get("path", "")).ends_with("dv_hue_citadel.png"), "7-hex Capital uses dv_hue_citadel.png")
-
 	var map_view: BattleMapView = (ResourceLoader.load("res://game/battle/map/battle_map.tscn") as PackedScene).instantiate() as BattleMapView
+	assert_true(str(map_view.visuals.facilities[&"City"].get("path", "")).contains("city_tier_3.tres"), "1-hex City keeps placeholder sprite")
+	assert_true(str(map_view.visuals.facilities[&"Capital"].get("path", "")).ends_with("dv_hue_citadel.png"), "7-hex Capital uses dv_hue_citadel.png")
+
 	track_node(map_view)
 	await pump_frames(1)
 

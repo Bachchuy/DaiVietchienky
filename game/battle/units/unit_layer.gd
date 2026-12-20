@@ -4,6 +4,8 @@ extends Node2D
 
 const UNIT_VIEW_SCENE_PATH := "res://game/battle/units/unit_view.tscn"
 
+@export var visuals: UnitVisuals = UnitVisuals.defaults()
+
 var _unit_views: Dictionary = {}
 var _is_strategic_zoom: bool = false
 var _packed_unit_scene: PackedScene = null
@@ -100,6 +102,7 @@ func _get_or_create_view(unit_id: int) -> UnitView:
 	if _packed_unit_scene == null:
 		_packed_unit_scene = ResourceLoader.load(UNIT_VIEW_SCENE_PATH) as PackedScene
 	var uv: UnitView = _packed_unit_scene.instantiate() as UnitView
+	uv.visuals = visuals
 	add_child(uv)
 	_unit_views[unit_id] = uv
 	return uv

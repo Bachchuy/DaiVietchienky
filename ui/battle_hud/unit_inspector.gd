@@ -45,7 +45,7 @@ const MORALE_COLORS: Dictionary = {
 
 var _cached_info: Dictionary = {}
 var _cached_ctx: BattleContext = null
-var _tight_icon_cache: Dictionary = {}
+var visuals: UnitVisuals = UnitVisuals.defaults()
 
 
 func _ready() -> void:
@@ -156,12 +156,12 @@ func _populate_unit(u: BattleUnit, ctx: BattleContext, terrain: int, terrain_nam
 	if u.general_def != null:
 		title_label.text = u.general_def.display_name
 		subtitle_label.text = "%s · %s" % [t_name, fac_label]
-		portrait_rect.texture = u.general_def.portrait
-		portrait_rect.visible = u.general_def.portrait != null
+		portrait_rect.texture = Portraits.defaults().general(u.general_def.general_id)
+		portrait_rect.visible = portrait_rect.texture != null
 	else:
 		title_label.text = t_name
 		subtitle_label.text = fac_label
-		var tight_tex: Texture2D = extract_tight_unit_texture(u.troop_def, _tight_icon_cache)
+		var tight_tex := visuals.thumbnail_for(u.troop_def)
 		portrait_rect.texture = tight_tex
 		portrait_rect.visible = tight_tex != null
 
@@ -256,30 +256,3 @@ func _get_need_exp(u: BattleUnit, ctx: BattleContext) -> int:
 		if need > 0:
 			return need
 	return 100
-
-
-static func extract_tight_unit_texture(tr: TroopDef, cache: Dictionary) -> Texture2D:
-	if tr == null or tr.sprite_frames == null:
-		return null
-	if cache.has(tr.troop_id):
-		return cache[tr.troop_id] as Texture2D
-	var anim_names: PackedStringArray = tr.sprite_frames.get_animation_names()
-	if anim_names.is_empty():
-		return null
-	var anim: StringName = &"idle" if tr.sprite_frames.has_animation(&"idle") else StringName(anim_names[0])
-	var raw_tex: Texture2D = tr.sprite_frames.get_frame_texture(anim, 0)
-	var img: Image = raw_tex.get_image() if raw_tex != null else null
-	var used: Rect2i = img.get_used_rect() if (img != null and not img.is_empty()) else Rect2i()
-	if raw_tex == null or used.size.x <= 0 or used.size.y <= 0:
-		cache[tr.troop_id] = raw_tex
-		return raw_tex
-	var tight: Rect2i = used.grow(4).intersection(Rect2i(Vector2i.ZERO, img.get_size()))
-	var out_tex: Texture2D = ImageTexture.create_from_image(img.get_region(tight))
-	if raw_tex is AtlasTexture:
-		var src_atlas := raw_tex as AtlasTexture
-		var cropped := AtlasTexture.new()
-		cropped.atlas = src_atlas.atlas
-		cropped.region = Rect2(src_atlas.region.position + Vector2(tight.position), Vector2(tight.size))
-		out_tex = cropped
-	cache[tr.troop_id] = out_tex
-	return out_tex

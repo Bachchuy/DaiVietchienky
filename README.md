@@ -13,6 +13,19 @@ Dự án game chiến thuật theo lượt quân sự lịch sử Việt Nam (**
 - **Hiệu năng mục tiêu:** 60 FPS ổn định
 - **Kiểm thử nhanh (headless):** `.\godot.cmd --headless --script res://tests/run_tests.gd` (xem thêm `AGENTS.md` cho `--suite=`, `--assets`, `--stress`)
 
+### Kiểm tra môi trường phát triển
+
+`godot.cmd` là wrapper cục bộ. Trên máy khác, chạy từ gốc dự án bằng Godot 4.7.2 trên PATH.
+
+```powershell
+godot --path . --headless --editor --quit
+godot --path . --headless --quit-after 600 --script res://tests/run_tests.gd
+```
+
+Git không chứa gói nội bộ `assets_placeholder/gc_rome/`. Sau khi import bản clone sạch, chạy `.\godot.cmd --headless --script res://tests/run_tests.gd`. Khi thiếu cả thư mục gói, bộ mặc định kiểm tra cả hành vi dự phòng như ẩn ảnh và hiện token. Godot có thể cảnh báo thiếu tài nguyên tạm.
+
+Để kiểm hình, âm thanh và chơi đủ bản dev vẫn cần gói nội bộ. Khi thư mục gói đã có, các bài kiểm giao diện yêu cầu đúng tài nguyên liên quan. Dùng `--assets` để kiểm toàn bộ gói, kể cả khi cần xác nhận một bản thiếu gói bị từ chối. Giữ nguyên cổng chặn phát hành [DEC-034](DECISIONS.md#dec-034--nợ-kỹ-thuật-placeholder-local-only-chưa-tái-lập-được-từ-git-open).
+
 ---
 
 ## Cấu Trúc Thư Mục Dự Án

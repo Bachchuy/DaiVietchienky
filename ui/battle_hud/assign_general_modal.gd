@@ -97,7 +97,9 @@ func _add_general_row(gen: GeneralDef, is_deployed: bool) -> void:
 	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	portrait.texture = gen.portrait if gen.portrait != null else UiIcons.get_icon(&"general")
+	portrait.texture = Portraits.defaults().general(gen.general_id)
+	if portrait.texture == null:
+		portrait.texture = UiIcons.get_icon(&"general")
 	hb.add_child(portrait)
 
 	var vb := VBoxContainer.new()
